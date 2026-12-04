@@ -263,7 +263,31 @@
     "levelLabel": "Səviyyə",
     "activateSkill": "Bacarığı aktivləşdir",
     "deactivateSkill": "Bacarığı passivləşdir",
-    "skillPassive": "Passiv"
+    "skillPassive": "Passiv",
+    "portfolio": {
+      "title": "Portfolio və sertifikatlar",
+      "subtitle": "Sertifikat, diplom, GitHub layihəsi və iş nümunələrini burada paylaş — tələbələr səni daha yaxşı tanıyacaq.",
+      "empty": "Hələ portfolio elementi yoxdur. Sertifikatın olmaması müəllim fəaliyyətinə mane olmur — tam istəyə bağlıdır.",
+      "add": "+ Element əlavə et",
+      "addItemTitle": "Yeni portfolio elementi",
+      "editItemTitle": "Portfolio elementini redaktə et",
+      "titleLabel": "Ad / başlıq",
+      "titlePlaceholder": "Məs.: Python sertifikatı, GitHub layihəsi",
+      "kindLabel": "Növ",
+      "kind_certificate": "Sertifikat",
+      "kind_diploma": "Diplom",
+      "kind_github": "GitHub layihəsi",
+      "kind_portfolio": "Portfolio",
+      "kind_project": "İş nümunəsi",
+      "kind_other": "Digər",
+      "urlLabel": "Link (istəyə bağlı)",
+      "descLabel": "Təsvir (istəyə bağlı)",
+      "issuedLabel": "Alınma / paylaşma tarixi (istəyə bağlı)",
+      "openLink": "Linki aç",
+      "deleteConfirm": "Bu portfolio elementini silmək istəyirsiniz?",
+      "errTitle": "Başlıq boş ola bilməz",
+      "errUrl": "Link http:// və ya https:// ilə başlamalıdır"
+    }
   },
   "skills": {
     "eyebrow": "Gənclər üçün ödənişsiz bacarıq və vaxt mübadiləsi",

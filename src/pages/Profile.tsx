@@ -47,6 +47,35 @@ type PageStats = {
   completedSessions: number
 }
 
+// Portfolio elementinin növü (İnkişaf Planı II.2)
+type PortfolioKind =
+  | 'certificate'
+  | 'diploma'
+  | 'github'
+  | 'portfolio'
+  | 'project'
+  | 'other'
+
+type PortfolioItem = {
+  id: number
+  title: string
+  kind: PortfolioKind
+  url: string | null
+  description: string | null
+  issued_at: string | null
+  created_at: string
+}
+
+// Növə görə badge rəngləri (dizayn sistemi — purple/pink palitrası)
+const PORTFOLIO_KIND_BADGE: Record<PortfolioKind, string> = {
+  certificate: 'bg-purple-50 text-purple-600',
+  diploma: 'bg-blue-50 text-blue-700',
+  github: 'bg-gray-100 text-gray-700',
+  portfolio: 'bg-pink-50 text-pink-700',
+  project: 'bg-green-50 text-green-700',
+  other: 'bg-gray-50 text-gray-500',
+}
+
 const REVIEWS_SQL_FILE = 'src/database/03_reviews.sql'
 
 // Dil kodu → toLocaleString locale kodu
@@ -121,6 +150,14 @@ function fetchMyReviews(userId: string) {
     .limit(6)
 }
 
+function fetchPortfolio(userId: string) {
+  return supabase
+    .from('teacher_portfolios')
+    .select('id, title, kind, url, description, issued_at, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+}
+
 function initialsOf(fullName: string) {
   return fullName
     .trim()
@@ -155,6 +192,20 @@ function Profile() {
   })
   const [reviews, setReviews] = useState<ReviewRow[] | null>(null)
   const [reviewsAvailable, setReviewsAvailable] = useState(false)
+
+  // Portfolio və sertifikatlar (İnkişaf Planı II.2 — 25_teacher_portfolios.sql)
+  const [portfolio, setPortfolio] = useState<PortfolioItem[]>([])
+  const [portfolioModal, setPortfolioModal] = useState(false)
+  const [editingPortfolio, setEditingPortfolio] = useState<PortfolioItem | null>(null)
+  const [pfTitle, setPfTitle] = useState('')
+  const [pfKind, setPfKind] = useState<PortfolioKind>('certificate')
+  const [pfUrl, setPfUrl] = useState('')
+  const [pfDescription, setPfDescription] = useState('')
+  const [pfIssuedAt, setPfIssuedAt] = useState('')
+  const [portfolioSaving, setPortfolioSaving] = useState(false)
+  const [portfolioError, setPortfolioError] = useState('')
+  const [busyPortfolioId, setBusyPortfolioId] = useState<number | null>(null)
+
   const [loading, setLoading] = useState(true)
   const [pageError, setPageError] = useState('')
 
@@ -216,6 +267,20 @@ function Profile() {
     setMySkills(((data ?? []) as unknown) as MySkill[])
   }, [user])
 
+  // Portfolio siyahısını səssiz yeniləyir (əməliyyatlardan sonra)
+  const reloadPortfolio = useCallback(async () => {
+    if (!user) return
+
+    const { data, error } = await fetchPortfolio(user.id)
+
+    if (error) {
+      setPageError(error.message)
+      return
+    }
+
+    setPortfolio(((data ?? []) as unknown) as PortfolioItem[])
+  }, [user])
+
   // react.dev tövsiyəsi: bütün setState çağırışları await-dən SONRA olur
   useEffect(() => {
     if (!user) return
@@ -228,13 +293,14 @@ function Profile() {
       setPageError('')
 
       try {
-        const [profileRes, skillsRes, statsRes, sessionsRes, reviewsRes] =
+        const [profileRes, skillsRes, statsRes, sessionsRes, reviewsRes, portfolioRes] =
           await Promise.all([
             fetchProfile(userId),
             fetchMySkills(userId),
             fetchCreditStats(userId),
             fetchCompletedSessionCount(userId),
             fetchMyReviews(userId),
+            fetchPortfolio(userId),
           ])
 
         if (ignore) return
@@ -265,6 +331,13 @@ function Profile() {
           setReviews((reviewsRes.data ?? []) as unknown as ReviewRow[])
           setReviewsAvailable(true)
         }
+
+        // Portfolio cədvəli mövcud deyilsə səhifə dağılmasın — boş siyahı
+        setPortfolio(
+          portfolioRes.error
+            ? []
+            : ((portfolioRes.data ?? []) as unknown as PortfolioItem[])
+        )
       } catch (err: unknown) {
         if (ignore) return
 
@@ -537,6 +610,126 @@ function Profile() {
       )
     } finally {
       setBusySkillId(null)
+    }
+  }
+
+  // --- Portfolio və sertifikatlar (İnkişaf Planı II.2) ---
+
+  function openAddPortfolioModal() {
+    setEditingPortfolio(null)
+    setPfTitle('')
+    setPfKind('certificate')
+    setPfUrl('')
+    setPfDescription('')
+    setPfIssuedAt('')
+    setPortfolioError('')
+    setPortfolioModal(true)
+  }
+
+  function openEditPortfolioModal(item: PortfolioItem) {
+    setEditingPortfolio(item)
+    setPfTitle(item.title)
+    setPfKind(item.kind)
+    setPfUrl(item.url ?? '')
+    setPfDescription(item.description ?? '')
+    setPfIssuedAt(item.issued_at ?? '')
+    setPortfolioError('')
+    setPortfolioModal(true)
+  }
+
+  function closePortfolioModal() {
+    setPortfolioModal(false)
+    setEditingPortfolio(null)
+    setPortfolioError('')
+  }
+
+  async function handleSavePortfolio(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+
+    if (!user) return
+
+    const title = pfTitle.trim()
+
+    if (!title) {
+      setPortfolioError(t('profile.portfolio.errTitle'))
+      return
+    }
+
+    const url = pfUrl.trim()
+
+    // URL yalnız https/http formatında (DB-də də check constraint var)
+    if (url && !/^https?:\/\/\S+$/i.test(url)) {
+      setPortfolioError(t('profile.portfolio.errUrl'))
+      return
+    }
+
+    setPortfolioSaving(true)
+    setPortfolioError('')
+
+    const payload = {
+      title,
+      kind: pfKind,
+      url: url || null,
+      description: pfDescription.trim() || null,
+      issued_at: pfIssuedAt || null,
+    }
+
+    try {
+      const { error } = editingPortfolio
+        ? await supabase
+            .from('teacher_portfolios')
+            .update(payload)
+            .eq('id', editingPortfolio.id)
+            .eq('user_id', user.id)
+        : await supabase
+            .from('teacher_portfolios')
+            .insert({ ...payload, user_id: user.id })
+
+      if (error) {
+        setPortfolioError(error.message)
+        return
+      }
+
+      setPortfolioModal(false)
+      setEditingPortfolio(null)
+      await reloadPortfolio()
+    } catch (err: unknown) {
+      setPortfolioError(
+        err instanceof Error ? err.message : t('profile.unexpected')
+      )
+    } finally {
+      setPortfolioSaving(false)
+    }
+  }
+
+  async function handleDeletePortfolio(itemId: number) {
+    if (busyPortfolioId !== null || !user) return
+
+    const confirmed = window.confirm(t('profile.portfolio.deleteConfirm'))
+
+    if (!confirmed) return
+
+    setBusyPortfolioId(itemId)
+
+    try {
+      const { error } = await supabase
+        .from('teacher_portfolios')
+        .delete()
+        .eq('id', itemId)
+        .eq('user_id', user.id)
+
+      if (error) {
+        setPageError(error.message)
+        return
+      }
+
+      await reloadPortfolio()
+    } catch (err: unknown) {
+      setPageError(
+        err instanceof Error ? err.message : t('profile.unexpected')
+      )
+    } finally {
+      setBusyPortfolioId(null)
     }
   }
 
@@ -966,7 +1159,124 @@ function Profile() {
           </button>
         </section>
 
-        {/* 5. SON RƏYLƏR */}
+        {/* 5. PORTFOLİO VƏ SERTİFİKATLAR (İnkişaf Planı II.2) */}
+        <section className="rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-sm">
+          <h2 className="mb-1 text-xl font-bold">
+            {t('profile.portfolio.title')}
+          </h2>
+          <p className="mb-5 text-sm text-[#89859A]">
+            {t('profile.portfolio.subtitle')}
+          </p>
+
+          {portfolio.length === 0 ? (
+            <div className="rounded-xl bg-[#faf9fd] px-6 py-8 text-center">
+              <p className="text-sm text-[#89859A]">
+                {t('profile.portfolio.empty')}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {portfolio.map(item => (
+                <div
+                  key={item.id}
+                  className="flex items-start justify-between gap-3 rounded-xl bg-[#faf9fd] p-4"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-semibold">{item.title}</h3>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          PORTFOLIO_KIND_BADGE[item.kind] ?? PORTFOLIO_KIND_BADGE.other
+                        }`}
+                      >
+                        {t(`profile.portfolio.kind_${item.kind}`)}
+                      </span>
+                    </div>
+
+                    {item.description && (
+                      <p className="mt-1 text-sm text-[#89859A]">
+                        {item.description}
+                      </p>
+                    )}
+
+                    <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs">
+                      {item.url && (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-purple-500 underline decoration-purple-200 transition hover:text-purple-700"
+                        >
+                          {t('profile.portfolio.openLink')}
+                          <svg
+                            viewBox="0 0 24 24"
+                            className="h-3.5 w-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                          >
+                            <path d="M7 17 17 7" strokeLinecap="round" strokeLinejoin="round" />
+                            <path d="M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </a>
+                      )}
+
+                      {item.issued_at && (
+                        <span className="text-[#89859A]">
+                          {new Date(item.issued_at).toLocaleDateString(
+                            dateLocale,
+                            {
+                              day: '2-digit',
+                              month: 'long',
+                              year: 'numeric',
+                            }
+                          )}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      onClick={() => openEditPortfolioModal(item)}
+                      disabled={busyPortfolioId !== null}
+                      aria-label={t('profile.edit')}
+                      title={t('profile.edit')}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-100 text-purple-500 transition hover:bg-purple-50 disabled:opacity-50"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 20h9" strokeLinecap="round" />
+                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => handleDeletePortfolio(item.id)}
+                      disabled={busyPortfolioId !== null}
+                      aria-label={t('profile.delete')}
+                      title={t('profile.delete')}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple-100 text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M3 6h18" strokeLinecap="round" />
+                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" strokeLinecap="round" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            onClick={openAddPortfolioModal}
+            className="mt-5 font-semibold text-purple-600 transition hover:text-purple-700"
+          >
+            {t('profile.portfolio.add')}
+          </button>
+        </section>
+
+        {/* 6. SON RƏYLƏR */}
         <section className="rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-sm">
           <h2 className="mb-5 text-xl font-bold">{t('profile.reviewsTitle')}</h2>
 
@@ -1317,6 +1627,135 @@ function Profile() {
                     className="flex-1 rounded-xl bg-purple-600 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:opacity-60"
                   >
                     {skillSaving ? t('profile.saving') : t('profile.save')}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* PORTFOLİO ƏLAVƏ/REDAKTƏ MODALI (İnkişaf Planı II.2) */}
+        {portfolioModal && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
+            onClick={() => !portfolioSaving && setPortfolioModal(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="portfolio-form-title"
+              onClick={e => e.stopPropagation()}
+              className="relative my-auto w-full max-w-md rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-2xl"
+            >
+              <h2
+                id="portfolio-form-title"
+                className="text-xl font-bold text-[#29243A]"
+              >
+                {editingPortfolio
+                  ? t('profile.portfolio.editItemTitle')
+                  : t('profile.portfolio.addItemTitle')}
+              </h2>
+
+              <form onSubmit={handleSavePortfolio} className="mt-4 space-y-4">
+                <div>
+                  <label htmlFor="pf-title" className="mb-1 block text-xs font-semibold text-[#29243A]">
+                    {t('profile.portfolio.titleLabel')}
+                  </label>
+                  <input
+                    id="pf-title"
+                    type="text"
+                    value={pfTitle}
+                    onChange={e => setPfTitle(e.target.value)}
+                    required
+                    maxLength={120}
+                    placeholder={t('profile.portfolio.titlePlaceholder')}
+                    className="w-full rounded-xl border border-purple-100 px-3 py-2.5 text-sm text-[#29243A] outline-none focus:border-purple-400"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="pf-kind" className="mb-1 block text-xs font-semibold text-[#29243A]">
+                    {t('profile.portfolio.kindLabel')}
+                  </label>
+                  <select
+                    id="pf-kind"
+                    value={pfKind}
+                    onChange={e => setPfKind(e.target.value as PortfolioKind)}
+                    className="w-full rounded-xl border border-purple-100 bg-white px-3 py-2.5 text-sm text-[#29243A] outline-none focus:border-purple-400"
+                  >
+                    <option value="certificate">{t('profile.portfolio.kind_certificate')}</option>
+                    <option value="diploma">{t('profile.portfolio.kind_diploma')}</option>
+                    <option value="github">{t('profile.portfolio.kind_github')}</option>
+                    <option value="portfolio">{t('profile.portfolio.kind_portfolio')}</option>
+                    <option value="project">{t('profile.portfolio.kind_project')}</option>
+                    <option value="other">{t('profile.portfolio.kind_other')}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="pf-url" className="mb-1 block text-xs font-semibold text-[#29243A]">
+                    {t('profile.portfolio.urlLabel')}
+                  </label>
+                  <input
+                    id="pf-url"
+                    type="text"
+                    inputMode="url"
+                    value={pfUrl}
+                    onChange={e => setPfUrl(e.target.value)}
+                    maxLength={300}
+                    placeholder="https://github.com/istifadeci/layihe"
+                    className="w-full rounded-xl border border-purple-100 px-3 py-2.5 text-sm text-[#29243A] outline-none focus:border-purple-400"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="pf-desc" className="mb-1 block text-xs font-semibold text-[#29243A]">
+                    {t('profile.portfolio.descLabel')}
+                  </label>
+                  <textarea
+                    id="pf-desc"
+                    value={pfDescription}
+                    onChange={e => setPfDescription(e.target.value)}
+                    rows={3}
+                    maxLength={600}
+                    className="w-full resize-none rounded-xl border border-purple-100 px-3 py-2.5 text-sm text-[#29243A] outline-none focus:border-purple-400"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="pf-issued" className="mb-1 block text-xs font-semibold text-[#29243A]">
+                    {t('profile.portfolio.issuedLabel')}
+                  </label>
+                  <input
+                    id="pf-issued"
+                    type="date"
+                    value={pfIssuedAt}
+                    onChange={e => setPfIssuedAt(e.target.value)}
+                    className="w-full rounded-xl border border-purple-100 px-3 py-2.5 text-sm text-[#29243A] outline-none focus:border-purple-400"
+                  />
+                </div>
+
+                {portfolioError && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-600">
+                    {portfolioError}
+                  </div>
+                )}
+
+                <div className="flex gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={closePortfolioModal}
+                    disabled={portfolioSaving}
+                    className="flex-1 rounded-xl bg-purple-100 py-2.5 text-sm font-semibold text-purple-700 transition hover:bg-purple-200 disabled:opacity-60"
+                  >
+                    {t('profile.cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={portfolioSaving}
+                    className="flex-1 rounded-xl bg-purple-600 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:opacity-60"
+                  >
+                    {portfolioSaving ? t('profile.saving') : t('profile.save')}
                   </button>
                 </div>
               </form>

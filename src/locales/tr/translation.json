@@ -263,7 +263,31 @@
     "levelLabel": "Seviye",
     "activateSkill": "Beceriyi etkinleştir",
     "deactivateSkill": "Beceriyi devre dışı bırak",
-    "skillPassive": "Pasif"
+    "skillPassive": "Pasif",
+    "portfolio": {
+      "title": "Portfolyo ve sertifikalar",
+      "subtitle": "Sertifika, diploma, GitHub projeleri ve iş örneklerini paylaş — öğrenciler seni daha iyi tanır.",
+      "empty": "Henüz portfolyo öğesi yok. Sertifika öğretmek için zorunlu değildir — tamamen isteğe bağlıdır.",
+      "add": "+ Öğe ekle",
+      "addItemTitle": "Yeni portfolyo öğesi",
+      "editItemTitle": "Portfolyo öğesini düzenle",
+      "titleLabel": "Başlık",
+      "titlePlaceholder": "Örn.: Python sertifikası, GitHub projesi",
+      "kindLabel": "Tür",
+      "kind_certificate": "Sertifika",
+      "kind_diploma": "Diploma",
+      "kind_github": "GitHub projesi",
+      "kind_portfolio": "Portfolyo",
+      "kind_project": "İş örneği",
+      "kind_other": "Diğer",
+      "urlLabel": "Bağlantı (isteğe bağlı)",
+      "descLabel": "Açıklama (isteğe bağlı)",
+      "issuedLabel": "Alınma tarihi (isteğe bağlı)",
+      "openLink": "Bağlantıyı aç",
+      "deleteConfirm": "Bu portfolyo öğesini silmek istiyor musunuz?",
+      "errTitle": "Başlık boş olamaz",
+      "errUrl": "Bağlantı http:// veya https:// ile başlamalıdır"
+    }
   },
   "skills": {
     "eyebrow": "Gençler için ücretsiz beceri ve zaman mübadelesi",

@@ -263,7 +263,31 @@
     "levelLabel": "Level",
     "activateSkill": "Activate skill",
     "deactivateSkill": "Deactivate skill",
-    "skillPassive": "Passive"
+    "skillPassive": "Passive",
+    "portfolio": {
+      "title": "Portfolio & certificates",
+      "subtitle": "Share certificates, diplomas, GitHub projects and work samples — students get to know you better.",
+      "empty": "No portfolio items yet. A certificate is not required for teaching — it is fully optional.",
+      "add": "+ Add item",
+      "addItemTitle": "New portfolio item",
+      "editItemTitle": "Edit portfolio item",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. Python certificate, GitHub project",
+      "kindLabel": "Type",
+      "kind_certificate": "Certificate",
+      "kind_diploma": "Diploma",
+      "kind_github": "GitHub project",
+      "kind_portfolio": "Portfolio",
+      "kind_project": "Work sample",
+      "kind_other": "Other",
+      "urlLabel": "Link (optional)",
+      "descLabel": "Description (optional)",
+      "issuedLabel": "Issue date (optional)",
+      "openLink": "Open link",
+      "deleteConfirm": "Delete this portfolio item?",
+      "errTitle": "Title cannot be empty",
+      "errUrl": "Link must start with http:// or https://"
+    }
   },
   "skills": {
     "eyebrow": "Free skill and time exchange for young people",
