@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { authErrorKey } from '../lib/authErrors'
+import { logEvent } from '../lib/analytics'
 import Turnstile from '../components/Turnstile'
 
 function Register() {
@@ -19,6 +20,8 @@ function Register() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [turnstileToken, setTurnstileToken] = useState('')
+  // İstifadə şərtləri + Məxfilik siyasəti razılığı (İnkişaf Planı X.1)
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,6 +31,12 @@ function Register() {
 
     if (password !== confirmPassword) {
       setError(t('register.passwordMismatch'))
+      return
+    }
+
+    // Hüquqi razılıq — şərtləri qəbul etmədən qeydiyyat olmaz
+    if (!acceptedTerms) {
+      setError(t('register.termsRequired'))
       return
     }
 
@@ -69,6 +78,8 @@ function Register() {
         setError(t('errors.alreadyRegistered'))
       } else {
         setMessage(t('register.success'))
+        // Analitika: sign_up (İnkişaf Planı IX)
+        void logEvent('sign_up')
       }
     } catch (err) {
       console.error('Unexpected registration error:', err)
@@ -156,6 +167,28 @@ function Register() {
                 required
                 className="w-full h-[60px] px-5 rounded-xl border-2 border-[#edc4fa] focus:outline-none focus:border-[#9225d8]"
               />
+            </div>
+
+            {/* Hüquqi razılıq — İstifadə şərtləri və Məxfilik siyasəti */}
+            <div className="flex items-start gap-3">
+              <input
+                id="terms"
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                required
+                className="mt-1 h-4 w-4 shrink-0 accent-[#9225d8]"
+              />
+              <label htmlFor="terms" className="text-xs leading-5 text-[#4a3a6b]">
+                <Link to="/terms" className="font-semibold text-[#9225d8] hover:underline">
+                  {t('legal.termsTitle')}
+                </Link>{' '}
+                və{' '}
+                <Link to="/privacy" className="font-semibold text-[#9225d8] hover:underline">
+                  {t('legal.privacyTitle')}
+                </Link>{' '}
+                {t('register.termsAccepted')}
+              </label>
             </div>
 
             <button

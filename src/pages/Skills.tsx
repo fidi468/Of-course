@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
+import { logEvent } from '../lib/analytics'
 
 type Skill = {
   id: number
@@ -42,8 +43,8 @@ type CompleteUserSkillRow = UserSkillRow & {
 }
 
 // Supabase sorğu helper-i (setState yoxdur — komponent xaricində təmiz funksiya)
-async function fetchUserSkills() {
-  return supabase
+async function fetchUserSkills(activeOnly: boolean) {
+  let query = supabase
     .from('user_skills')
     .select(`
       id,
@@ -61,7 +62,13 @@ async function fetchUserSkills() {
       )
     `)
     .eq('type', 'teach')
-    .order('created_at', { ascending: false })
+
+  // Abunəlik limiti: yalnız AKTİV bacarıqlar kataloqda görünür (İnkişaf Planı III.2).
+  // is_active sütunu mövcud deyilsə (22_subscriptions.sql işlədilməyibsə) filtri
+  // ötürüb hamısını göstəririk — səhifə qırılmır.
+  if (activeOnly) query = query.eq('is_active', true)
+
+  return query.order('created_at', { ascending: false })
 }
 
 // "Hamısı" filtri üçün sentinel — real kateqoriya adları ilə toqquşmasın
@@ -86,6 +93,19 @@ function Skills() {
   const [requestError, setRequestError] = useState('')
   const [requestSuccess, setRequestSuccess] = useState('')
 
+  // Analitika: skill_search — debounс ilə (istifadəçi yazıb bitirəndə bir dəfə)
+  useEffect(() => {
+    const query = search.trim()
+    if (query.length < 2) return
+
+    const timer = setTimeout(() => {
+      void logEvent('skill_search', { query_length: query.length })
+    }, 800)
+
+    return () => clearTimeout(timer)
+  }, [search])
+
+
   useEffect(() => {
     if (!user) return
 
@@ -95,7 +115,18 @@ function Skills() {
     // bütün setState çağırışları await-dən SONRA olur
     async function loadSkills() {
       try {
-        const { data, error } = await fetchUserSkills()
+        let result = await fetchUserSkills(true)
+
+        // is_active sütunu yoxdursa — filtrsiz cəhd et (miqrasiya əvvəli uyğunluq)
+        if (
+          result.error &&
+          (result.error.code === '42703' ||
+            (result.error.message ?? '').includes('is_active'))
+        ) {
+          result = await fetchUserSkills(false)
+        }
+
+        const { data, error } = result
 
         if (ignore) return
 
@@ -237,6 +268,12 @@ function Skills() {
         setRequestError(error.message)
         return
       }
+
+      // Analitika: lesson_request (İnkişaf Planı IX)
+      void logEvent('lesson_request', {
+        skill_id: selectedSkill.id,
+        duration_hours: durationHours,
+      })
 
       setSelectedSkill(null)
       setDurationHours(1)

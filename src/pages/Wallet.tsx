@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
+import WalletStats, { type WalletTx } from '../components/WalletStats'
+import SubscriptionCard from '../components/SubscriptionCard'
 
 // Bilinməyən transaction tipləri üçün başlıq
 const TX_TYPE_PREFIX = 'txTypes.'
@@ -28,13 +30,14 @@ type WalletTransaction = CreditTransaction & {
 
 type Filter = 'all' | 'earned' | 'spent'
 
-// Bütün əməliyyatların məbləğləri (ümumi qazanc/xərc üçün) —
+// Bütün əməliyyatların məlumatları (ümumi qazanc/xərc + həftəlik statistika üçün) —
 // useCredits yalnız son 50 əməliyyatı gətirir, statistika tam olmalıdır
 function fetchAllAmounts(userId: string) {
   return supabase
     .from('credit_transactions')
-    .select('amount')
+    .select('amount, type, created_at')
     .eq('user_id', userId)
+    .order('created_at', { ascending: true })
 }
 
 // Qalıq hesablama: tarixçə yeni→köhnə sıralıdır. Hər əməliyyatdan
@@ -66,6 +69,7 @@ function Wallet() {
   const [filter, setFilter] = useState<Filter>('all')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [totals, setTotals] = useState<{ earned: number; spent: number } | null>(null)
+  const [allTxs, setAllTxs] = useState<WalletTx[]>([])
 
   const dateLocale = { az: 'az-AZ', en: 'en-GB', ru: 'ru-RU', tr: 'tr-TR' }[
     i18n.resolvedLanguage ?? 'az'
@@ -112,6 +116,8 @@ function Wallet() {
 
       let earned = 0
       let spent = 0
+
+      setAllTxs((data ?? []) as unknown as WalletTx[])
 
       for (const row of data ?? []) {
         if (row.amount > 0) {
@@ -360,6 +366,12 @@ function Wallet() {
               </p>
             </div>
           </div>
+
+          {/* Həftəlik statistika (İnkişaf Planı VII.2) */}
+          <WalletStats transactions={allTxs} />
+
+          {/* Abunəlik paketləri (İnkişaf Planı III) */}
+          <SubscriptionCard onPlanChanged={() => void reload()} />
 
           {/* Kredit necə işləyir */}
           <div className="rounded-2xl border border-[#ead2f2] bg-[#fbf2fd] p-5">

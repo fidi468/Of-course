@@ -12,7 +12,8 @@
     "lessons": "Lessons",
     "credits": "Credits",
     "shareSkill": "Share a skill",
-    "profile": "Profile"
+    "profile": "Profile",
+    "calendar": "Calendar"
   },
   "common": {
     "loading": "Loading...",
@@ -28,7 +29,8 @@
     "noTransactions": "No transactions yet.",
     "genericError": "Something went wrong. Please try again.",
     "balance": "Balance",
-    "addCredits": "Add credits"
+    "addCredits": "Add credits",
+    "close": "Close"
   },
   "home": {
     "eyebrow": "Share knowledge, grow together",
@@ -86,7 +88,9 @@
     "success": "Your registration request was sent! Check your email.",
     "error": "Unable to register. Please try again.",
     "captchaRequired": "CAPTCHA not verified",
-    "captchaFailed": "CAPTCHA verification failed"
+    "captchaFailed": "CAPTCHA verification failed",
+    "termsRequired": "You must accept the Terms of Service to register.",
+    "termsAccepted": "and confirm that I am 13 or older."
   },
   "forgot": {
     "title": "Forgot your password?",
@@ -149,7 +153,27 @@
     "balanceAfter": "Balance: {{value}} credits",
     "loading": "Loading credits...",
     "error": "Unable to load credits.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "statsTitle": "Weekly statistics",
+    "statsSubtitle": "Earned vs spent over the last 6 weeks",
+    "statsEarned": "Earned",
+    "statsSpent": "Spent",
+    "bonusNote": "Total gift/bonus credits: +{{value}} hours",
+    "sub": {
+      "title": "Subscription",
+      "subtitle": "Plans and benefits",
+      "plan_free": "Freemium",
+      "plan_go": "Premium",
+      "plan_plus": "Premium Plus",
+      "plan_pro": "Pro",
+      "current": "Current plan",
+      "upgrade": "Choose",
+      "downgrade": "Switch",
+      "activated": "Plan activated!",
+      "cancelled": "Subscription cancelled — back to Freemium.",
+      "priceLine": "{{price}} AZN/mo · +{{bonus}} hours monthly · {{skills}} active skills",
+      "dbMissing": "The \"subscription_plans\" table has not been created yet. Run src/database/22_subscriptions.sql in the Supabase SQL editor."
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -236,7 +260,10 @@
       "tooLarge": "The image is too large. Maximum 10 MB.",
       "processingError": "The image could not be processed. Choose another one."
     },
-    "levelLabel": "Level"
+    "levelLabel": "Level",
+    "activateSkill": "Activate skill",
+    "deactivateSkill": "Deactivate skill",
+    "skillPassive": "Passive"
   },
   "skills": {
     "eyebrow": "Free skill and time exchange for young people",
@@ -370,7 +397,35 @@
     "emptyScheduledPost": "page.",
     "emptyCompleted": "No completed sessions yet.",
     "footerPre": "To accept incoming requests and complete sessions, go to the",
-    "footerPost": "page."
+    "footerPost": "page.",
+    "review": {
+      "write": "Write a review",
+      "title": "Rate the lesson",
+      "placeholder": "Your experience about the lesson... (optional)",
+      "needRating": "Please pick a star rating (1–5)",
+      "saveError": "Could not save the review. Please try again.",
+      "tableMissing": "The \"reviews\" table has not been created yet. Run src/database/03_reviews.sql in the Supabase SQL editor.",
+      "submit": "Submit review",
+      "thanks": "Thank you!",
+      "thanksText": "Your review will appear on the teacher's profile and helps the community.",
+      "given": "— you rated this"
+    },
+    "report": {
+      "title": "Report user",
+      "placeholder": "What happened? Add details (optional)",
+      "submit": "Send report",
+      "sent": "Report sent",
+      "sentText": "An admin will review your report. The disputed credit transfer may be paused.",
+      "reasons": {
+        "spam": "Spam / advertising",
+        "fake_account": "Fake account",
+        "harassment": "Harassment or abusive behaviour",
+        "inappropriate_content": "Inappropriate content",
+        "scam": "Scam",
+        "off_platform_payment": "Off-platform payment attempt",
+        "other": "Other"
+      }
+    }
   },
   "skillModals": {
     "addButton": "+ Add a skill",
@@ -499,7 +554,27 @@
     "noProposals": "No pending skill proposals.",
     "proposalBy": "Proposed by",
     "proposalApprove": "Approve",
-    "proposalReject": "Reject"
+    "proposalReject": "Reject",
+    "statsTitle": "Platform statistics",
+    "statsDbMissing": "The get_platform_stats function has not been created yet. Run src/database/24_admin_stats.sql in the Supabase SQL editor.",
+    "statUsers": "Users",
+    "statSignups30": "Signups (30d)",
+    "statLessons": "Lesson requests",
+    "statLessonsDone": "Completed",
+    "statLessonsUpcoming": "Scheduled",
+    "statLessonsPending": "Pending",
+    "statLessonsReview": "In review",
+    "statSuspended": "Suspended",
+    "statCreditsGranted": "Credits granted",
+    "statCreditsSpent": "Credits spent",
+    "statCreditsCirculation": "In circulation",
+    "statReportsOpen": "Open reports",
+    "statProposalsPending": "Pending proposals",
+    "statTopSkills": "Most popular skills",
+    "statTopEvents": "Analytics events (30d)",
+    "statNoEvents": "No events yet",
+    "statPlans": "Subscription plans",
+    "statGenerated": "Updated: {{time}}"
   },
   "notifications": {
     "title": "Notifications",
@@ -526,5 +601,39 @@
       "skill_proposal_approved": "Your skill proposal was approved — it is now in the list",
       "skill_proposal_rejected": "Your skill proposal was rejected"
     }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Track your lessons on a weekly calendar — never miss one!",
+    "nextLesson": "Next lesson",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "Back to this week",
+    "legendPlanned": "Scheduled",
+    "legendCompleted": "Completed",
+    "empty": "No lessons on the calendar yet. Search a skill and schedule your first lesson!",
+    "when": "When",
+    "yourRole": "Your role",
+    "addToGoogle": "Add to Google Calendar",
+    "downloadIcs": "Download .ics file",
+    "exportWith": "Lesson with {{name}} ({{role}})",
+    "days": {
+      "0": "Mon",
+      "1": "Tue",
+      "2": "Wed",
+      "3": "Thu",
+      "4": "Fri",
+      "5": "Sat",
+      "6": "Sun"
+    }
+  },
+  "legal": {
+    "termsTitle": "Terms of Service",
+    "privacyTitle": "Privacy Policy",
+    "termsUpdated": "Last updated: December 2026",
+    "privacyUpdated": "Last updated: December 2026",
+    "relatedTerms": "Related document:",
+    "relatedPrivacy": "Related document:",
+    "tagline": "Share knowledge, earn credits"
   }
 }

@@ -19,6 +19,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useReports } from '../hooks/useReports'
 import { useTranslation } from 'react-i18next'
+import PlatformStatsSection from '../components/PlatformStatsSection'
 
 type ProfileRow = {
   id: string
@@ -147,6 +148,14 @@ export default function Admin() {
           {actionSuccess}
         </div>
       )}
+
+      {/* Platforma statistikası — İnkişaf Planı VIII.3 (migration 24) */}
+      <section className="mt-8">
+        <h2 className="text-lg font-bold text-[#281078]">
+          {t('admin.statsTitle')}
+        </h2>
+        <PlatformStatsSection />
+      </section>
 
       {/* Pending Review Lessons section — admin manual yoxlama */}
       <section className="mt-8">

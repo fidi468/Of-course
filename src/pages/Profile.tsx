@@ -26,6 +26,7 @@ type MySkill = {
   type: SkillType
   level: string | null
   description: string | null
+  is_active: boolean
   skills: { id: number; name: string; category: string } | null
 }
 
@@ -69,7 +70,7 @@ function fetchProfile(userId: string) {
 function fetchMySkills(userId: string) {
   return supabase
     .from('user_skills')
-    .select('id, type, level, description, skills(id, name, category)')
+    .select('id, type, level, description, is_active, skills(id, name, category)')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
 }
@@ -539,6 +540,52 @@ function Profile() {
     }
   }
 
+  // Bacarığı aktiv/passiv et (İnkişaf Planı III.2 — paket limitləri).
+  // set_skill_active RPC limiti yoxlayır; RPC yoxdursa (22_subscriptions.sql
+  // işlədilməyibsə) birbaşa update ilə davam edir.
+  async function handleToggleSkill(item: MySkill) {
+    if (busySkillId !== null) return
+
+    setBusySkillId(item.id)
+
+    try {
+      const { error } = await supabase.rpc('set_skill_active', {
+        p_user_skill_id: item.id,
+        p_active: !item.is_active,
+      })
+
+      if (error) {
+        const missing =
+          error.code === '42883' || error.message.includes('does not exist')
+
+        if (!missing) {
+          setPageError(error.message)
+          return
+        }
+
+        // Fallback: RPC yoxdursa birbaşa yenilə (limit yoxlanışı olmadan)
+        const { error: directError } = await supabase
+          .from('user_skills')
+          .update({ is_active: !item.is_active })
+          .eq('id', item.id)
+          .eq('user_id', user!.id)
+
+        if (directError) {
+          setPageError(directError.message)
+          return
+        }
+      }
+
+      await reloadSkills()
+    } catch (err: unknown) {
+      setPageError(
+        err instanceof Error ? err.message : t('profile.unexpected')
+      )
+    } finally {
+      setBusySkillId(null)
+    }
+  }
+
   // Şifrə dəyişmə: əvvəlcə köhnə şifrə yenidən girişlə yoxlanılır,
   // uğurlu olduqdan sonra updateUser yeni şifrəni tətbiq edir
   async function handleChangePassword(e: React.FormEvent<HTMLFormElement>) {
@@ -825,6 +872,11 @@ function Profile() {
                             {item.skills.category}
                           </span>
                         )}
+                        {!item.is_active && (
+                          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-500">
+                            {t('profile.skillPassive')}
+                          </span>
+                        )}
                       </div>
 
                       {item.level ? (
@@ -849,6 +901,31 @@ function Profile() {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
+                      {/* Aktiv/Passiv düyməsi — paket limitləri (İnkişaf Planı III.2) */}
+                      <button
+                        onClick={() => handleToggleSkill(item)}
+                        disabled={busySkillId !== null}
+                        aria-label={item.is_active ? t('profile.deactivateSkill') : t('profile.activateSkill')}
+                        title={item.is_active ? t('profile.deactivateSkill') : t('profile.activateSkill')}
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg border transition disabled:opacity-50 ${
+                          item.is_active
+                            ? 'border-purple-100 text-purple-500 hover:bg-purple-50'
+                            : 'border-gray-200 bg-gray-50 text-gray-400 hover:bg-gray-100'
+                        }`}
+                      >
+                        {item.is_active ? (
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a13.16 13.16 0 0 1-1.67 2.68" />
+                            <path d="M6.61 6.61A13.526 13.526 0 0 0 1 12s4 8 11 8a9.74 9.74 0 0 0 5.39-1.61" />
+                            <path d="M2 2l20 20" />
+                          </svg>
+                        )}
+                      </button>
                       <button
                         onClick={() => openEditSkillModal(item)}
                         disabled={busySkillId !== null}

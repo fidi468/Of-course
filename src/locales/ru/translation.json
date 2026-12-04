@@ -12,7 +12,8 @@
     "lessons": "Уроки",
     "credits": "Кредиты",
     "shareSkill": "Поделиться навыком",
-    "profile": "Профиль"
+    "profile": "Профиль",
+    "calendar": "Календарь"
   },
   "common": {
     "loading": "Загрузка...",
@@ -28,7 +29,8 @@
     "noTransactions": "Операций пока нет.",
     "genericError": "Произошла ошибка. Пожалуйста, попробуйте ещё раз.",
     "balance": "Баланс",
-    "addCredits": "Пополнить баланс"
+    "addCredits": "Пополнить баланс",
+    "close": "Закрыть"
   },
   "home": {
     "eyebrow": "Делитесь знаниями, развивайтесь вместе",
@@ -86,7 +88,9 @@
     "success": "Заявка на регистрацию отправлена! Проверьте почту.",
     "error": "Не удалось зарегистрироваться. Попробуйте ещё раз.",
     "captchaRequired": "CAPTCHA не подтверждена",
-    "captchaFailed": "Проверка CAPTCHA не удалась"
+    "captchaFailed": "Проверка CAPTCHA не удалась",
+    "termsRequired": "Для регистрации необходимо принять Условия использования.",
+    "termsAccepted": "и подтверждаю, что мне 13 лет или больше."
   },
   "forgot": {
     "title": "Забыли пароль?",
@@ -149,7 +153,27 @@
     "balanceAfter": "Остаток: {{value}} кредитов",
     "loading": "Загрузка кредитов...",
     "error": "Не удалось загрузить кредиты.",
-    "retry": "Попробовать снова"
+    "retry": "Попробовать снова",
+    "statsTitle": "Недельная статистика",
+    "statsSubtitle": "Заработано и потрачено за последние 6 недель",
+    "statsEarned": "Заработано",
+    "statsSpent": "Потрачено",
+    "bonusNote": "Всего подарочных/бонусных кредитов: +{{value}} часов",
+    "sub": {
+      "title": "Подписка",
+      "subtitle": "Пакеты и преимущества",
+      "plan_free": "Freemium",
+      "plan_go": "Premium",
+      "plan_plus": "Premium Plus",
+      "plan_pro": "Pro",
+      "current": "Текущий пакет",
+      "upgrade": "Выбрать",
+      "downgrade": "Перейти",
+      "activated": "Пакет активирован!",
+      "cancelled": "Подписка отменена — возврат на Freemium.",
+      "priceLine": "{{price}} AZN/мес · +{{bonus}} часов в месяц · {{skills}} активных навыков",
+      "dbMissing": "Таблица \"subscription_plans\" ещё не создана. Выполните src/database/22_subscriptions.sql в SQL-редакторе Supabase."
+    }
   },
   "notFound": {
     "title": "Страница не найдена",
@@ -236,7 +260,10 @@
       "tooLarge": "Изображение слишком большое. Максимум 10 МБ.",
       "processingError": "Не удалось обработать изображение. Выбери другое."
     },
-    "levelLabel": "Уровень"
+    "levelLabel": "Уровень",
+    "activateSkill": "Активировать навык",
+    "deactivateSkill": "Деактивировать навык",
+    "skillPassive": "Неактивен"
   },
   "skills": {
     "eyebrow": "Бесплатный обмен навыками и временем для молодёжи",
@@ -370,7 +397,35 @@
     "emptyScheduledPost": "",
     "emptyCompleted": "Пока нет завершённых сессий.",
     "footerPre": "Чтобы принимать входящие запросы и завершать сессии, перейди на страницу",
-    "footerPost": ""
+    "footerPost": "",
+    "review": {
+      "write": "Написать отзыв",
+      "title": "Оценить урок",
+      "placeholder": "Твоё впечатление об уроке... (необязательно)",
+      "needRating": "Выберите оценку (1–5)",
+      "saveError": "Не удалось сохранить отзыв. Попробуйте снова.",
+      "tableMissing": "Таблица \"reviews\" ещё не создана. Выполните src/database/03_reviews.sql в SQL-редакторе Supabase.",
+      "submit": "Отправить отзыв",
+      "thanks": "Спасибо!",
+      "thanksText": "Ваш отзыв появится в профиле преподавателя и поможет сообществу.",
+      "given": "— вы уже оценили"
+    },
+    "report": {
+      "title": "Пожаловаться",
+      "placeholder": "Что произошло? Опишите подробности (необязательно)",
+      "submit": "Отправить жалобу",
+      "sent": "Жалоба отправлена",
+      "sentText": "Администратор рассмотрит вашу жалобу. Спорный перевод кредитов может быть приостановлен.",
+      "reasons": {
+        "spam": "Спам / реклама",
+        "fake_account": "Фейковый аккаунт",
+        "harassment": "Оскорбления или агрессивное поведение",
+        "inappropriate_content": "Неподобающий контент",
+        "scam": "Мошенничество",
+        "off_platform_payment": "Оплата вне платформы",
+        "other": "Другое"
+      }
+    }
   },
   "skillModals": {
     "addButton": "+ Добавить навык",
@@ -499,7 +554,27 @@
     "noProposals": "Ожидающих предложений навыков нет.",
     "proposalBy": "Предложил(а)",
     "proposalApprove": "Одобрить",
-    "proposalReject": "Отклонить"
+    "proposalReject": "Отклонить",
+    "statsTitle": "Статистика платформы",
+    "statsDbMissing": "Функция get_platform_stats ещё не создана. Выполните src/database/24_admin_stats.sql в SQL-редакторе Supabase.",
+    "statUsers": "Пользователи",
+    "statSignups30": "Регистрации (30 дн.)",
+    "statLessons": "Заявки на уроки",
+    "statLessonsDone": "Завершены",
+    "statLessonsUpcoming": "Запланированы",
+    "statLessonsPending": "Ожидают",
+    "statLessonsReview": "На проверке",
+    "statSuspended": "Заблокированы",
+    "statCreditsGranted": "Выдано кредитов",
+    "statCreditsSpent": "Потрачено кредитов",
+    "statCreditsCirculation": "В обороте",
+    "statReportsOpen": "Открытые жалобы",
+    "statProposalsPending": "Ожидающие предложения",
+    "statTopSkills": "Популярные навыки",
+    "statTopEvents": "События аналитики (30 дн.)",
+    "statNoEvents": "Пока нет событий",
+    "statPlans": "Пакеты подписки",
+    "statGenerated": "Обновлено: {{time}}"
   },
   "notifications": {
     "title": "Уведомления",
@@ -526,5 +601,39 @@
       "skill_proposal_approved": "Ваше предложение навыка одобрено — навык добавлен в список",
       "skill_proposal_rejected": "Ваше предложение навыка отклонено"
     }
+  },
+  "calendar": {
+    "title": "Календарь",
+    "subtitle": "Следи за уроками в недельном календаре — ничего не пропусти!",
+    "nextLesson": "Следующий урок",
+    "prevWeek": "Прошлая неделя",
+    "nextWeek": "Следующая неделя",
+    "thisWeek": "Вернуться к этой неделе",
+    "legendPlanned": "Запланировано",
+    "legendCompleted": "Завершено",
+    "empty": "В календаре пока нет уроков. Найди навык и запланируй первый урок!",
+    "when": "Время",
+    "yourRole": "Твоя роль",
+    "addToGoogle": "Добавить в Google Календарь",
+    "downloadIcs": "Скачать файл .ics",
+    "exportWith": "Урок с {{name}} ({{role}})",
+    "days": {
+      "0": "Пн",
+      "1": "Вт",
+      "2": "Ср",
+      "3": "Чт",
+      "4": "Пт",
+      "5": "Сб",
+      "6": "Вс"
+    }
+  },
+  "legal": {
+    "termsTitle": "Условия использования",
+    "privacyTitle": "Политика конфиденциальности",
+    "termsUpdated": "Обновлено: декабрь 2026",
+    "privacyUpdated": "Обновлено: декабрь 2026",
+    "relatedTerms": "Связанный документ:",
+    "relatedPrivacy": "Связанный документ:",
+    "tagline": "Делись знаниями, получай кредиты"
   }
 }

@@ -12,7 +12,8 @@
     "lessons": "Dersler",
     "credits": "Krediler",
     "shareSkill": "Beceri paylaş",
-    "profile": "Profil"
+    "profile": "Profil",
+    "calendar": "Takvim"
   },
   "common": {
     "loading": "Yükleniyor...",
@@ -28,7 +29,8 @@
     "noTransactions": "Henüz işlem yok.",
     "genericError": "Bir hata oluştu. Lütfen tekrar deneyin.",
     "balance": "Bakiye",
-    "addCredits": "Bakiye yükle"
+    "addCredits": "Bakiye yükle",
+    "close": "Kapat"
   },
   "home": {
     "eyebrow": "Bilgini paylaş, birlikte geliş",
@@ -86,7 +88,9 @@
     "success": "Kayıt isteğin gönderildi! E-postanı kontrol et.",
     "error": "Kayıt yapılamadı. Lütfen tekrar dene.",
     "captchaRequired": "CAPTCHA doğrulanmadı",
-    "captchaFailed": "CAPTCHA doğrulaması başarısız"
+    "captchaFailed": "CAPTCHA doğrulaması başarısız",
+    "termsRequired": "Kayıt olmak için Kullanım Koşulları'nı kabul etmelisin.",
+    "termsAccepted": "kabul ediyorum ve 13 yaşından büyük olduğumu onaylıyorum."
   },
   "forgot": {
     "title": "Şifreni mi unuttun?",
@@ -149,7 +153,27 @@
     "balanceAfter": "Kalan: {{value}} kredi",
     "loading": "Krediler yükleniyor...",
     "error": "Krediler yüklenemedi.",
-    "retry": "Tekrar dene"
+    "retry": "Tekrar dene",
+    "statsTitle": "Haftalık istatistik",
+    "statsSubtitle": "Son 6 haftada kazanılan ve harcanan",
+    "statsEarned": "Kazanıldı",
+    "statsSpent": "Harcandı",
+    "bonusNote": "Hediye/bonus kredi toplamı: +{{value}} saat",
+    "sub": {
+      "title": "Abonelik",
+      "subtitle": "Paketler ve avantajlar",
+      "plan_free": "Freemium",
+      "plan_go": "Premium",
+      "plan_plus": "Premium Plus",
+      "plan_pro": "Pro",
+      "current": "Aktif paket",
+      "upgrade": "Seç",
+      "downgrade": "Geç",
+      "activated": "Paket etkinleştirildi!",
+      "cancelled": "Abonelik iptal edildi — Freemium'a dönüldü.",
+      "priceLine": "{{price}} AZN/ay · her ay +{{bonus}} saat · {{skills}} aktif beceri",
+      "dbMissing": "\"subscription_plans\" tablosu henüz oluşturulmadı. Supabase SQL editöründe src/database/22_subscriptions.sql dosyasını çalıştırın."
+    }
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
@@ -236,7 +260,10 @@
       "tooLarge": "Görüntü çok büyük. En fazla 10 MB.",
       "processingError": "Görüntü işlenemedi. Başka bir tane seç."
     },
-    "levelLabel": "Seviye"
+    "levelLabel": "Seviye",
+    "activateSkill": "Beceriyi etkinleştir",
+    "deactivateSkill": "Beceriyi devre dışı bırak",
+    "skillPassive": "Pasif"
   },
   "skills": {
     "eyebrow": "Gençler için ücretsiz beceri ve zaman mübadelesi",
@@ -370,7 +397,35 @@
     "emptyScheduledPost": "sayfasından öğretmene talep gönder.",
     "emptyCompleted": "Henüz tamamlanan seans yok.",
     "footerPre": "Gelen soruları kabul etmek ve seansları tamamlamak için",
-    "footerPost": "sayfasına git."
+    "footerPost": "sayfasına git.",
+    "review": {
+      "write": "Yorum yaz",
+      "title": "Dersi değerlendir",
+      "placeholder": "Ders hakkındaki deneyimin... (isteğe bağlı)",
+      "needRating": "Lütfen bir yıldız seç (1–5)",
+      "saveError": "Yorum kaydedilemedi. Tekrar deneyin.",
+      "tableMissing": "\"reviews\" tablosu henüz oluşturulmadı. Supabase SQL editöründe src/database/03_reviews.sql dosyasını çalıştırın.",
+      "submit": "Yorumu gönder",
+      "thanks": "Teşekkürler!",
+      "thanksText": "Yorumun öğretmenin profilinde görünecek ve topluluğa yardımcı olacak.",
+      "given": "— sen değerlendirdin"
+    },
+    "report": {
+      "title": "Şikayet et",
+      "placeholder": "Ne oldu? Detayları yaz (isteğe bağlı)",
+      "submit": "Şikayeti gönder",
+      "sent": "Şikayet gönderildi",
+      "sentText": "Şikayetin yönetici tarafından incelenecek. İhtilaflı kredi transferi geçici olarak durdurulabilir.",
+      "reasons": {
+        "spam": "Spam / reklam",
+        "fake_account": "Sahte hesap",
+        "harassment": "Taciz veya rahatsız edici davranış",
+        "inappropriate_content": "Uygunsuz içerik",
+        "scam": "Dolandırıcılık",
+        "off_platform_payment": "Platform dışı ödeme teklifi",
+        "other": "Diğer"
+      }
+    }
   },
   "skillModals": {
     "addButton": "+ Beceri ekle",
@@ -499,7 +554,27 @@
     "noProposals": "Bekleyen beceri önerisi yok.",
     "proposalBy": "Öneren",
     "proposalApprove": "Onayla",
-    "proposalReject": "Reddet"
+    "proposalReject": "Reddet",
+    "statsTitle": "Platform istatistikleri",
+    "statsDbMissing": "get_platform_stats fonksiyonu henüz oluşturulmadı. Supabase SQL editöründe src/database/24_admin_stats.sql dosyasını çalıştırın.",
+    "statUsers": "Kullanıcı",
+    "statSignups30": "Kayıt (30 gün)",
+    "statLessons": "Ders talebi",
+    "statLessonsDone": "Tamamlanan",
+    "statLessonsUpcoming": "Planlanan",
+    "statLessonsPending": "Bekleyen",
+    "statLessonsReview": "İncelemede",
+    "statSuspended": "Askıya alınan",
+    "statCreditsGranted": "Verilen kredi",
+    "statCreditsSpent": "Harcanan kredi",
+    "statCreditsCirculation": "Dolaşımda",
+    "statReportsOpen": "Açık şikayet",
+    "statProposalsPending": "Bekleyen teklif",
+    "statTopSkills": "En popüler beceriler",
+    "statTopEvents": "Analitik olaylar (30 gün)",
+    "statNoEvents": "Henüz olay yok",
+    "statPlans": "Abonelik paketleri",
+    "statGenerated": "Güncellendi: {{time}}"
   },
   "notifications": {
     "title": "Bildirimler",
@@ -526,5 +601,39 @@
       "skill_proposal_approved": "Beceri önerin onaylandı — artık listede",
       "skill_proposal_rejected": "Beceri önerin reddedildi"
     }
+  },
+  "calendar": {
+    "title": "Takvim",
+    "subtitle": "Derslerini haftalık takvimde takip et — hiçbirini kaçırma!",
+    "nextLesson": "Sonraki ders",
+    "prevWeek": "Önceki hafta",
+    "nextWeek": "Sonraki hafta",
+    "thisWeek": "Bu haftaya dön",
+    "legendPlanned": "Planlandı",
+    "legendCompleted": "Tamamlandı",
+    "empty": "Takvimde henüz ders yok. Bir beceri ara ve ilk dersini planla!",
+    "when": "Zaman",
+    "yourRole": "Rolün",
+    "addToGoogle": "Google Takvime ekle",
+    "downloadIcs": ".ics dosyasını indir",
+    "exportWith": "{{name}} ile ders ({{role}})",
+    "days": {
+      "0": "Pzt",
+      "1": "Sal",
+      "2": "Çar",
+      "3": "Per",
+      "4": "Cum",
+      "5": "Cmt",
+      "6": "Paz"
+    }
+  },
+  "legal": {
+    "termsTitle": "Kullanım Koşulları",
+    "privacyTitle": "Gizlilik Politikası",
+    "termsUpdated": "Son güncelleme: Aralık 2026",
+    "privacyUpdated": "Son güncelleme: Aralık 2026",
+    "relatedTerms": "İlgili belge:",
+    "relatedPrivacy": "İlgili belge:",
+    "tagline": "Bilgi paylaş, kredi kazan"
   }
 }

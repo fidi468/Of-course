@@ -12,7 +12,8 @@
     "lessons": "Dərslər",
     "credits": "Kreditlər",
     "shareSkill": "Bacarıq paylaş",
-    "profile": "Profil"
+    "profile": "Profil",
+    "calendar": "Təqvim"
   },
   "common": {
     "loading": "Yüklənir...",
@@ -28,7 +29,8 @@
     "noTransactions": "Hələ əməliyyat yoxdur.",
     "genericError": "Əməliyyat zamanı xəta baş verdi. Zəhmət olmasa, yenidən cəhd edin.",
     "balance": "Balans",
-    "addCredits": "Balansı artır"
+    "addCredits": "Balansı artır",
+    "close": "Bağla"
   },
   "home": {
     "eyebrow": "Bilik paylaş, birlikdə inkişaf et",
@@ -86,7 +88,9 @@
     "success": "Qeydiyyat sorğun göndərildi! E-poçtunu yoxla.",
     "error": "Qeydiyyat zamanı xəta baş verdi. Yenidən cəhd et.",
     "captchaRequired": "CAPTCHA təsdiqlənməyib",
-    "captchaFailed": "CAPTCHA yoxlaması uğursuz"
+    "captchaFailed": "CAPTCHA yoxlaması uğursuz",
+    "termsRequired": "Qeydiyyat üçün İstifadə şərtlərini qəbul etməlisən.",
+    "termsAccepted": "ilə razıyıram və 13 yaşdan yuxarı olduğumu təsdiqləyirəm."
   },
   "forgot": {
     "title": "Şifrəni unutmusan?",
@@ -149,7 +153,27 @@
     "balanceAfter": "Qalıq: {{value}} kredit",
     "loading": "Kreditlər yüklənir...",
     "error": "Kreditləri yükləmək mümkün olmadı.",
-    "retry": "Yenidən cəhd et"
+    "retry": "Yenidən cəhd et",
+    "statsTitle": "Həftəlik statistika",
+    "statsSubtitle": "Son 6 həftə üzrə qazanc və xərc",
+    "statsEarned": "Qazanıldı",
+    "statsSpent": "Xərcləndi",
+    "bonusNote": "Hədiyyə/bonus kreditləri cəmi: +{{value}} saat",
+    "sub": {
+      "title": "Abunəlik",
+      "subtitle": "Paketlər və üstünlüklər",
+      "plan_free": "Freemium",
+      "plan_go": "Premium",
+      "plan_plus": "Premium Plus",
+      "plan_pro": "Pro",
+      "current": "Aktiv paket",
+      "upgrade": "Seç",
+      "downgrade": "Keçid et",
+      "activated": "Paket aktivləşdirildi!",
+      "cancelled": "Abunəlik ləğv olundu — Freemium-a keçdin.",
+      "priceLine": "{{price}} AZN/ay · hər ay +{{bonus}} saat · {{skills}} aktiv bacarıq",
+      "dbMissing": "Abunəlik sistemi üçün bazada \"subscription_plans\" cədvəli hələ yaradılmayıb. Repodakı src/database/22_subscriptions.sql faylını Supabase SQL redaktorunda işlət."
+    }
   },
   "notFound": {
     "title": "Səhifə tapılmadı",
@@ -236,7 +260,10 @@
       "tooLarge": "Şəkil çox böyükdür. Maksimum 10 MB.",
       "processingError": "Şəkli emal etmək mümkün olmadı. Başqa şəkil seç."
     },
-    "levelLabel": "Səviyyə"
+    "levelLabel": "Səviyyə",
+    "activateSkill": "Bacarığı aktivləşdir",
+    "deactivateSkill": "Bacarığı passivləşdir",
+    "skillPassive": "Passiv"
   },
   "skills": {
     "eyebrow": "Gənclər üçün ödənişsiz bacarıq və vaxt mübadiləsi",
@@ -370,7 +397,35 @@
     "emptyScheduledPost": "səhifəsindən müəllimə sorğu göndər.",
     "emptyCompleted": "Hələ tamamlanan seans yoxdur.",
     "footerPre": "Gələn sorğuları qəbul etmək və seansları tamamlamaq üçün",
-    "footerPost": "səhifəsinə keç."
+    "footerPost": "səhifəsinə keç.",
+    "review": {
+      "write": "Rəy yaz",
+      "title": "Dərsi qiymətləndir",
+      "placeholder": "Dərs barədə təcrübən... (ixtiyari)",
+      "needRating": "Zəhmət olmasa ulduz seç (1–5)",
+      "saveError": "Rəyi saxlamaq mümkün olmadı. Yenidən cəhd et.",
+      "tableMissing": "Rəylər bölməsi üçün bazada \"reviews\" cədvəli hələ yaradılmayıb. Repodakı src/database/03_reviews.sql faylını Supabase SQL redaktorunda işlət.",
+      "submit": "Rəyi göndər",
+      "thanks": "Təşəkkürlər!",
+      "thanksText": "Rəyin müəllimin profilində görünəcək və platformanın keyfiyyətinə kömək edəcək.",
+      "given": "— sən qiymətləndirmisən"
+    },
+    "report": {
+      "title": "Şikayət et",
+      "placeholder": "Nə baş verdi? Detalları yaz (ixtiyari)",
+      "submit": "Şikayəti göndər",
+      "sent": "Şikayət göndərildi",
+      "sentText": "Şikayətin admin tərəfindən nəzərdən keçiriləcək. Mübahisəli kredit əməliyyatı müvəqqəti dayandırıla bilər.",
+      "reasons": {
+        "spam": "Spam / reklam",
+        "fake_account": "Saxta hesab",
+        "harassment": "Təhqir və ya narahatedici davranış",
+        "inappropriate_content": "Uyğunsuz məzmun",
+        "scam": "Dolandırıcılıq",
+        "off_platform_payment": "Platformadan kənar ödəniş təklifi",
+        "other": "Digər"
+      }
+    }
   },
   "skillModals": {
     "addButton": "+ Bacarıq əlavə et",
@@ -499,7 +554,27 @@
     "noProposals": "Gözləyən bacarıq təklifi yoxdur.",
     "proposalBy": "Təklif edən",
     "proposalApprove": "Təsdiqlə",
-    "proposalReject": "Rədd et"
+    "proposalReject": "Rədd et",
+    "statsTitle": "Platforma statistikası",
+    "statsDbMissing": "Statistika üçün get_platform_stats funksiyası hələ yaradılmayıb. Repodakı src/database/24_admin_stats.sql faylını Supabase SQL redaktorunda işlət.",
+    "statUsers": "İstifadəçi",
+    "statSignups30": "Qeydiyyat (30 gün)",
+    "statLessons": "Dərs sorğusu",
+    "statLessonsDone": "Tamamlanan",
+    "statLessonsUpcoming": "Planlaşdırılan",
+    "statLessonsPending": "Gözləyən",
+    "statLessonsReview": "Yoxlamada",
+    "statSuspended": "Dayandırılan",
+    "statCreditsGranted": "Buraxılan kredit",
+    "statCreditsSpent": "Xərclənən kredit",
+    "statCreditsCirculation": "Dövriyyədə",
+    "statReportsOpen": "Açıq şikayət",
+    "statProposalsPending": "Gözləyən təklif",
+    "statTopSkills": "Ən populyar bacarıqlar",
+    "statTopEvents": "Analitika hadisələri (30 gün)",
+    "statNoEvents": "Hələ hadisə yoxdur",
+    "statPlans": "Abunəlik paketləri",
+    "statGenerated": "Yeniləndi: {{time}}"
   },
   "notifications": {
     "title": "Bildirişlər",
@@ -526,5 +601,39 @@
       "skill_proposal_approved": "Bacarıq təklifin təsdiqləndi — artıq siyahıdadır",
       "skill_proposal_rejected": "Bacarıq təklifin rədd edildi"
     }
+  },
+  "calendar": {
+    "title": "Təqvim",
+    "subtitle": "Dərslərini həftəlik təqvimdə izlə, unutma!",
+    "nextLesson": "Növbəti dərs",
+    "prevWeek": "Əvvəlki həftə",
+    "nextWeek": "Növbəti həftə",
+    "thisWeek": "Bu həftəyə qayıt",
+    "legendPlanned": "Planlaşdırılıb",
+    "legendCompleted": "Tamamlanıb",
+    "empty": "Hələ təqvimdə dərs yoxdur. Bacarıq axtarıb ilk dərsini planlaşdır!",
+    "when": "Vaxt",
+    "yourRole": "Rolun",
+    "addToGoogle": "Google Təqvimə əlavə et",
+    "downloadIcs": ".ics faylını yüklə",
+    "exportWith": "{{name}} ilə dərs ({{role}})",
+    "days": {
+      "0": "B.e",
+      "1": "Ç.a",
+      "2": "Çər",
+      "3": "C.a",
+      "4": "C.m",
+      "5": "Şən",
+      "6": "Baz"
+    }
+  },
+  "legal": {
+    "termsTitle": "İstifadə şərtləri",
+    "privacyTitle": "Məxfilik siyasəti",
+    "termsUpdated": "Son yenilənmə: dekabr 2026",
+    "privacyUpdated": "Son yenilənmə: dekabr 2026",
+    "relatedTerms": "Əlaqəli sənəd:",
+    "relatedPrivacy": "Əlaqəli sənəd:",
+    "tagline": "Bilik paylaş, kredit qazan"
   }
 }

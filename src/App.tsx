@@ -19,6 +19,8 @@ import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
 import LessonRoom from './pages/LessonRoom'
 import Admin from './pages/Admin'
+import Terms from './pages/Terms'
+import Privacy from './pages/Privacy'
 import RecoveryRedirect from './components/RecoveryRedirect'
 
 function App() {
@@ -43,6 +45,10 @@ function App() {
           {/* Şifrə bərpası */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+
+          {/* Hüquqi sənədlər — hamı üçün açıq (İnkişaf Planı X.1) */}
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
 
           {/* Yalnız giriş etmiş istifadəçilər */}
           <Route element={<ProtectedRoute />}>

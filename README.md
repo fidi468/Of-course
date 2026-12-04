@@ -1,75 +1,82 @@
-# React + TypeScript + Vite
+# Of Course — Bacarıq Mübadilə Platforması
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Share Knowledge. Earn Credits. Learn Together.**
 
-Currently, two official plugins are available:
+Gənclərin bilik və bacarıqlarını paylaşmasını asanlaşdıran, kredit əsaslı mübadilə platforması. Həm öyrənən, həm öyrədən ol!
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Canlı demo:** https://of-course-l5fh.onrender.com
+- **Admin panel:** `/admin` (yalnız admin hesabları üçün)
 
-## React Compiler
+## Texnologiya
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Lay | Texnologiya |
+| --- | --- |
+| Frontend | React 19 + TypeScript + Vite |
+| Dizayn | Tailwind CSS 4 |
+| Backend | Supabase (PostgreSQL, Auth, RLS, RPC, pg_cron) |
+| Video dərslər | Jitsi Meet |
+| İnsan yoxlanışı | Cloudflare Turnstile |
+| Hosting | Render (statik, SPA fallback) |
 
-## Expanding the ESLint configuration
+## Əsas funksiyalar
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Qeydiyyat & təhlükəsizlik** — e-poçt təsdiqi, CAPTCHA (Turnstile), rate limit, RLS, trust səviyyələri, şübhəli hadisə jurnalı
+- **Bacarıq kataloqu** — axtarış + kateqoriya filtri, top müəllimlər, admin təsdiqli yeni bacarıq təklifləri
+- **Dərs sorğuları** — 1–4 saatlıq seanslar, balans yoxlanışı, qəbul/rədd/ləğv
+- **Təqvim** — həftəlik görünüş, status rəngləri, Google Calendar + .ics eksportu
+- **Video dərs otağı** — Jitsi, davamiyyət izləmə (heartbeat, qoşulma/çıxma vaxtı), avtomatik tamamlama (≥80% davamiyyət)
+- **Kredit sistemi** — atomik köçürmə, təkrar icraya qarşı qorunan, admin yoxlamalı mübahisə axını (`pending_review`)
+- **Pulqabı** — balans, tam tarixçə, filtrlər, həftəlik qazanc/xərc qrafiki, bonus kreditlər
+- **Abunəlik paketləri** — Freemium (0₺, 1 bacarıq), Premium (12₺, +6 saat/ay, 2 bacarıq), Premium Plus (20₺, +12 saat/ay, 5 bacarıq); limitdən artıq bacarıqlar passivləşdirilir
+- **Rəylər** — tamamlanmış dərslərdən sonra 5 ulduz + rəy, müəllim profilində orta bal
+- **Bildirişlər** — 14 tip, Realtime, brauzer bildirişləri, avtomatik xatırlatmalar (24h / 1h / 10min)
+- **Admin paneli** — platforma statistikası, pending_review dərslər, bacarıq təklifləri, şikayətlər, istifadəçi idarəsi
+- **Analitika** — hadisə izləmə (`sign_up`, `skill_search`, `lesson_request`, `lesson_complete`, `subscription_purchase`, `calendar_add`), şəxsi məlumat ötürülmür
+- **Hüquqi sənədlər** — İstifadə şərtləri (`/terms`), Məxfilik siyasəti (`/privacy`), qeydiyyatda razılıq
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Quraşdırma
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env   # dəyərləri Supabase Dashboard → API bölməsindən doldur
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Mühit dəyişənləri (`.env`)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```ini
+VITE_SUPABASE_URL=https://<ref>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<anon key>
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+# İxtiyari:
+VITE_JITSI_DOMAIN=meet.jit.si           # xüsusi Jitsi serveri (default: meet.jit.si)
+VITE_TURNSTILE_SITE_KEY=                # Cloudflare Turnstile (yazmasan CAPTCHA gizlənir)
 ```
+
+## Verilənlər bazası
+
+Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Editor**-da sıra ilə işlədilir. Hər fayl idempotentdir (təkrar işlətmək təhlükəsizdir).
+
+| # | Fayl | Təyinat |
+| --- | --- | --- |
+| 01–02 | 01_tables.sql, 02_security_functions.sql | Əsas cədvəllər, RPC-lər, RLS, qeydiyyat bonusu |
+| 03 | 03_reviews.sql | Rəy cədvəli (ixtiyari) |
+| 04–05 | 04_lesson_rooms.sql, 05_live_lesson_timing.sql | Video otaqlar, dərs vaxtı |
+| 06–08 | 06–08 | Moderasiya, davamiyyət, Turnstile |
+| 09–10 | 09–10 | E-poçt təsdiqi məcburiyyəti, avtomatik tamamlama |
+| 11–15 | 11–15 | Təhlükəsizlik audit jurnalı, rəy yoxlanışı, davamiyyət hardening |
+| 16–17 | 16–17 | Atomik otaq yaradılması, bildirişlər + xatırlatmalar |
+| 18–19 | 18–19 | Bacarıq təklifləri |
+| 20–21 | 20–21 | reviews.skill_id, admin RPC düzəlişləri |
+| **22** | **22_subscriptions.sql** | **Abunəlik paketləri, bacarıq limitləri (YENİ)** |
+| **23** | **23_analytics.sql** | **Analitika hadisələri (YENİ)** |
+| **24** | **24_admin_stats.sql** | **Admin platforma statistikası (YENİ)** |
+
+## Deploy
+
+Render statik hostingdən istifadə edir (`npm run build` → `dist/`). SPA deep-link fallback üçün `public/_redirects` və `public/404.html` hazırdırr — `/admin`, `/login` kimi birbaşa ünvanlar işləyir. `main` branch-ə push Render-də avtomatik deploy edir.
+
+## Layihə sənədləri
+
+- Ətraflı inkişaf planı: `Of_Course_Inkişaf_Plani.pdf`
+- Miqrasiya siyahısı və test ssenariləri: `src/database/` başlıq şərhləri
