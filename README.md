@@ -29,6 +29,7 @@ Gənclərin bilik və bacarıqlarını paylaşmasını asanlaşdıran, kredit ə
 - **Pulqabı** — balans, tam tarixçə, filtrlər, həftəlik qazanc/xərc qrafiki, bonus kreditlər
 - **Abunəlik paketləri** — Freemium (0₺, 1 bacarıq), Premium (12₺, +6 saat/ay, 2 bacarıq), Premium Plus (20₺, +12 saat/ay, 5 bacarıq); limitdən artıq bacarıqlar passivləşdirilir
 - **Rəylər** — tamamlanmış dərslərdən sonra 5 ulduz + rəy, müəllim profilində orta bal
+- **Portfolio və sertifikatlar** — sertifikat, diplom, GitHub layihəsi, şəxsi portfolio və iş nümunələri (6 növ, istəyə bağlı, istifadəçi başına maks. 12 element)
 - **Bildirişlər** — 14 tip, Realtime, brauzer bildirişləri, avtomatik xatırlatmalar (24h / 1h / 10min)
 - **Admin paneli** — platforma statistikası, pending_review dərslər, bacarıq təklifləri, şikayətlər, istifadəçi idarəsi
 - **Analitika** — hadisə izləmə (`sign_up`, `skill_search`, `lesson_request`, `lesson_complete`, `subscription_purchase`, `calendar_add`), şəxsi məlumat ötürülmür
@@ -71,10 +72,11 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **22** | **22_subscriptions.sql** | **Abunəlik paketləri, bacarıq limitləri (YENİ)** |
 | **23** | **23_analytics.sql** | **Analitika hadisələri (YENİ)** |
 | **24** | **24_admin_stats.sql** | **Admin platforma statistikası (YENİ)** |
+| **25** | **25_teacher_portfolios.sql** | **Portfolio və sertifikatlar (YENİ)** |
 
 ## Deploy
 
-Render statik hostingdən istifadə edir (`npm run build` → `dist/`). SPA deep-link fallback üçün `public/_redirects` və `public/404.html` hazırdırr — `/admin`, `/login` kimi birbaşa ünvanlar işləyir. `main` branch-ə push Render-də avtomatik deploy edir.
+Render statik hostingdən istifadə edir (`npm run build` → `dist/`). SPA deep-link fallback üçün `public/_redirects` və `public/404.html` hazırdır — `/admin`, `/login` kimi birbaşa ünvanlar işləyir. `main` branch-ə push Render-də avtomatik deploy edir.
 
 ## Layihə sənədləri
 
