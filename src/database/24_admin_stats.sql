@@ -42,7 +42,10 @@ begin
     -- İstifadəçilər
     'users_total', (select count(*) from public.profiles),
     'users_suspended', (select count(*) from public.profiles where coalesce(is_suspended, false)),
-    'users_verified', (select count(*) from public.profiles where coalesce(trust_level, 0) >= 1),
+    'users_verified', (
+      select count(*) from public.profiles
+       where coalesce(trust_level, 'unverified') in ('verified', 'trusted')
+    ),
     'signups_last_30d', (
       select count(*) from auth.users
        where created_at > now() - interval '30 days'
