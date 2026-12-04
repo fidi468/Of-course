@@ -14,7 +14,7 @@ type MockResult = {
 }
 
 const mockUser = {
-  id: 'u-00000000-0000-0000-0000-000000000001',
+  id: 'a0000000-0000-4000-8000-000000000001',
   email: 'fidan@example.com',
   aud: 'authenticated',
   role: 'authenticated',
@@ -32,6 +32,7 @@ const DB = {
       avatar_url: null as string | null,
       university: 'Bakı Dövlət Universiteti',
       credit_balance: 35,
+      plan: 'free',
     },
   ],
   user_skills: [
@@ -40,6 +41,7 @@ const DB = {
       type: 'teach',
       level: 'advanced',
       description: 'React, hooks və komponent arxitekturası',
+      is_active: true,
       skills: { id: 11, name: 'React Development', category: 'Proqramlaşdırma' },
     },
     {
@@ -47,6 +49,7 @@ const DB = {
       type: 'teach',
       level: 'intermediate',
       description: 'Başlanğıc səviyyədə Python dərsləri',
+      is_active: false,
       skills: { id: 12, name: 'Python', category: 'Proqramlaşdırma' },
     },
     {
@@ -54,6 +57,7 @@ const DB = {
       type: 'learn',
       level: 'beginner',
       description: 'Figma ilə prototip qurmaq',
+      is_active: true,
       skills: { id: 13, name: 'UI/UX dizayn', category: 'Dizayn' },
     },
   ],
@@ -63,13 +67,63 @@ const DB = {
     { id: 13, name: 'UI/UX dizayn', category: 'Dizayn' },
   ],
   credit_transactions: [
-    { id: 1, type: 'lesson_earned', amount: 24 },
-    { id: 2, type: 'lesson_spent', amount: -18 },
+    { id: 1, type: 'lesson_earned', amount: 24, created_at: '2026-11-20T10:00:00Z' },
+    { id: 2, type: 'lesson_spent', amount: -18, created_at: '2026-12-01T10:00:00Z' },
+    { id: 3, type: 'signup_bonus', amount: 3, created_at: '2026-11-10T09:00:00Z' },
+    { id: 4, type: 'lesson_earned', amount: 12, created_at: '2026-12-03T15:00:00Z' },
+    { id: 5, type: 'lesson_spent', amount: -6, created_at: '2026-12-02T11:00:00Z' },
   ],
-  lesson_requests: { completedCount: 12 },
+  subscription_plans: [
+    { key: 'free', name: 'Freemium', price_azn: 0, monthly_bonus: 0, skill_limit: 1, description: 'Başlanğıc' },
+    { key: 'go', name: 'Premium', price_azn: 12, monthly_bonus: 6, skill_limit: 2, description: 'Hər ay +6 saat' },
+    { key: 'plus', name: 'Premium Plus', price_azn: 20, monthly_bonus: 12, skill_limit: 5, description: 'Hər ay +12 saat' },
+  ],
+  lesson_requests: {
+    completedCount: 12,
+    list: [
+      {
+        id: 9001,
+        requester_id: 'a0000000-0000-4000-8000-000000000001',
+        teacher_id: 'u2-0000-0000',
+        duration_hours: 2,
+        scheduled_at: new Date(Date.now() + 36 * 3600 * 1000).toISOString(),
+        completed_at: null,
+        status: 'accepted',
+        requester: { id: mockUser.id, full_name: 'Fidan Məmmədova', avatar_url: null },
+        teacher: { id: 'u2-0000-0000', full_name: 'Lalə Əliyeva', avatar_url: null },
+        skill: { id: 11, name: 'React Development', category: 'Proqramlaşdırma' },
+      },
+      {
+        id: 9002,
+        requester_id: 'a0000000-0000-4000-8000-000000000001',
+        teacher_id: 'u3-0000-0000',
+        duration_hours: 1,
+        scheduled_at: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
+        completed_at: new Date(Date.now() - 47 * 3600 * 1000).toISOString(),
+        status: 'completed',
+        requester: { id: mockUser.id, full_name: 'Fidan Məmmədova', avatar_url: null },
+        teacher: { id: 'u3-0000-0000', full_name: 'Elvin Kərimov', avatar_url: null },
+        skill: { id: 12, name: 'Python', category: 'Proqramlaşdırma' },
+      },
+      {
+        id: 9003,
+        requester_id: 'a0000000-0000-4000-8000-000000000001',
+        teacher_id: 'u2-0000-0000',
+        duration_hours: 1,
+        scheduled_at: new Date(Date.now() - 6 * 24 * 3600 * 1000).toISOString(),
+        completed_at: new Date(Date.now() - 6 * 24 * 3600 * 1000).toISOString(),
+        status: 'completed',
+        requester: { id: mockUser.id, full_name: 'Fidan Məmmədova', avatar_url: null },
+        teacher: { id: 'u2-0000-0000', full_name: 'Lalə Əliyeva', avatar_url: null },
+        skill: { id: 11, name: 'React Development', category: 'Proqramlaşdırma' },
+      },
+    ],
+  },
   reviews: [
     {
       id: 201,
+      lesson_request_id: 9002,
+      reviewer_id: mockUser.id,
       rating: 5,
       comment: 'Əla izah edir',
       created_at: '2026-11-01T10:00:00Z',
@@ -78,6 +132,8 @@ const DB = {
     },
     {
       id: 202,
+      lesson_request_id: 9010,
+      reviewer_id: 'u9-0000-0000',
       rating: 4,
       comment: 'Çox faydalı seans idi',
       created_at: '2026-10-20T10:00:00Z',
@@ -97,7 +153,7 @@ export const captured = {
 function tableResult(table: string): MockResult {
   switch (table) {
     case 'profiles':
-      return { data: DB.profiles[0], error: null }
+      return { data: DB.profiles, error: null }
     case 'user_skills':
       return { data: DB.user_skills, error: null }
     case 'skills':
@@ -107,7 +163,9 @@ function tableResult(table: string): MockResult {
     case 'reviews':
       return { data: DB.reviews, error: null }
     case 'lesson_requests':
-      return { data: [], error: null }
+      return { data: DB.lesson_requests.list, error: null }
+    case 'subscription_plans':
+      return { data: DB.subscription_plans, error: null }
     default:
       return { data: [], error: null }
   }
@@ -117,6 +175,20 @@ function tableResult(table: string): MockResult {
 // özünü qaytarır, await ediləndə hazır nəticəni resolve edir
 function makeQuery(table: string, result: MockResult): unknown {
   const api: Record<PropertyKey, unknown> = {
+    single: () => {
+      const d = result.data
+      return makeQuery(table, {
+        data: Array.isArray(d) ? (d[0] ?? null) : d,
+        error: null,
+      })
+    },
+    maybeSingle: () => {
+      const d = result.data
+      return makeQuery(table, {
+        data: Array.isArray(d) ? (d[0] ?? null) : d,
+        error: null,
+      })
+    },
     select: (...args: unknown[]) => {
       const opts = args[1]
       if (
@@ -213,7 +285,41 @@ const supabaseMock = {
   auth,
   from: (table: string) => makeQuery(table, tableResult(table)),
   // Bildiriş sistemi və digər RPC-lər üçün no-op rpc
-  rpc: async () => ({ data: null, error: null }),
+  rpc: async (fn?: string) => {
+    if (fn === 'get_platform_stats') {
+      return {
+        data: {
+          users_total: 12,
+          users_suspended: 1,
+          users_verified: 4,
+          signups_last_30d: 5,
+          lessons_total: 26,
+          lessons_pending: 3,
+          lessons_accepted: 4,
+          lessons_completed: 17,
+          lessons_cancelled: 2,
+          lessons_pending_review: 1,
+          credits_granted: 120,
+          credits_spent: 84,
+          credits_in_circulation: 36,
+          reports_open: 2,
+          proposals_pending: 1,
+          plans_breakdown: { free: 8, go: 3, plus: 1 },
+          top_skills: [
+            { name: 'React Development', category: 'Proqramlaşdırma', teachers: 4 },
+            { name: 'Python', category: 'Proqramlaşdırma', teachers: 3 },
+          ],
+          top_events_30d: [
+            { event: 'skill_search', count: 58 },
+            { event: 'lesson_request', count: 22 },
+          ],
+          generated_at: '2026-12-04 13:00',
+        },
+        error: null,
+      }
+    }
+    return { data: null, error: null }
+  },
   // Realtime channel mock — chainable .on().subscribe()
   channel: () => {
     const channel = {

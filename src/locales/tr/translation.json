@@ -625,7 +625,8 @@
       "4": "Cum",
       "5": "Cmt",
       "6": "Paz"
-    }
+    },
+    "durationShort": "{{count}} saat"
   },
   "legal": {
     "termsTitle": "Kullanım Koşulları",

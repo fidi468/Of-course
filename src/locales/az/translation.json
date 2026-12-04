@@ -625,7 +625,8 @@
       "4": "C.m",
       "5": "Şən",
       "6": "Baz"
-    }
+    },
+    "durationShort": "{{count}} saat"
   },
   "legal": {
     "termsTitle": "İstifadə şərtləri",

@@ -401,7 +401,7 @@ function Lessons() {
                             hour: '2-digit', minute: '2-digit',
                           })}
                           {' · '}
-                          {event.duration_hours}{t('common.hours')}
+                          {t('calendar.durationShort', { count: event.duration_hours })}
                         </span>
                         <span className="block truncate text-[10px]">
                           {event.skill?.name ?? t('sessions.session')}
