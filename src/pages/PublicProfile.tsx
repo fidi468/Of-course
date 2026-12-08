@@ -191,7 +191,14 @@ export default function PublicProfile() {
       )
       setPortfolio((portfolioRes.data ?? []) as unknown as PortfolioItem[])
       setReviews((reviewsRes.data ?? []) as unknown as ReviewRow[])
-      setStats(statsRes.data as unknown as TeacherStats | null)
+
+      // SETOF funksiyası massiv qaytarır — birinci sətri götür
+      const statsRaw = statsRes.data as unknown as
+        | TeacherStats
+        | TeacherStats[]
+        | null
+      const statsRow = Array.isArray(statsRaw) ? statsRaw[0] : statsRaw
+      setStats(statsRow ?? null)
       setLoading(false)
     }
 
@@ -245,10 +252,11 @@ export default function PublicProfile() {
   const teachSkills = skills.filter(s => s.type === 'teach')
   const learnSkills = skills.filter(s => s.type === 'learn')
   const trustKeyVal = trustKey(profile.trust_level)
-  const memberSince = new Date(profile.created_at).toLocaleDateString(dateLocale, {
-    month: 'long',
-    year: 'numeric',
-  })
+  // Dil-bitar xronoloji format (az/en/ru/tr ICU fərqlərindən asılı olmasın)
+  const memberDate = new Date(profile.created_at)
+  const memberSince = `${memberDate.getFullYear()}.${String(
+    memberDate.getMonth() + 1
+  ).padStart(2, '0')}`
 
   return (
     <main className="min-h-screen bg-white text-[#291078] dark:bg-[#221840] dark:text-[#ece5fb]">

@@ -186,7 +186,7 @@ export default function BiloTour() {
       window.innerWidth - cardW - 12
     )
 
-    cardStyle = { top, left, position: 'fixed' }
+    cardStyle = { top, left, position: 'fixed', zIndex: 59 }
   }
 
   function next() {
@@ -226,9 +226,9 @@ export default function BiloTour() {
         ref={cardRef}
         style={cardStyle}
         className={
-          cardStyle
+          spot
             ? 'w-[290px] sm:w-[330px]'
-            : 'fixed left-1/2 top-1/2 w-[290px] -translate-x-1/2 -translate-y-1/2 sm:w-[360px]'
+            : 'fixed left-1/2 top-1/2 z-[59] w-[290px] -translate-x-1/2 -translate-y-1/2 sm:w-[360px]'
         }
       >
         <div className="ofcourse-tour-card rounded-3xl border-2 border-[#f9c8e8] bg-white p-5 shadow-2xl dark:border-[#5b3a8f] dark:bg-[#221840]">
