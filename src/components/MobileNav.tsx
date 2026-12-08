@@ -95,6 +95,7 @@ export default function MobileNav() {
             <Link
               key={item.path}
               to={item.path}
+              id={`mnav-${item.icon}`}
               className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[9px] font-semibold transition ${
                 active
                   ? 'text-[#9333ea] dark:text-[#d3aefc]'

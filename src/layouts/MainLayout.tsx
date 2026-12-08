@@ -3,6 +3,7 @@ import { Outlet, Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import MobileNav from '../components/MobileNav'
 import Bilo from '../components/Bilo'
+import BiloTour from '../components/BiloTour'
 import LegalConsentModal from '../components/LegalConsentModal'
 import { useLegalGate } from '../hooks/useLegalGate'
 import { useTranslation } from 'react-i18next'
@@ -39,6 +40,9 @@ export default function MainLayout() {
 
       {/* Bilo — interaktiv öyrənmə köməkçisi (Feature 2) */}
       <Bilo />
+
+      {/* Yeni ziyarətçi üçün addım-addım səyahət (bir dəfə, saxlanılan irəliləyiş) */}
+      <BiloTour />
 
       {/* Versiya şüurlu hüquqi razılıq qapısı (Feature 3.5) */}
       {needsConsent && (

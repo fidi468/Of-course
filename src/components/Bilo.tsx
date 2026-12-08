@@ -25,6 +25,7 @@ import { useAuth } from '../hooks/useAuth'
 const TIPS_KEY = 'ofcourse-bilo-tips'
 const ONBOARDING_KEY = 'ofcourse-onboarding'
 const DISMISSED_KEY = 'ofcourse-bilo-dismissed'
+const TEASER_KEY = 'ofcourse-bilo-teaser'
 
 function readFlag(key: string, fallback: boolean): boolean {
   try {
@@ -85,49 +86,64 @@ function writeDismissed(ids: string[]) {
   }
 }
 
-/* ---------------- Bilo mascot (pastel-çəhrayı beyin) ---------------- */
+/* ---------------- Bilo maskotu (sirin pastel-çəhrayı beyin) ---------------- */
 
 export function BiloFace({ className = 'h-12 w-12' }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      {/* beyin başlıq — yumru iki yarımkürə */}
+      {/* yumru baş — hamar pastel çəhrayı */}
       <path
-        d="M32 5C21 5 12 12.5 12 22.5c-4.5 1.8-7.5 5.8-7.5 10.6 0 7.4 5.8 13.3 12.7 13.9 2.6 6.6 7.7 10 14.8 10s12.2-3.4 14.8-10c6.9-.6 12.7-6.5 12.7-13.9 0-4.8-3-8.8-7.5-10.6C52 12.5 43 5 32 5z"
-        fill="#f9b8d9"
-        stroke="#e87db1"
+        d="M32 4C21.5 4 13 11.5 13 21.5c-4.8 1.9-8 6-8 11 0 7.6 6 13.7 13.1 14.3C20.8 53.4 26 57 32 57s11.2-3.6 13.9-10.2C53 46.2 59 40.1 59 32.5c0-5-3.2-9.1-8-11C51 11.5 42.5 4 32 4z"
+        fill="#fbc4e1"
+        stroke="#f08fbd"
         strokeWidth="2.5"
       />
-      {/* orta xətt */}
+      {/* orta xətt + qıvrımlar */}
       <path
-        d="M32 6v49"
-        stroke="#e87db1"
-        strokeWidth="2"
+        d="M32 5v50"
+        stroke="#f08fbd"
+        strokeWidth="1.8"
         strokeLinecap="round"
-        opacity="0.65"
+        opacity="0.5"
       />
-      {/* beyin qıvrımları */}
       <path
-        d="M24 13c-3.5 1.5-5.5 4-5.5 7.5M40 13c3.5 1.5 5.5 4 5.5 7.5M22 30c-2.5 1-4 3-4 5.5M42 30c2.5 1 4 3 4 5.5"
-        stroke="#e87db1"
-        strokeWidth="2"
+        d="M23.5 12.5c-3.6 1.6-5.6 4.2-5.6 7.8M40.5 12.5c3.6 1.6 5.6 4.2 5.6 7.8M21 30.5c-2.6 1-4.2 3.1-4.2 5.8M43 30.5c2.6 1 4.2 3.1 4.2 5.8"
+        stroke="#f08fbd"
+        strokeWidth="1.8"
         strokeLinecap="round"
         fill="none"
-        opacity="0.8"
+        opacity="0.7"
       />
-      {/* gözlər */}
-      <circle cx="25" cy="33" r="2.6" fill="#4a2440" />
-      <circle cx="39" cy="33" r="2.6" fill="#4a2440" />
-      {/* yanaq üzü */}
-      <circle cx="20.5" cy="38.5" r="2.6" fill="#f7a3c9" opacity="0.9" />
-      <circle cx="43.5" cy="38.5" r="2.6" fill="#f7a3c9" opacity="0.9" />
+      {/* qırpılan gözlər — böyük, parlaq */}
+      <g className="bilo-eye">
+        <circle cx="25" cy="33" r="3.4" fill="#3d1f38" />
+        <circle cx="26.2" cy="31.8" r="1.2" fill="#ffffff" />
+      </g>
+      <g className="bilo-eye">
+        <circle cx="39" cy="33" r="3.4" fill="#3d1f38" />
+        <circle cx="40.2" cy="31.8" r="1.2" fill="#ffffff" />
+      </g>
+      {/* yanaq üzüləri */}
+      <circle cx="19.5" cy="38.5" r="3" fill="#f9a8d4" opacity="0.85" />
+      <circle cx="44.5" cy="38.5" r="3" fill="#f9a8d4" opacity="0.85" />
       {/* təbəssüm */}
       <path
-        d="M27 40c1.6 2.4 8.4 2.4 10 0"
-        stroke="#4a2440"
+        d="M27 40.5c1.8 2.6 8.2 2.6 10 0"
+        stroke="#3d1f38"
         strokeWidth="2.2"
         strokeLinecap="round"
         fill="none"
       />
+      {/* ətrafında ulduzlar — parıltı animasiyası */}
+      <g className="bilo-twinkle">
+        <path d="M56 14l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#f9a8d4" />
+      </g>
+      <g className="bilo-twinkle bilo-twinkle-late">
+        <path d="M8 16l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#c084fc" />
+      </g>
+      <g className="bilo-twinkle bilo-twinkle-late2">
+        <path d="M54 46l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="#f0abfc" />
+      </g>
     </svg>
   )
 }
@@ -176,6 +192,24 @@ export default function Bilo() {
   const [onboarding, setOnboarding] = useState<OnboardingState>(readOnboarding)
   const [dismissed, setDismissed] = useState<string[]>(readDismissed)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [showTeaser, setShowTeaser] = useState(false)
+
+  // Salam qabarcığı — ilk ziyarətdə Bilo özü salamlayır (bir dəfə)
+  useEffect(() => {
+    if (open) return
+    if (readFlag(TEASER_KEY, false)) return
+
+    const showTimer = window.setTimeout(() => setShowTeaser(true), 3200)
+    const hideTimer = window.setTimeout(() => {
+      setShowTeaser(false)
+      writeFlag(TEASER_KEY, true)
+    }, 11000)
+
+    return () => {
+      window.clearTimeout(showTimer)
+      window.clearTimeout(hideTimer)
+    }
+  }, [open, location.pathname])
 
   // İstifadəçi vəziyyəti — tövsiyələr üçün (yüngül sorğular, route dəyişəndə)
   const [stateData, setStateData] = useState<{
@@ -370,15 +404,29 @@ export default function Bilo() {
 
   return (
     <>
-      {/* Üzbəüz Bilo düyməsi */}
+      {/* Üzbəüz Bilo düyməsi + salam qabarcığı */}
       {!open && (
-        <button
-          onClick={() => setOpen(true)}
-          aria-label={t('bilo.open')}
-          className="bilo-float fixed right-4 bottom-20 z-40 flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#fbcfe8] to-[#f9a8d4] shadow-lg transition hover:scale-105 md:bottom-6 md:right-6"
-        >
-          <BiloFace className="h-11 w-11" />
-        </button>
+        <div className="fixed right-4 bottom-20 z-40 md:bottom-6 md:right-6">
+          {showTeaser && (
+            <div className="ofcourse-teaser absolute bottom-16 right-0 w-52 animate-[bilo-in_.35s_ease-out] rounded-2xl rounded-br-sm border border-[#f9c8e8] bg-white px-3.5 py-2.5 text-[11px] font-semibold leading-4 text-[#4a3a6b] shadow-xl dark:border-[#5b3a8f] dark:bg-[#221840] dark:text-[#c4b5e4]">
+              {t('bilo.teaser')}
+            </div>
+          )}
+
+          <button
+            id="tour-bilo"
+            onClick={() => {
+              setOpen(true)
+              setShowTeaser(false)
+              writeFlag(TEASER_KEY, true)
+            }}
+            aria-label={t('bilo.open')}
+            className="bilo-float relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#fbcfe8] to-[#f9a8d4] shadow-lg transition hover:scale-110"
+          >
+            <span className="bilo-pulse absolute inset-0 rounded-full" aria-hidden="true" />
+            <BiloFace className="bilo-wiggle h-11 w-11" />
+          </button>
+        </div>
       )}
 
       {/* Köməkçi paneli */}
@@ -557,13 +605,24 @@ export default function Bilo() {
             </div>
 
             {/* Alt hissə — parametrlər */}
-            <div className="flex items-center justify-between gap-2 border-t border-[#f0e2f7] bg-white px-4 py-3 dark:border-[#3d2f66] dark:bg-[#221840]">
-              <button
-                onClick={restartOnboarding}
-                className="text-[10px] font-semibold text-[#9225d8] underline transition hover:text-[#781bc0] dark:text-[#d3aefc]"
-              >
-                {t('bilo.restart')}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e2f7] bg-white px-4 py-3 dark:border-[#3d2f66] dark:bg-[#221840]">
+              <div className="flex flex-col items-start gap-1">
+                <button
+                  onClick={restartOnboarding}
+                  className="text-[10px] font-semibold text-[#9225d8] underline transition hover:text-[#781bc0] dark:text-[#d3aefc]"
+                >
+                  {t('bilo.restart')}
+                </button>
+                <button
+                  onClick={() => {
+                    setOpen(false)
+                    window.dispatchEvent(new CustomEvent('ofcourse:start-tour'))
+                  }}
+                  className="text-[10px] font-semibold text-[#9225d8] underline transition hover:text-[#781bc0] dark:text-[#d3aefc]"
+                >
+                  {t('bilo.startTour')}
+                </button>
+              </div>
               <label className="flex cursor-pointer items-center gap-2 text-[10px] font-medium text-[#8065a8] dark:text-[#a795cd]">
                 <span>{t('bilo.tips')}</span>
                 <button

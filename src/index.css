@@ -134,3 +134,52 @@ html.dark body * {
 @media (prefers-reduced-motion: reduce) {
   .bilo-float { animation: none; }
 }
+
+/* ============================================================
+   Bilo maskotu + səyahət (onboarding tur) animasiyaları
+   ============================================================ */
+
+/* Göz qırpma — hər 6 saniyədə bir sürətli qırpma */
+@keyframes bilo-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+.bilo-eye { animation: bilo-blink 6s infinite; transform-origin: center; }
+.bilo-eye:nth-of-type(2) { animation-delay: 0.08s; }
+
+/* Düymədə yüngül yellənmə — Bilo "salam verir" */
+@keyframes bilo-wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+.bilo-wiggle { animation: bilo-wiggle 2.6s ease-in-out infinite; transform-origin: 50% 80%; }
+
+/* Düymə ətrafında yumşaq pulsasiya halqası */
+@keyframes bilo-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  70% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.bilo-pulse { animation: bilo-pulse 2.4s ease-out infinite; background: radial-gradient(circle, rgba(244,114,182,0.5) 0%, rgba(244,114,182,0) 70%); }
+
+/* Ulduz parıltıları */
+@keyframes bilo-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+.bilo-twinkle { animation: bilo-twinkle 2.8s ease-in-out infinite; transform-origin: center; }
+.bilo-twinkle-late { animation-delay: 0.9s; }
+.bilo-twinkle-late2 { animation-delay: 1.7s; }
+
+/* Qabarcıq və kart üçün giriş animasiyası */
+@keyframes bilo-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ofcourse-teaser, .ofcourse-tour-card { animation: bilo-in 0.35s ease-out; }
+
+/* Hərəkəti azaltmaq istəyənlər üçün */
+@media (prefers-reduced-motion: reduce) {
+  .bilo-eye, .bilo-wiggle, .bilo-pulse, .bilo-twinkle,
+  .ofcourse-teaser, .ofcourse-tour-card { animation: none; }
+}

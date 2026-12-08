@@ -31,7 +31,9 @@
     "genericError": "Əməliyyat zamanı xəta baş verdi. Zəhmət olmasa, yenidən cəhd edin.",
     "balance": "Balans",
     "addCredits": "Balansı artır",
-    "close": "Bağla"
+    "close": "Bağla",
+    "back": "Geri",
+    "loginRequired": "Bu səhifəni görmək üçün giriş etməlisiniz."
   },
   "home": {
     "eyebrow": "Bilik paylaş, birlikdə inkişaf et",
@@ -292,7 +294,10 @@
     "availability": {
       "title": "Müsaitliyim",
       "subtitle": "Həftənin hansı günlərində və saatlarında dərsə hazır olduğunu göstər — bu məlumat dərs sorğusu yaradılan zaman digər istifadəçilərə görünür."
-    }
+    },
+    "trustVerified": "Təsdiqlənmiş",
+    "trustWarning": "Xəbərdarlıq edilib",
+    "trustSuspended": "Dayandırılıb"
   },
   "skills": {
     "eyebrow": "Gənclər üçün ödənişsiz bacarıq və vaxt mübadiləsi",
@@ -360,7 +365,10 @@
     "conflictError": "Bu vaxtda iştirakçılardan birinin başqa dərsi var — başqa vaxt seç.",
     "conflictWarning": "Diqqət: seçdiyin vaxt başqa dərsinlə üst-üstə düşür.",
     "availabilityLabel": "Müəllimin müsaitliyi",
-    "noAvailability": "Müəllim hələ müsaitlik vaxtlarını göstərməyib — istənilən vaxt təklif edə bilərsən."
+    "noAvailability": "Müəllim hələ müsaitlik vaxtlarını göstərməyib — istənilən vaxt təklif edə bilərsən.",
+    "viewProfile": "Profili bax",
+    "pickSlotHint": "Teqvimdəki müsait vaxta klikləyərək avtomatik seçə bilərsiniz (istəyə bağlı).",
+    "slotPicked": "Seçildi: {{value}} — lazım olsa dəqiqləşdirə bilərsiniz."
   },
   "requests": {
     "eyebrow": "Of Course · Dərs idarəetməsi",
@@ -847,6 +855,72 @@
       "q7": "Rəy necə yazıram?",
       "a7": "Dərs tamamlanandan sonra Sessiyalar səhifəsində \"Rəy yaz\" düyməsi görünür — ulduz verib şərh yaz. Rəylər profildə görünür.",
       "q7Action": "Sessiyalara keç"
+    },
+    "teaser": "Salam, mən Biloyam! Saytı birlikdə kəşf edək?",
+    "startTour": "Sayt səyahətini başlat",
+    "tour": {
+      "aria": "Sayt səyahəti",
+      "stepOf": "Addım {{current}}/{{total}}",
+      "welcomeTitle": "Salam, mən Biloyam!",
+      "welcomeDesc": "Of Course — bacarıqları dərs saatları ilə dəyişdirmək platformasıdır. Gəlin, saytı birlikdə gəzək (30 saniyə çəkməyəcək).",
+      "langTitle": "Dil seçimi",
+      "langDesc": "Saytı burada istədiyiniz dilə keçirə bilərsiniz: Azərbaycan, İngilis, Rus və ya Türkcə.",
+      "themeTitle": "Aydın / Qaranlıq rejim",
+      "themeDesc": "Bu düymə ilə gözünüzə rahat olan rejimi seçin — seçim yadda saxlanılır.",
+      "registerTitle": "Pulsuz qeydiyyat",
+      "langFallback": "",
+      "registerDesc": "Bir neçə dəqiqəyə hesab yaradın: bacarığınızı paylaşın, istədiyiniz dərsi tapın.",
+      "biloTitle": "Mən buradayam!",
+      "biloDesc": "İstənilən vaxt mənə klikləyin — suallarınızı cavablandırıram və yol göstərirəm.",
+      "doneTitle": "Hazırsınız!",
+      "doneDesc": "Bəs başlayaq? Hər hansı sualınız olsa, sağ altdakı Bilo düyməsinə klikləyin. Yaxşı dərslər!",
+      "uWelcomeTitle": "Yenidən salam!",
+      "uWelcomeDesc": "Hesabınız hazırdır. Gəlin, əsas bölmələri bir-bir göstərim.",
+      "skillsTitle": "Bacarıqlar",
+      "skillsDesc": "Paylaşılan bacarıqlara baxın, müəllimin teqvimindən uyğun vaxt seçib dərs sorğusu göndərin.",
+      "calendarTitle": "Təqvim",
+      "calendarDesc": "Bütün planlaşdırılmış dərsləriniz həftəlik təqvimdə — dərsə buradan qoşulursunuz.",
+      "requestsTitle": "Sorğular",
+      "requestsDesc": "Göndərdiyiniz və gələn dərs sorğularını burada qəbul/red edirsiniz.",
+      "walletTitle": "Pulqabı",
+      "walletDesc": "Dərs saatları (kreditlər) burada: balansınız və bütün əməliyyat tarixçəsi.",
+      "profileTitle": "Profiliniz",
+      "profileDesc": "Bacarıq əlavə edin, müsait vaxtlarınızı qeyd edin — digərləri sizi bu məlumatlarla tapır.",
+      "next": "İrəli",
+      "back": "Geri",
+      "skip": "Ötür",
+      "finish": "Bitir!"
     }
+  },
+  "availCal": {
+    "prevMonth": "Əvvəlki ay",
+    "nextMonth": "Növbəti ay",
+    "legendFree": "Müsait",
+    "legendBusy": "Məşğul",
+    "legendPending": "Təsdiq gözləyir",
+    "pickHint": "Müsait vaxta klikləyib seçin",
+    "noAvailability": "Müəllim hələ müsait vaxtlarını əlavə etməyib.",
+    "busy": "Məşğul",
+    "pending": "Gözləmədə",
+    "busyTitle": "Məşğul: {{time}} ({{duration}} saat)",
+    "slotInPast": "Bu vaxt keçib — gələcək vaxt seçin.",
+    "slotBusy": "Bu vaxt müəllimin başqa dərsi ilə üst-üstə düşür."
+  },
+  "publicProfile": {
+    "notFound": "Profil tapılmadı.",
+    "memberSince": "Üzv olub: {{date}}",
+    "statRating": "Reytinq",
+    "statLessons": "Dərs",
+    "statReviews": "Rəy",
+    "calendarTitle": "Müsaitlik teqvimi",
+    "liveBadge": "CANLI",
+    "calendarHint": "Müəllim müsaitliyini dəyişəndə və ya yeni dərs qəbul edəndə teqvim avtomatik yenilənir.",
+    "teachTitle": "Öyrətdiyi bacarıqlar",
+    "noTeachSkills": "Bu istifadəçi hələ öyrətdiyi bacarıq əlavə etməyib.",
+    "requestLesson": "Dərs istə",
+    "learnTitle": "Öyrəndikləri",
+    "portfolioTitle": "Portfolio",
+    "reviewsTitle": "Rəylər",
+    "noReviews": "Hələ rəy yoxdur."
   }
 }

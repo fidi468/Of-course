@@ -31,7 +31,9 @@
     "genericError": "Something went wrong. Please try again.",
     "balance": "Balance",
     "addCredits": "Add credits",
-    "close": "Close"
+    "close": "Close",
+    "back": "Back",
+    "loginRequired": "Please log in to see this page."
   },
   "home": {
     "eyebrow": "Share knowledge, grow together",
@@ -292,7 +294,10 @@
     "availability": {
       "title": "My availability",
       "subtitle": "Show which days and hours you are ready for lessons — this information is visible to other users when they create a lesson request."
-    }
+    },
+    "trustVerified": "Verified",
+    "trustWarning": "Warned",
+    "trustSuspended": "Suspended"
   },
   "skills": {
     "eyebrow": "Free skill and time exchange for young people",
@@ -360,7 +365,10 @@
     "conflictError": "One of the participants has another lesson at this time — please choose another slot.",
     "conflictWarning": "Attention: the selected time overlaps with another lesson of yours.",
     "availabilityLabel": "Teacher's availability",
-    "noAvailability": "The teacher has not added availability windows yet — you can suggest any time."
+    "noAvailability": "The teacher has not added availability windows yet — you can suggest any time.",
+    "viewProfile": "View profile",
+    "pickSlotHint": "You can click a free slot on the calendar to pick it automatically (optional).",
+    "slotPicked": "Picked: {{value}} — you can fine-tune it if needed."
   },
   "requests": {
     "eyebrow": "Of Course · Lesson management",
@@ -847,6 +855,71 @@
       "q7": "How do I leave a review?",
       "a7": "After a lesson completes, a \"Write a review\" button appears on the Sessions page — give stars and write a comment. Reviews appear on profiles.",
       "q7Action": "Go to sessions"
+    },
+    "teaser": "Hi, I am Bilo! Want to explore the site together?",
+    "startTour": "Start the site tour",
+    "tour": {
+      "aria": "Site tour",
+      "stepOf": "Step {{current}}/{{total}}",
+      "welcomeTitle": "Hi, I am Bilo!",
+      "welcomeDesc": "Of Course is where people swap skills as lesson hours. Let me show you around — it takes 30 seconds.",
+      "langTitle": "Language",
+      "langDesc": "Switch the site language here: Azerbaijani, English, Russian or Turkish.",
+      "themeTitle": "Light / Dark mode",
+      "themeDesc": "Pick the mode that is easy on your eyes — your choice is remembered.",
+      "registerTitle": "Free sign-up",
+      "registerDesc": "Create an account in minutes: share your skill, find the lessons you need.",
+      "biloTitle": "I am right here!",
+      "biloDesc": "Click me any time — I answer questions and show you the way.",
+      "doneTitle": "You are ready!",
+      "doneDesc": "Let’s get started. If anything comes up, click Bilo in the corner. Happy learning!",
+      "uWelcomeTitle": "Welcome again!",
+      "uWelcomeDesc": "Your account is ready. Let me walk you through the main sections.",
+      "skillsTitle": "Skills",
+      "skillsDesc": "Browse shared skills, pick a free slot from the teacher’s calendar and send a lesson request.",
+      "calendarTitle": "Calendar",
+      "calendarDesc": "All your scheduled lessons live here on a weekly calendar — join lessons from here.",
+      "requestsTitle": "Requests",
+      "requestsDesc": "Accept or decline incoming and outgoing lesson requests here.",
+      "walletTitle": "Wallet",
+      "walletDesc": "Lesson hours (credits) live here: your balance and the full transaction history.",
+      "profileTitle": "Your profile",
+      "profileDesc": "Add skills and mark your availability — this is how others find you.",
+      "next": "Next",
+      "back": "Back",
+      "skip": "Skip",
+      "finish": "Done!"
     }
+  },
+  "availCal": {
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "legendFree": "Available",
+    "legendBusy": "Busy",
+    "legendPending": "Awaiting confirmation",
+    "pickHint": "Click a free slot to pick it",
+    "noAvailability": "The teacher has not added availability yet.",
+    "busy": "Busy",
+    "pending": "Pending",
+    "busyTitle": "Busy: {{time}} ({{duration}} h)",
+    "slotInPast": "That time has passed — pick a future time.",
+    "slotBusy": "This time overlaps another lesson of the teacher."
+  },
+  "publicProfile": {
+    "notFound": "Profile not found.",
+    "memberSince": "Member since: {{date}}",
+    "statRating": "Rating",
+    "statLessons": "Lessons",
+    "statReviews": "Reviews",
+    "calendarTitle": "Availability calendar",
+    "liveBadge": "LIVE",
+    "calendarHint": "The calendar updates automatically when the teacher changes availability or accepts a lesson.",
+    "teachTitle": "Skills they teach",
+    "noTeachSkills": "This user has not added teaching skills yet.",
+    "requestLesson": "Request a lesson",
+    "learnTitle": "Learning",
+    "portfolioTitle": "Portfolio",
+    "reviewsTitle": "Reviews",
+    "noReviews": "No reviews yet."
   }
 }

@@ -60,10 +60,22 @@ export default function Navbar() {
                 (item.path === '/skills' &&
                   location.pathname === '/')
 
+              const tourId =
+                item.path === '/skills'
+                  ? 'tour-nav-skills'
+                  : item.path === '/lessons'
+                    ? 'tour-nav-calendar'
+                    : item.path === '/requests'
+                      ? 'tour-nav-requests'
+                      : item.path === '/wallet'
+                        ? 'tour-nav-wallet'
+                        : undefined
+
               return (
                 <Link
                   key={item.path}
                   to={item.path}
+                  id={tourId}
                   className={`
                     px-1.5 sm:px-3 py-1.5
                     rounded-md
@@ -129,6 +141,7 @@ export default function Navbar() {
 
               {/* Profile / Logout */}
               <button
+                id="tour-profile-btn"
                 onClick={() => navigate('/profile')}
                 title={t('nav.profile')}
                 aria-label={t('nav.profile')}
@@ -147,6 +160,7 @@ export default function Navbar() {
               </Link>
 
               <Link
+                id="tour-register"
                 to="/register"
                 className="bg-[#8b1fe0] text-white px-2.5 py-1.5 rounded-full hover:bg-[#7415c2] transition"
               >
@@ -157,6 +171,7 @@ export default function Navbar() {
 
           {/* Language */}
           <select
+            id="tour-lang"
             value={i18n.resolvedLanguage?.split('-')[0] || 'az'}
             onChange={handleLanguageChange}
             aria-label={t('nav.language')}

@@ -1,11 +1,12 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { logEvent } from '../lib/analytics'
-import type { AvailabilityRow } from '../components/AvailabilityEditor'
+import AvailabilityCalendar from '../components/AvailabilityCalendar'
 
 type Skill = {
   id: number
@@ -43,21 +44,11 @@ type CompleteUserSkillRow = UserSkillRow & {
   profiles: NonNullable<UserSkillRow['profiles']>
 }
 
-// UI sırası: həftə Bazar ertəsindən başlayır (JS Date.getDay() indeksləri)
-const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
-
 const DATE_LOCALES: Record<string, string> = {
   az: 'az-AZ',
   en: 'en-GB',
   ru: 'ru-RU',
   tr: 'tr-TR',
-}
-
-function weekdayName(weekday: number, locale: string) {
-  const base = new Date(2024, 0, 7) // 2024-01-07 = Bazar
-  const d = new Date(base)
-  d.setDate(base.getDate() + weekday)
-  return d.toLocaleDateString(locale, { weekday: 'long' })
 }
 
 // Supabase sorğu helper-i (setState yoxdur — komponent xaricində təmiz funksiya)
@@ -95,6 +86,7 @@ const ALL_CATEGORIES = '__all__'
 function Skills() {
   const { user } = useAuth()
   const { t, i18n } = useTranslation()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   const dateLocale = DATE_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
 
@@ -106,10 +98,8 @@ function Skills() {
 
   // Booking modal states
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null)
-  // Müəllimin müsaitliyi + konflikt xəbərdarlığı (Feature 1.1)
-  const [teacherAvailability, setTeacherAvailability] = useState<AvailabilityRow[]>([])
+  // İstifadəçinin mövcud dərs vaxtları — konflikt xəbərdarlığı (Feature 1.1)
   const [myLessonTimes, setMyLessonTimes] = useState<Array<{ scheduled_at: string; duration_hours: number }>>([])
-  const [availabilityLoading, setAvailabilityLoading] = useState(false)
   const [durationHours, setDurationHours] = useState(1)
   const [message, setMessage] = useState('')
   const [scheduledAt, setScheduledAt] = useState('')
@@ -194,6 +184,29 @@ function Skills() {
       ignore = true
     }
   }, [user, t])
+
+  // Dərin keçid: /skills?order=<user_skill_id> — açıq profildən "Dərs istə"
+  // düyməsi birbaşa bu bacarığın sifariş modalını açır
+  useEffect(() => {
+    const orderParam = searchParams.get('order')
+    if (!orderParam || skills.length === 0) return
+
+    const target = skills.find(s => s.user_skill_id === Number(orderParam))
+
+    if (target) {
+      setSelectedSkill(target)
+      setRequestError('')
+      setRequestSuccess('')
+      setMinScheduledAt(
+        new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+          .toISOString()
+          .slice(0, 16)
+      )
+    }
+
+    // Parametri təmizlə — səhifə yeniləndikdə yenə açılmasın
+    setSearchParams({}, { replace: true })
+  }, [skills, searchParams, setSearchParams])
 
   const categories = useMemo(
     () => [...Array.from(new Set(skills.map(s => s.category)))],
@@ -326,8 +339,6 @@ function Skills() {
     setMessage('')
     setScheduledAt('')
     setRequestError('')
-    // Modal bağlananda köhnə müəllim məlumatlarını təmizlə
-    setTeacherAvailability([])
     setMyLessonTimes([])
   }
 
@@ -336,36 +347,23 @@ function Skills() {
     if (!selectedSkill || !user) return
 
     let ignore = false
-    const teacherId = selectedSkill.teacher.id
     const userId = user.id
 
     async function loadBookingContext() {
-      setAvailabilityLoading(true)
-
-      const [{ data: avail }, { data: myLessons }] = await Promise.all([
-        supabase
-          .from('user_availability')
-          .select('id, user_id, weekday, start_time, end_time')
-          .eq('user_id', teacherId)
-          .order('weekday')
-          .order('start_time'),
-        supabase
-          .from('lesson_requests')
-          .select('scheduled_at, duration_hours')
-          .or(`requester_id.eq.${userId},teacher_id.eq.${userId}`)
-          .in('status', ['pending', 'accepted'])
-          .not('scheduled_at', 'is', null),
-      ])
+      const { data: myLessons } = await supabase
+        .from('lesson_requests')
+        .select('scheduled_at, duration_hours')
+        .or(`requester_id.eq.${userId},teacher_id.eq.${userId}`)
+        .in('status', ['pending', 'accepted'])
+        .not('scheduled_at', 'is', null)
 
       if (ignore) return
 
-      setTeacherAvailability((avail ?? []) as unknown as AvailabilityRow[])
       setMyLessonTimes(
         (myLessons ?? []).filter(
           l => typeof l.scheduled_at === 'string'
         ) as Array<{ scheduled_at: string; duration_hours: number }>
       )
-      setAvailabilityLoading(false)
     }
 
     void loadBookingContext()
@@ -555,7 +553,11 @@ function Skills() {
                         {skill.name}
                       </h3>
 
-                      <div className="mt-3 flex items-center gap-2">
+                      <Link
+                        to={`/profile/${skill.teacher.id}`}
+                        className="mt-3 flex w-fit items-center gap-2 rounded-full px-1 py-0.5 transition hover:bg-[#faf4fd]"
+                        title={t('skills.viewProfile')}
+                      >
                         <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#efd4fa] text-xs font-bold text-[#8420cb]">
                           {skill.teacher.avatar_url ? (
                             <img
@@ -568,10 +570,11 @@ function Skills() {
                           )}
                         </div>
 
-                        <p className="text-[10px] font-medium text-[#604c85]">
+                        <span className="text-[10px] font-medium text-[#604c85] underline-offset-2 hover:underline">
                           {skill.teacher.full_name || t('skills.user')}
-                        </p>
-                      </div>
+                        </span>
+                        <span aria-hidden="true" className="text-[9px] text-[#a58ab9]">›</span>
+                      </Link>
 
                       {level && (
                         <p className="mt-2 text-[10px] text-[#8065a8]">
@@ -728,9 +731,11 @@ function Skills() {
           {topTeachers.length > 0 ? (
             <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {topTeachers.map((teacher, index) => (
-                <article
+                <Link
                   key={teacher.id}
-                  className="rounded-xl border border-[#eed8f8] bg-white p-4 text-center"
+                  to={`/profile/${teacher.id}`}
+                  className="rounded-xl border border-[#eed8f8] bg-white p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md"
+                  title={t('skills.viewProfile')}
                 >
                   <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[#8b20d5] text-[10px] font-bold text-white">
                     {index + 1}
@@ -755,7 +760,7 @@ function Skills() {
                   <p className="mt-2 text-[10px] text-[#8065a8]">
                     {t('skills.sharesCount', { count: teacher.count })}
                   </p>
-                </article>
+                </Link>
               ))}
             </div>
           ) : (
@@ -897,34 +902,33 @@ function Skills() {
                 )}
               </div>
 
-              {/* Müəllimin müsaitliyi (Feature 1.1) */}
+              {/* Müəllimin müsaitlik teqvimi — CANLI (Feature 1.1): müəllim
+                  vaxt əlavə edəndə/dərs qəbul edəndə təqvim dərhal yenilənir */}
               <div>
-                <p className="mb-2 block text-xs font-semibold text-[#291078]">
+                <p className="mb-1 block text-xs font-semibold text-[#291078]">
                   {t('skills.availabilityLabel')}
                 </p>
-                {availabilityLoading ? (
-                  <p className="text-[10px] text-[#a58ab9]">{t('common.loading')}</p>
-                ) : teacherAvailability.length === 0 ? (
-                  <p className="rounded-lg bg-[#faf4fd] px-3 py-2 text-[10px] text-[#8065a8]">
-                    {t('skills.noAvailability')}
-                  </p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {WEEK_ORDER.map(weekday => {
-                      const items = teacherAvailability.filter(a => a.weekday === weekday)
-                      if (items.length === 0) return null
-                      return (
-                        <p key={weekday} className="text-[11px] text-[#604c85]">
-                          <span className="font-semibold">
-                            {weekdayName(weekday, dateLocale)}:
-                          </span>{' '}
-                          {items
-                            .map(a => `${a.start_time.slice(0, 5)}–${a.end_time.slice(0, 5)}`)
-                            .join(', ')}
-                        </p>
-                      )
+                <p className="mb-2 text-[10px] text-[#8065a8]">
+                  {t('skills.pickSlotHint')}
+                </p>
+
+                <AvailabilityCalendar
+                  teacherId={selectedSkill.teacher.id}
+                  onPickSlot={isoLocal => setScheduledAt(isoLocal)}
+                  compact
+                />
+
+                {scheduledAt && (
+                  <p className="mt-2 rounded-lg bg-[#f4e1fb] px-3 py-2 text-[10px] font-semibold text-[#8b20d5]">
+                    {t('skills.slotPicked', {
+                      value: new Date(scheduledAt).toLocaleString(dateLocale, {
+                        day: 'numeric',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      }),
                     })}
-                  </div>
+                  </p>
                 )}
               </div>
 

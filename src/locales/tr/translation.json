@@ -31,7 +31,9 @@
     "genericError": "Bir hata oluştu. Lütfen tekrar deneyin.",
     "balance": "Bakiye",
     "addCredits": "Bakiye yükle",
-    "close": "Kapat"
+    "close": "Kapat",
+    "back": "Geri",
+    "loginRequired": "Bu sayfayı görmek için giriş yapmalısınız."
   },
   "home": {
     "eyebrow": "Bilgini paylaş, birlikte geliş",
@@ -292,7 +294,10 @@
     "availability": {
       "title": "Uygunluğum",
       "subtitle": "Hangi gün ve saatlerde derse hazır olduğunu belirt — bu bilgi ders talebi oluşturulurken diğer kullanıcılara görünür."
-    }
+    },
+    "trustVerified": "Onaylanmış",
+    "trustWarning": "Uyarılmış",
+    "trustSuspended": "Askıya alınmış"
   },
   "skills": {
     "eyebrow": "Gençler için ücretsiz beceri ve zaman mübadelesi",
@@ -360,7 +365,10 @@
     "conflictError": "Katılımcılardan birinin bu saatte başka dersi var — başka bir saat seç.",
     "conflictWarning": "Dikkat: seçtiğin saat başka bir dersinle çakışıyor.",
     "availabilityLabel": "Öğretmenin uygunluğu",
-    "noAvailability": "Öğretmen henüz uygunluk saatlerini eklemedi — istediğin saati önerabilirsin."
+    "noAvailability": "Öğretmen henüz uygunluk saatlerini eklemedi — istediğin saati önerabilirsin.",
+    "viewProfile": "Profili görüntüle",
+    "pickSlotHint": "Takvimdeki boş saate tıklayarak otomatik seçebilirsiniz (isteğe bağlı).",
+    "slotPicked": "Seçildi: {{value}} — gerekirse ince ayar yapabilirsiniz."
   },
   "requests": {
     "eyebrow": "Of Course · Ders yönetimi",
@@ -847,6 +855,71 @@
       "q7": "Yorum nasıl yazılır?",
       "a7": "Ders tamamlandıktan sonra Seanslar sayfasında \"Yorum yaz\" düğmesi görünür — yıldız verip yorum yaz. Yorumlar profilde görünür.",
       "q7Action": "Seanslara git"
+    },
+    "teaser": "Merhaba, ben Bilo! Siteyi birlikte gezelim mi?",
+    "startTour": "Site turunu başlat",
+    "tour": {
+      "aria": "Site turu",
+      "stepOf": "Adım {{current}}/{{total}}",
+      "welcomeTitle": "Merhaba, ben Bilo!",
+      "welcomeDesc": "Of Course — becerilerin ders saatlarıyla takas edildiği platform. Sana siteyi 30 saniyede gezdireyim.",
+      "langTitle": "Dil seçimi",
+      "langDesc": "Site dilini buradan değiştirebilirsin: Azerbaycan Türkçesi, İngilizce, Rusça veya Türkçe.",
+      "themeTitle": "Açık / Koyu tema",
+      "themeDesc": "Gözüne rahat gelen modu seç — seçimin hatırlanır.",
+      "registerTitle": "Ücretsiz kayıt",
+      "registerDesc": "Birkaç dakikada hesap oluştur: becerini paylaş, ihtiyacın dersi bul.",
+      "biloTitle": "Buradayım!",
+      "biloDesc": "İstediğin an bana tıkla — sorularını yanıtlarım, yolu gösteririm.",
+      "doneTitle": "Hazırsın!",
+      "doneDesc": "Hadi başlayalım. Sorun olursa köşedeki Bilo’ya tıkla. İyi dersler!",
+      "uWelcomeTitle": "Yeniden merhaba!",
+      "uWelcomeDesc": "Hesabın hazır. Ana bölümleri sırayla göstereyim.",
+      "skillsTitle": "Beceri",
+      "skillsDesc": "Paylaşılan becerilere bak, öğretmenin takviminden uygun saati seç ve ders talebi gönder.",
+      "calendarTitle": "Takvim",
+      "calendarDesc": "Planlanan tüm dersler haftalık takvimde — derse buradan katılıyorsun.",
+      "requestsTitle": "Talepler",
+      "requestsDesc": "Gelen ve giden ders taleplerini burada kabul/red ediyorsun.",
+      "walletTitle": "Cüzdan",
+      "walletDesc": "Ders saatları (krediler) burada: bakiyen ve tüm işlem geçmişi.",
+      "profileTitle": "Profilin",
+      "profileDesc": "Beceri ekle, uygun saatlarını işaretle — başkaları seni bu bilgilerle buluyor.",
+      "next": "İleri",
+      "back": "Geri",
+      "skip": "Atla",
+      "finish": "Tamam!"
     }
+  },
+  "availCal": {
+    "prevMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "legendFree": "Uygun",
+    "legendBusy": "Meşgul",
+    "legendPending": "Onay bekliyor",
+    "pickHint": "Seçmek için boş bir saate tıklayın",
+    "noAvailability": "Öğretmen henüz uygun saatlarını eklemedi.",
+    "busy": "Meşgul",
+    "pending": "Beklemede",
+    "busyTitle": "Meşgul: {{time}} ({{duration}} sa)",
+    "slotInPast": "Bu saat geçti — gelecek bir saat seçin.",
+    "slotBusy": "Bu saat öğretmenin başka dersiyle çakışıyor."
+  },
+  "publicProfile": {
+    "notFound": "Profil bulunamadı.",
+    "memberSince": "Üyelik başlangıcı: {{date}}",
+    "statRating": "Puan",
+    "statLessons": "Ders",
+    "statReviews": "Yorum",
+    "calendarTitle": "Uygunluk takvimi",
+    "liveBadge": "CANLI",
+    "calendarHint": "Öğretmen saatlarını değiştirdiğinde veya ders kabul ettiğinde takvim otomatik güncellenir.",
+    "teachTitle": "Öğrettiği beceriler",
+    "noTeachSkills": "Bu kullanıcı henüz öğrettiği beceri eklemedi.",
+    "requestLesson": "Ders iste",
+    "learnTitle": "Öğrendikleri",
+    "portfolioTitle": "Portfolyo",
+    "reviewsTitle": "Yorumlar",
+    "noReviews": "Henüz yorum yok."
   }
 }

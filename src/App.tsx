@@ -16,6 +16,7 @@ import Skills from './pages/Skills'
 import Requests from './pages/Requests'
 import Sessions from './pages/Sessions'
 import Profile from './pages/Profile'
+import PublicProfile from './pages/PublicProfile'
 import NotFound from './pages/NotFound'
 import LessonRoom from './pages/LessonRoom'
 import Admin from './pages/Admin'
@@ -60,6 +61,8 @@ function App() {
             <Route path="/requests" element={<Requests />} />
             <Route path="/sessions" element={<Sessions />} />
             <Route path="/profile" element={<Profile />} />
+            {/* Başqa istifadəçinin açıq profili — /profile/:uuid */}
+            <Route path="/profile/:id" element={<PublicProfile />} />
             <Route path="/admin" element={<Admin />} />
           </Route>
 

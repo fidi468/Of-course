@@ -19,6 +19,7 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
+      id="tour-theme"
       onClick={toggleTheme}
       title={label}
       aria-label={label}
