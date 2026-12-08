@@ -13,7 +13,8 @@
     "credits": "Credits",
     "shareSkill": "Share a skill",
     "profile": "Profile",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "mainMenu": "Main menu"
   },
   "common": {
     "loading": "Loading...",
@@ -89,7 +90,7 @@
     "error": "Unable to register. Please try again.",
     "captchaRequired": "CAPTCHA not verified",
     "captchaFailed": "CAPTCHA verification failed",
-    "termsRequired": "You must accept the Terms of Service to register.",
+    "termsRequired": "To complete registration you must agree to the Terms & Conditions and Privacy Policy.",
     "termsAccepted": "and confirm that I am 13 or older."
   },
   "forgot": {
@@ -287,6 +288,10 @@
       "deleteConfirm": "Delete this portfolio item?",
       "errTitle": "Title cannot be empty",
       "errUrl": "Link must start with http:// or https://"
+    },
+    "availability": {
+      "title": "My availability",
+      "subtitle": "Show which days and hours you are ready for lessons — this information is visible to other users when they create a lesson request."
     }
   },
   "skills": {
@@ -351,7 +356,11 @@
     "selfRequest": "You cannot book your own skill.",
     "success": "Request sent successfully!",
     "unexpected": "An unexpected error occurred. Try again.",
-    "user": "User"
+    "user": "User",
+    "conflictError": "One of the participants has another lesson at this time — please choose another slot.",
+    "conflictWarning": "Attention: the selected time overlaps with another lesson of yours.",
+    "availabilityLabel": "Teacher's availability",
+    "noAvailability": "The teacher has not added availability windows yet — you can suggest any time."
   },
   "requests": {
     "eyebrow": "Of Course · Lesson management",
@@ -398,7 +407,8 @@
     "confirmComplete": "Do you confirm that this lesson is completed? Credits will be transferred to both parties.",
     "noteLabel": "Note:",
     "noteText": "Credits are transferred between participants when the teacher completes the lesson, not when the request is sent.",
-    "unexpected": "An unexpected error occurred. Try again."
+    "unexpected": "An unexpected error occurred. Try again.",
+    "statusPending_review": "Under review (admin check)"
   },
   "sessions": {
     "title": "My sessions",
@@ -449,6 +459,30 @@
         "off_platform_payment": "Off-platform payment attempt",
         "other": "Other"
       }
+    },
+    "tabSessions": "Sessions",
+    "tabHistory": "History",
+    "materials": "Materials",
+    "attendance": {
+      "title": "Attendance confirmation",
+      "youConfirmed": "You confirmed your attendance",
+      "youNotConfirmed": "You haven't confirmed your attendance yet",
+      "otherConfirmed": "The other participant confirmed",
+      "otherNotConfirmed": "The other participant hasn't confirmed yet",
+      "confirmBtn": "Confirm attendance"
+    },
+    "history": {
+      "filters": "Filters",
+      "filterStatus": "Status",
+      "filterSubject": "Subject",
+      "filterFrom": "From date",
+      "filterTo": "To date",
+      "filterAll": "All",
+      "empty": "No lessons match the selected filters.",
+      "created": "Date:",
+      "reviewed": "Review submitted",
+      "notReviewed": "No review yet",
+      "noCredits": "No credit transactions"
     }
   },
   "skillModals": {
@@ -539,7 +573,11 @@
     "schemaMissingHelp": "This is not related to your account — once the administrator applies the updates, please refresh the page.",
     "connecting": "Joining the video room...",
     "videoError": "Video connection error",
-    "retry": "Try again"
+    "retry": "Try again",
+    "materials": "Materials",
+    "confirmAttendance": "Confirm attendance",
+    "attendanceConfirmed": "Attendance confirmed",
+    "otherConfirmed": "The other side confirmed too"
   },
   "admin": {
     "title": "Admin Panel",
@@ -650,7 +688,14 @@
       "5": "Sat",
       "6": "Sun"
     },
-    "durationShort": "{{count}} h"
+    "durationShort": "{{count}} h",
+    "view": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "emptyDay": "No lessons are scheduled for this day.",
+    "monthHint": "Click a day to open the detailed day view."
   },
   "legal": {
     "termsTitle": "Terms of Service",
@@ -659,6 +704,149 @@
     "privacyUpdated": "Last updated: December 2026",
     "relatedTerms": "Related document:",
     "relatedPrivacy": "Related document:",
-    "tagline": "Share knowledge, earn credits"
+    "tagline": "Share knowledge, earn credits",
+    "versionBadge": "Version {{version}}",
+    "reviewDisclaimer": "This document is a draft prepared by the Of Course team and has not yet undergone professional legal review. Qualified legal counsel is advised for binding texts.",
+    "consent": {
+      "title": "Welcome to Of Course!",
+      "message": "Welcome to the Of Course platform! Before completing your registration, we kindly ask you to review our Terms & Conditions and Privacy Policy. By using the platform you agree to the rules set out in these documents.",
+      "termsLink": "Terms & Conditions",
+      "privacyLink": "Privacy Policy",
+      "docsHint": "The documents open in a new tab ({{lng}}) — your registration data is not lost.",
+      "agree": "Agree",
+      "disagree": "Disagree",
+      "declinedTitle": "Consent not given",
+      "declinedMessage": "You must agree to the Terms & Conditions and Privacy Policy to use our platform. If you do not agree, you cannot continue the registration.",
+      "backToRegister": "Back to registration",
+      "logout": "Log out",
+      "recordedNotice": "Your consent has been recorded ✓"
+    }
+  },
+  "theme": {
+    "toDark": "Dark mode",
+    "toLight": "Light mode"
+  },
+  "materials": {
+    "modalTitle": "Lesson materials",
+    "lessonLabel": "Lesson #{{id}}",
+    "addTitle": "Add new material",
+    "addButton": "Add",
+    "kind": {
+      "note": "Note",
+      "link": "Link",
+      "homework": "Homework",
+      "summary": "Summary"
+    },
+    "done": "Completed",
+    "markDone": "Mark as completed",
+    "markUndone": "Mark as not completed",
+    "delete": "Delete",
+    "empty": "No materials shared for this lesson yet. The teacher can add notes, links, homework and a summary.",
+    "titleRequired": "Please enter a title.",
+    "urlRequired": "Please enter a URL.",
+    "urlInvalid": "The URL must start with http:// or https://.",
+    "defaultTitle": "Material",
+    "titlePlaceholder": "Title (e.g. Lesson 1 notes)",
+    "contentPlaceholder": "Content — write a note, task or short summary",
+    "schemaMissing": "The database migration for materials has not been applied yet."
+  },
+  "availability": {
+    "empty": "No availability added yet. Add your weekdays so students can find you at the right time.",
+    "addTitle": "New availability window",
+    "addButton": "Add",
+    "delete": "Delete",
+    "timeRequired": "Please select start and end times.",
+    "endBeforeStart": "End time must be after the start time.",
+    "duplicate": "This window has already been added.",
+    "day": "Day",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "schemaMissing": "The database migration for availability has not been applied yet."
+  },
+  "bilo": {
+    "name": "Bilo",
+    "title": "Of Course assistant",
+    "open": "Open Bilo assistant",
+    "close": "Close",
+    "suggestionsTitle": "Suggestions for you",
+    "dismiss": "Hide",
+    "restart": "Restart the onboarding tour",
+    "tips": "Tips",
+    "faqTitle": "Frequently asked questions",
+    "context": {
+      "home": "Hi! I'm Bilo. Here you can both share what you know and learn new skills.",
+      "skills": "Want to learn a new skill? Use the search to find a teacher that fits you!",
+      "requests": "You can track the lesson requests you sent and received here.",
+      "wallet": "Your credits are stored here. You can earn new credits as you teach!",
+      "profile": "Complete your profile so other students get to know your skills better.",
+      "lessons": "Don't forget to prepare for the lesson! You can find the shared materials here.",
+      "sessions": "Your scheduled and completed lessons are here — you can share materials, confirm attendance and write reviews.",
+      "admin": "Welcome to the admin panel! All platform management tools are here.",
+      "default": "Hi! I'm Bilo — I help you find your way around the platform. Check the questions below!",
+      "guest": "Hi! I'm Bilo — Of Course's assistant. Sign up and start exchanging skills!"
+    },
+    "suggest": {
+      "noSkills": "You don't teach any skills yet. Add your first skill and start gathering students!",
+      "noSkillsAction": "Add a skill",
+      "profileIncomplete": "Your profile is incomplete — add a photo, bio and university so people know you better.",
+      "profileAction": "Complete profile",
+      "upcomingLesson": "You have an upcoming lesson! Remember to prepare.",
+      "upcomingAction": "Open calendar",
+      "noRequests": "You haven't sent any lesson requests yet. Browse skills and find your first lesson!",
+      "noRequestsAction": "Browse skills",
+      "unreadNotifications": "You have unread notifications.",
+      "unreadAction": "Check notifications"
+    },
+    "onboardingTitle": "Getting started with Bilo",
+    "onboarding": {
+      "stepOf": "Step {{current}}/{{total}}",
+      "go": "Go",
+      "next": "Next",
+      "back": "Back",
+      "skip": "Finish tour",
+      "profile": {
+        "title": "Complete your profile",
+        "desc": "Add your name, bio, university and photo — it makes finding lessons easier."
+      },
+      "skill": {
+        "title": "Add your first skill",
+        "desc": "Share a skill you can teach so students can find you."
+      },
+      "learn": {
+        "title": "Find a skill to learn",
+        "desc": "Use search and categories to find the right teacher for you."
+      },
+      "request": {
+        "title": "Send your first lesson request",
+        "desc": "Press \"Request a lesson\" on a skill card, add a time and a message."
+      },
+      "credits": {
+        "title": "Understand the credit system",
+        "desc": "You earn credits by teaching and spend them by learning. No money needed!"
+      }
+    },
+    "faq": {
+      "q1": "How does Of Course work?",
+      "a1": "Everyone teaches what they know and learns what they want. Lessons are exchanged with credits — you earn credits by teaching.",
+      "q1Action": "Browse skills",
+      "q2": "How do credits work?",
+      "a2": "You get 3 free credit hours at sign-up. 1 lesson hour = 1 credit. Teaching adds credits, learning subtracts them. Credits are not money and work only inside the platform.",
+      "q2Action": "Open wallet",
+      "q3": "How do I become a teacher?",
+      "a3": "Share a skill you can teach using the \"Add a skill\" button in your profile. Other users will send you lesson requests.",
+      "q3Action": "Add a skill",
+      "q4": "How do I request a lesson?",
+      "a4": "Find a teacher on the Skills page, press \"Request a lesson\", set the duration, time and a message. Once the teacher accepts, the video room opens.",
+      "q4Action": "Search skills",
+      "q5": "How do I cancel a lesson?",
+      "a5": "Open the lesson on the Requests page and press \"Cancel\". The other participant gets an automatic notification. Credits transfer only when a lesson completes.",
+      "q5Action": "Go to requests",
+      "q6": "How can I share learning materials?",
+      "a6": "In Sessions or the video room, use the \"Materials\" section to add notes, links, homework and summaries (as the teacher). The student sees materials and can mark homework done.",
+      "q6Action": "Go to sessions",
+      "q7": "How do I leave a review?",
+      "a7": "After a lesson completes, a \"Write a review\" button appears on the Sessions page — give stars and write a comment. Reviews appear on profiles.",
+      "q7Action": "Go to sessions"
+    }
   }
 }

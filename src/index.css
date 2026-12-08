@@ -1,2 +1,136 @@
 
 @import "tailwindcss";
+
+/* Sinf əsaslı qaranlıq rejim (Tailwind v4) — <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #ffffff;
+}
+
+html.dark body {
+  background-color: #171129;
+  color: #e9e3f7;
+}
+
+/* Yumuşaq tema keçidi */
+html.dark body,
+html.dark body * {
+  transition-property: background-color, border-color;
+  transition-duration: 180ms;
+}
+
+/* =====================================================================
+   QARANLIQ REJİM — mövcud dizayn palitrasının avtomatik üzə yazılması.
+   Sayt boyu istifadə olunan açıq lavanda/ağ tonları `.dark` altında
+   tünd ekvivalentlərlə əvəz olunur. Açıq rejimdə bu blok işləmir.
+   ===================================================================== */
+
+/* Səthlər (ağ kartlar, navbar, footer, inputlar) */
+.dark .bg-white { background-color: #221840; }
+.dark .bg-white\/50 { background-color: rgba(255, 255, 255, 0.06); }
+.dark .bg-white\/95 { background-color: rgba(34, 24, 64, 0.95); }
+.dark .bg-\[\#faf4fd\],
+.dark .bg-\[\#fdf9fe\],
+.dark .bg-\[\#f8effd\],
+.dark .bg-\[\#fbf0fd\],
+.dark .bg-\[\#fcf8fe\],
+.dark .bg-\[\#fbf9ff\] { background-color: #2a2048; }
+.dark .bg-\[\#f4e1fb\],
+.dark .bg-\[\#f0dcfa\],
+.dark .bg-\[\#efd2fc\] { background-color: #3b2b63; }
+.dark .bg-\[\#f3e8fa\] { background-color: #342a57; }
+.dark .bg-\[\#eef7ee\] { background-color: #1b3324; }
+.dark .bg-purple-50 { background-color: #2a2048; }
+.dark .bg-purple-100 { background-color: #352a57; }
+
+/* Mətnlər */
+.dark .text-\[\#291078\],
+.dark .text-\[\#24105c\],
+.dark .text-\[\#281078\] { color: #ece5fb; }
+.dark .text-\[\#3b3155\] { color: #d4c9ec; }
+.dark .text-\[\#4a3a6b\],
+.dark .text-\[\#604c85\],
+.dark .text-\[\#60477f\] { color: #c4b5e4; }
+.dark .text-\[\#8065a8\],
+.dark .text-\[\#796b9e\] { color: #a795cd; }
+.dark .text-\[\#9b8ab5\],
+.dark .text-\[\#a18bb8\],
+.dark .text-\[\#a58ab9\],
+.dark .text-\[\#b49ac5\],
+.dark .text-\[\#c0a8d6\],
+.dark .text-\[\#c9b8dd\] { color: #8d7cb4; }
+.dark .text-\[\#5b3a8f\] { color: #c9b2ec; }
+.dark .text-\[\#6b1fb0\],
+.dark .text-\[\#861bd2\],
+.dark .text-\[\#8b20d5\],
+.dark .text-\[\#9225d8\],
+.dark .text-\[\#9333ea\] { color: #d3aefc; }
+.dark .text-purple-700,
+.dark .text-purple-600 { color: #d3aefc; }
+.dark .text-\[\#166534\] { color: #86efac; }
+
+/* Sərhədlər */
+.dark .border-purple-100 { border-color: #3d2f66; }
+.dark .border-\[\#ead0f6\],
+.dark .border-\[\#ecd1f6\],
+.dark .border-\[\#edc4fa\],
+.dark .border-\[\#e8b9f7\],
+.dark .border-\[\#e6c8f2\],
+.dark .border-\[\#f0e2f7\],
+.dark .border-\[\#e2d5ee\] { border-color: #3d2f66; }
+
+/* Status çipləri (amber/green/red/açiq tonlar) */
+.dark .bg-amber-50 { background-color: rgba(251, 191, 36, 0.12); }
+.dark .text-amber-700, .dark .text-amber-600 { color: #fcd34d; }
+.dark .border-amber-200 { border-color: rgba(251, 191, 36, 0.3); }
+.dark .bg-green-50 { background-color: rgba(74, 222, 128, 0.12); }
+.dark .text-green-700, .dark .text-green-600 { color: #86efac; }
+.dark .border-green-200 { border-color: rgba(74, 222, 128, 0.3); }
+.dark .bg-red-50 { background-color: rgba(248, 113, 113, 0.12); }
+.dark .text-red-600, .dark .text-red-500 { color: #fca5a5; }
+.dark .border-red-200 { border-color: rgba(248, 113, 113, 0.3); }
+.dark .bg-gray-100 { background-color: #2a2048; }
+.dark .text-gray-600, .dark .text-gray-500 { color: #9c8fc0; }
+.dark .border-gray-200 { border-color: #3d2f66; }
+.dark .bg-gray-50 { background-color: #2a2048; }
+.dark .text-gray-400 { color: #7d6fa3; }
+
+/* Gradient panellər */
+.dark .bg-gradient-to-r.from-\[\#faf4fd\] { background-image: linear-gradient(to right, #2a2048, #2a2048); }
+.dark .hover\:bg-\[\#faf4fd\]:hover { background-color: #31265a; }
+.dark .hover\:bg-purple-50:hover { background-color: #2a2048; }
+.dark .hover\:bg-\[\#fbf0fd\]:hover { background-color: #31265a; }
+
+/* Kredit balans həb-i */
+.dark .bg-\[\#b8f5c2\] { background-color: rgba(52, 158, 87, 0.25); }
+
+/* Inputlar (focus halı) */
+.dark input, .dark textarea, .dark select {
+  background-color: #2a2048;
+  color: #ece5fb;
+}
+.dark input::placeholder, .dark textarea::placeholder { color: #8d7cb4; }
+.dark .focus\:border-\[\#9225d8\]:focus,
+.dark .focus\:border-\[\#8b20d5\]:focus { border-color: #a855f7; }
+
+/* Şəkil düşmə vəziyyəti üçün yumşaq arxa fon */
+.dark img { background-color: transparent; }
+
+/* Bilo üzbəüz düyməsi — yumşaq üzən animasiya */
+@keyframes bilo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.bilo-float { animation: bilo-float 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .bilo-float { animation: none; }
+}

@@ -48,6 +48,19 @@ function addDays(date: Date, days: number) {
   return d
 }
 
+function startOfMonth(date: Date) {
+  const d = new Date(date)
+  d.setDate(1)
+  d.setHours(0, 0, 0, 0)
+  return d
+}
+
+function addMonths(date: Date, months: number) {
+  const d = new Date(date)
+  d.setMonth(d.getMonth() + months)
+  return d
+}
+
 function sameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
@@ -111,6 +124,8 @@ function openGoogleCalendar(event: CalendarEvent, title: string, labelWith: stri
   window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank', 'noopener,noreferrer')
 }
 
+type CalendarView = 'day' | 'week' | 'month'
+
 function Lessons() {
   const { user } = useAuth()
   const { t, i18n } = useTranslation()
@@ -121,7 +136,9 @@ function Lessons() {
   const [events, setEvents] = useState<CalendarEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [pageError, setPageError] = useState('')
+  const [view, setView] = useState<CalendarView>('week')
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()))
+  const [anchor, setAnchor] = useState(() => new Date())
   const [selected, setSelected] = useState<CalendarEvent | null>(null)
   const [loggedAdds, setLoggedAdds] = useState<Set<number>>(new Set())
   // "İndi" vaxtı — render daxilində Date.now() çağırılmaması üçün effect-də yazılır
@@ -200,6 +217,13 @@ function Lessons() {
     [weekStart],
   )
 
+  // Ay görünüşü — həftənin bazar ertəsindən başlayan 6 həftəlik şəbəkə
+  const monthCells = useMemo(() => {
+    const first = startOfMonth(anchor)
+    const gridStart = startOfWeek(first)
+    return Array.from({ length: 42 }, (_, i) => addDays(gridStart, i))
+  }, [anchor])
+
   // Gün başına hadisələr
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>()
@@ -216,6 +240,12 @@ function Lessons() {
     }
     return map
   }, [events])
+
+  // Gün görünüşü — seçilmiş günün hadisələri
+  const dayEvents = useMemo(() => {
+    const key = `${anchor.getFullYear()}-${anchor.getMonth()}-${anchor.getDate()}`
+    return eventsByDay.get(key) ?? []
+  }, [eventsByDay, anchor])
 
   // Növbəti dərs (indi + gələcək, accepted)
   const nextLesson = useMemo(() => {
@@ -277,6 +307,28 @@ function Lessons() {
     return `${from.toLocaleDateString(dateLocale, fmtOpts)} — ${to.getDate()} ${to.toLocaleDateString(dateLocale, { month: 'long', year: 'numeric' })}`
   }
 
+  function periodLabel() {
+    if (view === 'week') return weekLabel()
+    if (view === 'month') {
+      return anchor.toLocaleDateString(dateLocale, { month: 'long', year: 'numeric' })
+    }
+    return anchor.toLocaleDateString(dateLocale, {
+      day: '2-digit', month: 'long', year: 'numeric', weekday: 'long',
+    })
+  }
+
+  function navigatePeriod(direction: -1 | 1) {
+    if (view === 'week') setWeekStart(s => addDays(s, direction * 7))
+    else if (view === 'month') setAnchor(d => addMonths(d, direction))
+    else setAnchor(d => addDays(d, direction))
+  }
+
+  function goToday() {
+    const today = new Date()
+    setAnchor(today)
+    setWeekStart(startOfWeek(today))
+  }
+
   if (loading) {
     return (
       <main className="min-h-screen bg-white px-4 py-8 text-[#291078] sm:py-12">
@@ -335,28 +387,45 @@ function Lessons() {
           </div>
         )}
 
-        {/* Həftə naviqasiyası */}
+        {/* Görünüş seçicisi: Gün / Həftə / Ay */}
+        <div className="mb-4 flex justify-center">
+          <div className="flex gap-1 rounded-xl bg-[#f8effd] p-1 dark:bg-[#2a2048]">
+            {(['day', 'week', 'month'] as CalendarView[]).map(v => (
+              <button
+                key={v}
+                onClick={() => setView(v)}
+                className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                  view === v
+                    ? 'bg-white text-[#861bd2] shadow-sm dark:bg-[#3b2b63] dark:text-[#d3aefc]'
+                    : 'text-[#8065a8] hover:text-[#861bd2] dark:text-[#8d7cb4]'
+                }`}
+              >
+                {t(`calendar.view.${v}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Dövr naviqasiyası */}
         <div className="mb-4 flex items-center justify-between">
           <button
-            onClick={() => setWeekStart(s => addDays(s, -7))}
+            onClick={() => navigatePeriod(-1)}
             className="rounded-full border border-[#ecd1f6] px-3 py-1.5 text-xs font-semibold text-[#8b20d5] transition hover:bg-[#faf4fd]"
             aria-label={t('calendar.prevWeek')}
           >
             ←
           </button>
           <div className="text-center">
-            <p className="text-sm font-bold">{weekLabel()}</p>
-            {!sameDay(weekStart, startOfWeek(new Date())) && (
-              <button
-                onClick={() => setWeekStart(startOfWeek(new Date()))}
-                className="mt-0.5 text-[11px] font-semibold text-[#8b20d5] underline"
-              >
-                {t('calendar.thisWeek')}
-              </button>
-            )}
+            <p className="text-sm font-bold">{periodLabel()}</p>
+            <button
+              onClick={goToday}
+              className="mt-0.5 text-[11px] font-semibold text-[#8b20d5] underline"
+            >
+              {t('calendar.thisWeek')}
+            </button>
           </div>
           <button
-            onClick={() => setWeekStart(s => addDays(s, 7))}
+            onClick={() => navigatePeriod(1)}
             className="rounded-full border border-[#ecd1f6] px-3 py-1.5 text-xs font-semibold text-[#8b20d5] transition hover:bg-[#faf4fd]"
             aria-label={t('calendar.nextWeek')}
           >
@@ -364,7 +433,50 @@ function Lessons() {
           </button>
         </div>
 
-        {/* Həftəlik grid */}
+        {/* GÜN GÖRÜNÜŞÜ */}
+        {view === 'day' && (
+          <div className="rounded-2xl border border-[#ecd1f6] bg-[#fdf9fe] p-4 dark:bg-[#2a2048]">
+            {dayEvents.length === 0 ? (
+              <p className="py-10 text-center text-sm text-[#8065a8]">{t('calendar.emptyDay')}</p>
+            ) : (
+              <div className="space-y-3">
+                {dayEvents.map(event => {
+                  const done = event.status === 'completed'
+                  return (
+                    <button
+                      key={event.id}
+                      onClick={() => setSelected(event)}
+                      className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition hover:brightness-95 ${
+                        done
+                          ? 'bg-[#eef7ee] text-[#2f6b34]'
+                          : isPast(event)
+                            ? 'bg-[#f3e8fa] text-[#7a6a92]'
+                            : 'bg-[#f4e1fb] text-[#6b1fb0]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold">{event.skill?.name ?? t('sessions.session')}</p>
+                        <p className="mt-0.5 text-[11px] opacity-80">
+                          {otherName(event)} · {roleLabel(event)}
+                        </p>
+                      </div>
+                      <div className="text-right text-[11px] font-semibold">
+                        {new Date(event.scheduled_at ?? '').toLocaleTimeString(dateLocale, {
+                          hour: '2-digit', minute: '2-digit',
+                        })}
+                        {' · '}
+                        {t('calendar.durationShort', { count: event.duration_hours })}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* HƏFTƏLİK GİRİD */}
+        {view === 'week' && (
         <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#ecd1f6] bg-[#fdf9fe] p-2 sm:grid-cols-7 sm:gap-1.5">
           {weekDays.map((day, i) => {
             const key = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`
@@ -414,6 +526,82 @@ function Lessons() {
             )
           })}
         </div>
+        )}
+
+        {/* AY GÖRÜNÜŞÜ */}
+        {view === 'month' && (
+          <div className="rounded-2xl border border-[#ecd1f6] bg-[#fdf9fe] p-2 dark:bg-[#2a2048]">
+            {/* Həftə günü başlıqları */}
+            <div className="grid grid-cols-7 gap-1">
+              {Array.from({ length: 7 }, (_, i) => (
+                <div
+                  key={`hdr-${i}`}
+                  className="rounded-lg bg-[#f4e1fb] px-1 py-1.5 text-center text-[9px] font-bold text-[#5b3a8f]"
+                >
+                  {t(`calendar.days.${i}`)}
+                </div>
+              ))}
+            </div>
+
+            {/* 6 həftəlik şəbəkə */}
+            <div className="mt-1 grid grid-cols-7 gap-1">
+              {monthCells.map(day => {
+                const key = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`
+                const cellEvents = eventsByDay.get(key) ?? []
+                const inMonth = day.getMonth() === anchor.getMonth()
+                const today = isToday(day)
+                return (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      setAnchor(day)
+                      setView('day')
+                    }}
+                    className={`min-h-[52px] rounded-lg p-1 text-left transition hover:brightness-95 sm:min-h-[72px] ${
+                      today
+                        ? 'bg-[#f4e1fb] ring-2 ring-[#8b20d5]'
+                        : inMonth
+                          ? 'bg-white'
+                          : 'bg-white/50'
+                    }`}
+                  >
+                    <span
+                      className={`text-[10px] font-bold ${
+                        inMonth ? 'text-[#3b3155]' : 'text-[#c9b8dd]'
+                      } ${today ? 'text-[#8b20d5]' : ''}`}
+                    >
+                      {day.getDate()}
+                    </span>
+                    <span className="mt-0.5 block space-y-0.5">
+                      {cellEvents.slice(0, 2).map(event => (
+                        <span
+                          key={event.id}
+                          className={`block truncate rounded px-1 text-[8px] leading-4 ${
+                            event.status === 'completed'
+                              ? 'bg-[#eef7ee] text-[#2f6b34]'
+                              : 'bg-[#f4e1fb] text-[#6b1fb0]'
+                          }`}
+                        >
+                          {new Date(event.scheduled_at ?? '').toLocaleTimeString(dateLocale, {
+                            hour: '2-digit', minute: '2-digit',
+                          })}
+                        </span>
+                      ))}
+                      {cellEvents.length > 2 && (
+                        <span className="block px-1 text-[8px] font-semibold text-[#8b20d5]">
+                          +{cellEvents.length - 2}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-2 text-center text-[10px] text-[#a18bb8]">
+              {t('calendar.monthHint')}
+            </p>
+          </div>
+        )}
 
         {/* Status əfsanəsi */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-[10px] text-[#796b9e]">

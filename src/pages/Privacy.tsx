@@ -1,6 +1,7 @@
 
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { PRIVACY_VERSION } from '../lib/legal'
 
 /**
  * Məxfilik Siyasəti — İnkişaf Planı X.1.
@@ -74,8 +75,16 @@ function Privacy() {
     <main className="min-h-[calc(100vh-80px)] bg-white px-4 py-10 text-[#291078]">
       <article className="mx-auto max-w-[760px]">
         <Link to="/" className="text-2xl font-bold text-[#281078]">Of Course</Link>
-        <h1 className="mt-6 text-3xl font-bold">{t('legal.privacyTitle')}</h1>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-bold">{t('legal.privacyTitle')}</h1>
+          <span className="rounded-full bg-[#f4e1fb] px-3 py-1 text-[10px] font-semibold text-[#8b20d5]">
+            {t('legal.versionBadge', { version: PRIVACY_VERSION })}
+          </span>
+        </div>
         <p className="mt-2 text-xs text-[#796b9e]">{t('legal.privacyUpdated')}</p>
+        <p className="mt-3 rounded-xl border border-[#ead0f6] bg-[#faf4fd] px-4 py-3 text-[11px] leading-5 text-[#604c85]">
+          {t('legal.reviewDisclaimer')}
+        </p>
 
         <div className="mt-8 space-y-7">
           {SECTIONS.map(section => (

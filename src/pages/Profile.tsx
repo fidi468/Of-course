@@ -10,6 +10,7 @@ import SkillModals, {
   type SkillData,
   type SkillProposal,
 } from '../components/SkillModals'
+import AvailabilityEditor from '../components/AvailabilityEditor'
 
 type ProfileRow = {
   full_name: string
@@ -1159,7 +1160,19 @@ function Profile() {
           </button>
         </section>
 
-        {/* 5. PORTFOLİO VƏ SERTİFİKATLAR (İnkişaf Planı II.2) */}
+        {/* 5. MÜSAİTLİK — dərs planlaşdırma üçün günlər/saatlar (Feature 1.1) */}
+        <section className="rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-sm">
+          <h2 className="mb-1 text-xl font-bold">
+            {t('profile.availability.title')}
+          </h2>
+          <p className="mb-5 text-sm text-[#89859A]">
+            {t('profile.availability.subtitle')}
+          </p>
+
+          <AvailabilityEditor />
+        </section>
+
+        {/* 6. PORTFOLİO VƏ SERTİFİKATLAR (İnkişaf Planı II.2) */}
         <section className="rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-sm">
           <h2 className="mb-1 text-xl font-bold">
             {t('profile.portfolio.title')}

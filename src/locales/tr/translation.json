@@ -13,7 +13,8 @@
     "credits": "Krediler",
     "shareSkill": "Beceri paylaş",
     "profile": "Profil",
-    "calendar": "Takvim"
+    "calendar": "Takvim",
+    "mainMenu": "Ana menü"
   },
   "common": {
     "loading": "Yükleniyor...",
@@ -89,7 +90,7 @@
     "error": "Kayıt yapılamadı. Lütfen tekrar dene.",
     "captchaRequired": "CAPTCHA doğrulanmadı",
     "captchaFailed": "CAPTCHA doğrulaması başarısız",
-    "termsRequired": "Kayıt olmak için Kullanım Koşulları'nı kabul etmelisin.",
+    "termsRequired": "Kaydı tamamlamak için Kullanım Koşulları ve Gizlilik Politikasını kabul etmelisin.",
     "termsAccepted": "kabul ediyorum ve 13 yaşından büyük olduğumu onaylıyorum."
   },
   "forgot": {
@@ -287,6 +288,10 @@
       "deleteConfirm": "Bu portfolyo öğesini silmek istiyor musunuz?",
       "errTitle": "Başlık boş olamaz",
       "errUrl": "Bağlantı http:// veya https:// ile başlamalıdır"
+    },
+    "availability": {
+      "title": "Uygunluğum",
+      "subtitle": "Hangi gün ve saatlerde derse hazır olduğunu belirt — bu bilgi ders talebi oluşturulurken diğer kullanıcılara görünür."
     }
   },
   "skills": {
@@ -351,7 +356,11 @@
     "selfRequest": "Kendi becerine sipariş gönderemezsin.",
     "success": "Sorun başarıyla gönderildi!",
     "unexpected": "Beklenmeyen bir hata oluştu. Tekrar dene.",
-    "user": "Kullanıcı"
+    "user": "Kullanıcı",
+    "conflictError": "Katılımcılardan birinin bu saatte başka dersi var — başka bir saat seç.",
+    "conflictWarning": "Dikkat: seçtiğin saat başka bir dersinle çakışıyor.",
+    "availabilityLabel": "Öğretmenin uygunluğu",
+    "noAvailability": "Öğretmen henüz uygunluk saatlerini eklemedi — istediğin saati önerabilirsin."
   },
   "requests": {
     "eyebrow": "Of Course · Ders yönetimi",
@@ -398,7 +407,8 @@
     "confirmComplete": "Bu dersin tamamlandığını onaylıyor musun? Krediler tarafların bakiyesine transfer edilecek.",
     "noteLabel": "Not:",
     "noteText": "Krediler, soru gönderildiğinde değil, öğretmen dersi tamamladığında katılımcıların bakiyeleri arasında transfer edilir.",
-    "unexpected": "Beklenmeyen bir hata oluştu. Tekrar dene."
+    "unexpected": "Beklenmeyen bir hata oluştu. Tekrar dene.",
+    "statusPending_review": "İncelemede (yönetici bakıyor)"
   },
   "sessions": {
     "title": "Seanslarım",
@@ -449,6 +459,30 @@
         "off_platform_payment": "Platform dışı ödeme teklifi",
         "other": "Diğer"
       }
+    },
+    "tabSessions": "Seanslar",
+    "tabHistory": "Geçmiş",
+    "materials": "Materyaller",
+    "attendance": {
+      "title": "Katılım onayı",
+      "youConfirmed": "Katılımını onayladın",
+      "youNotConfirmed": "Katılımını henüz onaylamadın",
+      "otherConfirmed": "Diğer taraf onayladı",
+      "otherNotConfirmed": "Diğer taraf henüz onaylamadı",
+      "confirmBtn": "Katılımı onayla"
+    },
+    "history": {
+      "filters": "Filtreler",
+      "filterStatus": "Durum",
+      "filterSubject": "Konu",
+      "filterFrom": "Başlangıç tarihi",
+      "filterTo": "Bitiş tarihi",
+      "filterAll": "Tümü",
+      "empty": "Seçilen filtrelerlere uygun ders bulunamadı.",
+      "created": "Zaman:",
+      "reviewed": "Yorum yazıldı",
+      "notReviewed": "Yorum yazılmadı",
+      "noCredits": "Kredi işlemi yok"
     }
   },
   "skillModals": {
@@ -539,7 +573,11 @@
     "schemaMissingHelp": "Bu sizin hesabınızla ilgili değil — yönetici güncellemeleri uyguladıktan sonra sayfayı yenileyin.",
     "connecting": "Video odaya bağlanılıyor...",
     "videoError": "Video bağlantı hatası",
-    "retry": "Tekrar dene"
+    "retry": "Tekrar dene",
+    "materials": "Materyaller",
+    "confirmAttendance": "Katılımı onayla",
+    "attendanceConfirmed": "Katılım onaylandı",
+    "otherConfirmed": "Diğer taraf da onayladı"
   },
   "admin": {
     "title": "Admin Panel",
@@ -650,7 +688,14 @@
       "5": "Cmt",
       "6": "Paz"
     },
-    "durationShort": "{{count}} saat"
+    "durationShort": "{{count}} saat",
+    "view": {
+      "day": "Gün",
+      "week": "Hafta",
+      "month": "Ay"
+    },
+    "emptyDay": "Bu gün için planlanmış ders yok.",
+    "monthHint": "Ayrıntılı gün görünümü için bir güne tıklayın."
   },
   "legal": {
     "termsTitle": "Kullanım Koşulları",
@@ -659,6 +704,149 @@
     "privacyUpdated": "Son güncelleme: Aralık 2026",
     "relatedTerms": "İlgili belge:",
     "relatedPrivacy": "İlgili belge:",
-    "tagline": "Bilgi paylaş, kredi kazan"
+    "tagline": "Bilgi paylaş, kredi kazan",
+    "versionBadge": "Sürüm {{version}}",
+    "reviewDisclaimer": "Bu belge Of Course ekibi tarafından hazırlanan bir taslaktır ve henüz profesyonel hukuki incelemeden geçmemiştir. Bağlayıcı metinler için uzman hukuk danışmanı önerilir.",
+    "consent": {
+      "title": "Of Course'a hoş geldiniz!",
+      "message": "Of Course platformasına hoş geldiniz! Kaydı tamamlamadan önce platformamızın Kullanım Koşulları ve Gizlilik Politikasını incelemenizi rica ederiz. Platformayı kullanarak bu belgelerde yer alan kuralları kabul etmiş olursunuz.",
+      "termsLink": "Kullanım Koşulları",
+      "privacyLink": "Gizlilik Politikası",
+      "docsHint": "Belgeler yeni sekmede ({{lng}}) açılır — kayıt bilgileriniz kaybolmaz.",
+      "agree": "Katılıyorum",
+      "disagree": "Katılmıyorum",
+      "declinedTitle": "Onay verilmedi",
+      "declinedMessage": "Platformamızı kullanmak için Kullanım Koşulları ve Gizlilik Politikasını kabul etmeniz gerekir. Kabul etmezseniz kaydı tamamlayamazsınız.",
+      "backToRegister": "Kayda dön",
+      "logout": "Hesaptan çık",
+      "recordedNotice": "Onayınız kaydedildi ✓"
+    }
+  },
+  "theme": {
+    "toDark": "Koyu mod",
+    "toLight": "Aydınlık mod"
+  },
+  "materials": {
+    "modalTitle": "Ders materyalleri",
+    "lessonLabel": "Ders #{{id}}",
+    "addTitle": "Yeni materyal ekle",
+    "addButton": "Ekle",
+    "kind": {
+      "note": "Not",
+      "link": "Bağlantı",
+      "homework": "Ödev",
+      "summary": "Özet"
+    },
+    "done": "Tamamlandı",
+    "markDone": "Tamamlandı olarak işaretle",
+    "markUndone": "Tamamlanmadı olarak işaretle",
+    "delete": "Sil",
+    "empty": "Bu ders için henüz materyal paylaşılmamış. Öğretmen not, bağlantı, ödev ve özet ekleyebilir.",
+    "titleRequired": "Başlık girin.",
+    "urlRequired": "Bağlantı (URL) girin.",
+    "urlInvalid": "Bağlantı http:// veya https:// ile başlamalıdır.",
+    "defaultTitle": "Materyal",
+    "titlePlaceholder": "Başlık (örn. 1. ders notları)",
+    "contentPlaceholder": "İçerik — not, görev veya kısa özet yazın",
+    "schemaMissing": "Materyaller için veritabanı geçişi henüz uygulanmadı."
+  },
+  "availability": {
+    "empty": "Uygunluk henüz eklenmemiş. Öğrencilerin seni doğru zamanda bulması için hafta günlerini ekle.",
+    "addTitle": "Yeni uygunluk aralığı",
+    "addButton": "Ekle",
+    "delete": "Sil",
+    "timeRequired": "Başlangıç ve bitiş saatini seç.",
+    "endBeforeStart": "Bitiş saati başlangıç saatinden sonra olmalıdır.",
+    "duplicate": "Bu aralık zaten eklenmiş.",
+    "day": "Gün",
+    "startTime": "Başlangıç saati",
+    "endTime": "Bitiş saati",
+    "schemaMissing": "Uygunluk için veritabanı geçişi henüz uygulanmadı."
+  },
+  "bilo": {
+    "name": "Bilo",
+    "title": "Of Course asistanı",
+    "open": "Bilo asistanını aç",
+    "close": "Kapat",
+    "suggestionsTitle": "Sana özel öneriler",
+    "dismiss": "Gizle",
+    "restart": "Başlangıç turunu yeniden başlat",
+    "tips": "İpuçları",
+    "faqTitle": "Sık sorulan sorular",
+    "context": {
+      "home": "Merhaba! Ben Bilo. Burada hem bildiklerini paylaşabilir hem de yeni beceriler öğrenebilirsin.",
+      "skills": "Yeni bir beceri mi öğrenmek istiyorsun? Aramayı kullanarak sana uygun öğretmeni bulabilirsin!",
+      "requests": "Gönderdiğin ve aldığın ders taleplerini buradan takip edebilirsin.",
+      "sessions": "Planlanan ve tamamlanan dersler burada — materyal paylaşabilir, katılımı onaylayabilir, yorum yazabilirsin.",
+      "wallet": "Kredilerin burada saklanır. Ders verdikçe yeni krediler kazanabilirsin!",
+      "profile": "Profilini tamamla ki, diğer öğrenciler becerilerini daha iyi tanısun.",
+      "lessons": "Derse hazırlanmayı unutma! Paylaşılan materyalleri burada bulabilirsin.",
+      "admin": "Yönetici paneline hoş geldin! Platforma yönetim araçlarının tümü burada.",
+      "default": "Merhaba! Ben Bilo — platformada yön bulmana yardım ederim. Sorular aşağıda!",
+      "guest": "Merhaba! Ben Bilo — Of Course'un asistanı. Kaydol ve beceri alışverişine başla!"
+    },
+    "suggest": {
+      "noSkills": "Henüz öğrettiğin bir beceri yok. İlk becerini ekleyerek öğrenci toplamaya başla!",
+      "noSkillsAction": "Beceri ekle",
+      "profileIncomplete": "Profilin eksik — foto, bio ve üniversite ekle ki, seni daha iyi tanısınlar.",
+      "profileAction": "Profili tamamla",
+      "upcomingLesson": "Yakın dersin var! Hazırlığı unutma.",
+      "upcomingAction": "Takvimi aç",
+      "noRequests": "Henüz ders talebin yok. Becerilere göz at ve ilk dersini bul!",
+      "noRequestsAction": "Beceriye göz at",
+      "unreadNotifications": "Okunmamış bildirimlerin var.",
+      "unreadAction": "Bildirimlere bak"
+    },
+    "onboardingTitle": "Bilo ile başlangıç",
+    "onboarding": {
+      "stepOf": "Adım {{current}}/{{total}}",
+      "go": "Git",
+      "next": "Sonraki",
+      "back": "Geri",
+      "skip": "Turu bitir",
+      "profile": {
+        "title": "Profilini tamamla",
+        "desc": "İsim, bio, üniversite ve foto ekle — seni tanmayanlarla ders bulmak kolaylaşır."
+      },
+      "skill": {
+        "title": "İlk becerini ekle",
+        "desc": "Öğrettiğin beceriyi profilde paylaş — öğrenciler seni bulabilsin."
+      },
+      "learn": {
+        "title": "Öğrenmek istediğin beceriyi bul",
+        "desc": "Arama ve kategorileri kullanarak sana uygun öğretmeni bul."
+      },
+      "request": {
+        "title": "İlk ders talebini gönder",
+        "desc": "Beceri kartındaki \"Ders al\" düğmesine bas, saat ve mesaj ekle."
+      },
+      "credits": {
+        "title": "Kredi sistemini anla",
+        "desc": "Ders verdikçe kredi kazanırsın, ders alırken harcarsın. Para gerekmez!"
+      }
+    },
+    "faq": {
+      "q1": "Of Course nasıl çalışır?",
+      "a1": "Herkes bildiği beceriyi öğretir, istediğini öğrenir. Dersler kredilerle takas edilir — ders verdikçe kredi kazanırsın.",
+      "q1Action": "Beceriye göz at",
+      "q2": "Krediler nasıl çalışır?",
+      "a2": "Kayıtta 3 saatlik hediye kredi alırsın. 1 ders saati = 1 kredi. Ders verince eklenir, ders alınca düşer. Kredi para değildir, yalnız platforma içinde çalışır.",
+      "q2Action": "Cüzdana git",
+      "q3": "Öğretmen nasıl olurum?",
+      "a3": "Profildeki \"Beceri ekle\" düğmesiyle öğrettiğin beceriyi paylaş. Diğer kullanıcılar sana ders talebi gönderecek.",
+      "q3Action": "Beceri ekle",
+      "q4": "Ders talebi nasıl gönderilir?",
+      "a4": "Beceriler sayfasında uygun öğretmeni bul, \"Ders al\" düğmesine bas, süre, saat ve mesaj belirt. Öğretmen kabul edince video ders odası açılır.",
+      "q4Action": "Beceri ara",
+      "q5": "Dersi nasıl iptal ederim?",
+      "a5": "Talepler sayfasında dersi aç ve \"İptal et\" düğmesine bas. Diğer tarafa otomatik bildirim gider. Krediler yalnızca ders tamamlanınca transfer edilir.",
+      "q5Action": "Taleplere git",
+      "q6": "Materyalleri nasıl paylaşırım?",
+      "a6": "Seanslar veya video ders odasında \"Materyaller\" bölümünde not, bağlantı, ödev ve özet ekleyebilirsin (öğretmen için). Öğrenci materyalleri görür, ödevi tamamlar.",
+      "q6Action": "Seanslara git",
+      "q7": "Yorum nasıl yazılır?",
+      "a7": "Ders tamamlandıktan sonra Seanslar sayfasında \"Yorum yaz\" düğmesi görünür — yıldız verip yorum yaz. Yorumlar profilde görünür.",
+      "q7Action": "Seanslara git"
+    }
   }
 }

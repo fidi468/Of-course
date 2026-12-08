@@ -13,7 +13,8 @@
     "credits": "Kreditlər",
     "shareSkill": "Bacarıq paylaş",
     "profile": "Profil",
-    "calendar": "Təqvim"
+    "calendar": "Təqvim",
+    "mainMenu": "Əsas menyular"
   },
   "common": {
     "loading": "Yüklənir...",
@@ -89,7 +90,7 @@
     "error": "Qeydiyyat zamanı xəta baş verdi. Yenidən cəhd et.",
     "captchaRequired": "CAPTCHA təsdiqlənməyib",
     "captchaFailed": "CAPTCHA yoxlaması uğursuz",
-    "termsRequired": "Qeydiyyat üçün İstifadə şərtlərini qəbul etməlisən.",
+    "termsRequired": "Qeydiyyatı tamamlamaq üçün İstifadə Şərtləri və Məxfilik Siyasəti ilə razılaşmalısan.",
     "termsAccepted": "ilə razıyıram və 13 yaşdan yuxarı olduğumu təsdiqləyirəm."
   },
   "forgot": {
@@ -287,6 +288,10 @@
       "deleteConfirm": "Bu portfolio elementini silmək istəyirsiniz?",
       "errTitle": "Başlıq boş ola bilməz",
       "errUrl": "Link http:// və ya https:// ilə başlamalıdır"
+    },
+    "availability": {
+      "title": "Müsaitliyim",
+      "subtitle": "Həftənin hansı günlərində və saatlarında dərsə hazır olduğunu göstər — bu məlumat dərs sorğusu yaradılan zaman digər istifadəçilərə görünür."
     }
   },
   "skills": {
@@ -351,7 +356,11 @@
     "selfRequest": "Öz bacarığına sifariş göndərə bilməzsən.",
     "success": "Sorğun uğurla göndərildi!",
     "unexpected": "Gözlənilməz xəta baş verdi. Yenidən cəhd et.",
-    "user": "İstifadəçi"
+    "user": "İstifadəçi",
+    "conflictError": "Bu vaxtda iştirakçılardan birinin başqa dərsi var — başqa vaxt seç.",
+    "conflictWarning": "Diqqət: seçdiyin vaxt başqa dərsinlə üst-üstə düşür.",
+    "availabilityLabel": "Müəllimin müsaitliyi",
+    "noAvailability": "Müəllim hələ müsaitlik vaxtlarını göstərməyib — istənilən vaxt təklif edə bilərsən."
   },
   "requests": {
     "eyebrow": "Of Course · Dərs idarəetməsi",
@@ -398,7 +407,8 @@
     "confirmComplete": "Bu dərsin tamamlandığını təsdiqləyirsən? Kreditlər tərəflərin balansına köçürüləcək.",
     "noteLabel": "Qeyd:",
     "noteText": "Kreditlər sorğu göndərildikdə deyil, müəllim dərsi tamamladıqda iştirakçıların balansları arasında köçürülür.",
-    "unexpected": "Gözlənilməz xəta baş verdi. Yenidən cəhd et."
+    "unexpected": "Gözlənilməz xəta baş verdi. Yenidən cəhd et.",
+    "statusPending_review": "Yoxlamada (admin baxır)"
   },
   "sessions": {
     "title": "Seanslarım",
@@ -449,6 +459,30 @@
         "off_platform_payment": "Platformadan kənar ödəniş təklifi",
         "other": "Digər"
       }
+    },
+    "tabSessions": "Sessiyalar",
+    "tabHistory": "Tarixçə",
+    "materials": "Materiallar",
+    "attendance": {
+      "title": "İştirak təsdiqi",
+      "youConfirmed": "İştirakını təsdiqlədin",
+      "youNotConfirmed": "İştirakını hələ təsdiqləməmisən",
+      "otherConfirmed": "Digər tərəf təsdiq edib",
+      "otherNotConfirmed": "Digər tərəf hələ təsdiq etməyib",
+      "confirmBtn": "İştirakı təsdiqlə"
+    },
+    "history": {
+      "filters": "Filtrlər",
+      "filterStatus": "Status",
+      "filterSubject": "Fənn",
+      "filterFrom": "Tarixdən",
+      "filterTo": "Tarixə",
+      "filterAll": "Hamısı",
+      "empty": "Seçilmiş filtrlərə uyğun dərs tapılmadı.",
+      "created": "Vaxt:",
+      "reviewed": "Rəy yazılıb",
+      "notReviewed": "Rəy yazılmayıb",
+      "noCredits": "Kredit əməliyyatı yoxdur"
     }
   },
   "skillModals": {
@@ -539,7 +573,11 @@
     "schemaMissingHelp": "Bu sizin hesabınızla bağlı deyil — sistem idarəçisi yeniləmələri tətbiq etdikdən sonra səhifəni yeniləyin.",
     "connecting": "Video otağa qoşulur...",
     "videoError": "Video bağlantısı xətası",
-    "retry": "Yenidən cəhd et"
+    "retry": "Yenidən cəhd et",
+    "materials": "Materiallar",
+    "confirmAttendance": "İştirakı təsdiqlə",
+    "attendanceConfirmed": "İştirak təsdiqləndi",
+    "otherConfirmed": "Digər tərəf də təsdiq edib"
   },
   "admin": {
     "title": "Admin Panel",
@@ -650,7 +688,14 @@
       "5": "Şən",
       "6": "Baz"
     },
-    "durationShort": "{{count}} saat"
+    "durationShort": "{{count}} saat",
+    "view": {
+      "day": "Gün",
+      "week": "Həftə",
+      "month": "Ay"
+    },
+    "emptyDay": "Bu gün üçün planlaşdırılmış dərs yoxdur.",
+    "monthHint": "Günə klikləyərək ətraflı gün görünüşünə keçin."
   },
   "legal": {
     "termsTitle": "İstifadə şərtləri",
@@ -659,6 +704,149 @@
     "privacyUpdated": "Son yenilənmə: dekabr 2026",
     "relatedTerms": "Əlaqəli sənəd:",
     "relatedPrivacy": "Əlaqəli sənəd:",
-    "tagline": "Bilik paylaş, kredit qazan"
+    "tagline": "Bilik paylaş, kredit qazan",
+    "versionBadge": "Versiya {{version}}",
+    "reviewDisclaimer": "Bu sənəd Of Course komandası tərəfindən hazırlanmış layihədir və hələ ixtisaslı hüquqi baxışdan keçməyib. Hüquqi baxımdan dəqiq mətnlər üçün mütəxəssisə müraciət olunur.",
+    "consent": {
+      "title": "Of Course-a xoş gəlmisiniz!",
+      "message": "Of Course platformasına xoş gəlmisiniz! Qeydiyyatı tamamlamazdan əvvəl platformamızın İstifadə Şərtləri və Məxfilik Siyasəti ilə tanış olmağınızı xahiş edirik. Platformadan istifadə etməklə bu sənədlərdə göstərilən qaydalarla razılaşmış olursunuz.",
+      "termsLink": "İstifadə Şərtləri",
+      "privacyLink": "Məxfilik Siyasəti",
+      "docsHint": "Sənədlər yeni tab-da {{lng}} dilində açılır — qeydiyyat məlumatları itmir.",
+      "agree": "Razıyam",
+      "disagree": "Razı deyiləm",
+      "declinedTitle": "Razılıq verilmədi",
+      "declinedMessage": "Platformamızdan istifadə etmək üçün İstifadə Şərtləri və Məxfilik Siyasəti ilə razılaşmaq tələb olunur. Razı olmadığınız halda qeydiyyatı davam etdirə bilməzsiniz.",
+      "backToRegister": "Qeydiyyata qayıt",
+      "logout": "Hesabdan çıx",
+      "recordedNotice": "Razılığınız qeydə alındı ✓"
+    }
+  },
+  "theme": {
+    "toDark": "Qaranlıq rejim",
+    "toLight": "Aydın rejim"
+  },
+  "materials": {
+    "modalTitle": "Dərs materialları",
+    "lessonLabel": "Dərs #{{id}}",
+    "addTitle": "Yeni material əlavə et",
+    "addButton": "Əlavə et",
+    "kind": {
+      "note": "Qeyd",
+      "link": "Keçid",
+      "homework": "Ev tapşırığı",
+      "summary": "Xülasə"
+    },
+    "done": "Tamamlandı",
+    "markDone": "Tamamlandı kimi işarələ",
+    "markUndone": "Tamamlanmadı kimi işarələ",
+    "delete": "Sil",
+    "empty": "Bu dərs üçün hələ material paylaşılmayıb. Müəllim qeyd, keçid, ev tapşırığı və xülasə əlavə edə bilər.",
+    "titleRequired": "Başlıq daxil edin.",
+    "urlRequired": "Keçid (URL) daxil edin.",
+    "urlInvalid": "Keçid http:// və ya https:// ilə başlamalıdır.",
+    "defaultTitle": "Material",
+    "titlePlaceholder": "Başlıq (məs. 1-ci dərs qeydləri)",
+    "contentPlaceholder": "Məzmun — qeyd, tapşırıq və ya qısa xülasə yazın",
+    "schemaMissing": "Materiallar bölməsi üçün baza miqrasiyası hələ tətbiq edilməyib."
+  },
+  "availability": {
+    "empty": "Müsaitlik əlavə edilməyib. Tələbələrin səni düzgün vaxtda tapması üçün həftə günlərini əlavə et.",
+    "addTitle": "Yeni müsaitlik aralığı",
+    "addButton": "Əlavə et",
+    "delete": "Sil",
+    "timeRequired": "Başlanğıc və bitmə vaxtını seç.",
+    "endBeforeStart": "Bitmə vaxtı başlanğıc vaxtından sonra olmalıdır.",
+    "duplicate": "Bu aralıq artıq əlavə edilib.",
+    "day": "Gün",
+    "startTime": "Başlanğıc vaxtı",
+    "endTime": "Bitmə vaxtı",
+    "schemaMissing": "Müsaitlik bölməsi üçün baza miqrasiyası hələ tətbiq edilməyib."
+  },
+  "bilo": {
+    "name": "Bilo",
+    "title": "Of Course köməkçisi",
+    "open": "Bilo köməkçisini aç",
+    "close": "Bağla",
+    "suggestionsTitle": "Sənə görə təkliflər",
+    "dismiss": "Gizlət",
+    "restart": "Başlanğıc dərsliyini yenidən başlat",
+    "tips": "Məsləhətlər",
+    "faqTitle": "Tez-tez verilən suallar",
+    "context": {
+      "home": "Salam! Mən Bilo. Burada həm bildiklərini paylaşa, həm də yeni bacarıqlar öyrənə bilərsən.",
+      "skills": "Yeni bir bacarıq öyrənmək istəyirsən? Axtarışdan istifadə edərək sənə uyğun müəllim tapa bilərsən!",
+      "requests": "Burada göndərdiyin və qəbul etdiyin dərs sorğularını izləyə bilərsən.",
+      "sessions": "Planlaşdırılan və tamamlanan dərslərin buradadır — materialları paylaşa, iştirakı təsdiqləyə, rəy yaza bilərsən.",
+      "wallet": "Kreditlərin burada saxlanılır. Dərs keçdikcə yeni kreditlər qazana bilərsən!",
+      "profile": "Profilini tamamla ki, digər tələbələr sənin bacarıqlarını daha yaxşı tanısınlar.",
+      "lessons": "Dərsə hazırlaşmağı unutma! Paylaşılan materialları burada tapa bilərsən.",
+      "admin": "Admin panelə xoş gəlmisin! Platforma idarəetmə alətləri buradadır.",
+      "default": "Salam! Mən Bilo — platformada istiqamətlənməkdə kömək edərəm. Suallar üçün aşağıya bax!",
+      "guest": "Salam! Mən Bilo — Of Course-un köməkçisiyəm. Qeydiyyatdan keç və bacarıq mübadiləsinə başla!"
+    },
+    "suggest": {
+      "noSkills": "Hələ öyrətdiyin bacarıq yoxdur. İlk bacarığını əlavə edib tələbə toplamağa başla!",
+      "noSkillsAction": "Bacarıq əlavə et",
+      "profileIncomplete": "Profilin yarımçıqdır — foto, bio və universitet əlavə et ki, səni daha yaxşı tanısunlar.",
+      "profileAction": "Profili tamamla",
+      "upcomingLesson": "Yaxın dərsin var! Hazırlığı unutma.",
+      "upcomingAction": "Təqvimi aç",
+      "noRequests": "Hələ dərs sorğusu yoxdur. Bacarıqlara bax və ilk dərsini tap!",
+      "noRequestsAction": "Bacarıqlara bax",
+      "unreadNotifications": "Oxunmamış bildirişlərin var.",
+      "unreadAction": "Bildirişlərə bax"
+    },
+    "onboardingTitle": "Biloyla başlanğıc",
+    "onboarding": {
+      "stepOf": "{{current}}/{{total}} addım",
+      "go": "Keç",
+      "next": "Növbəti",
+      "back": "Geri",
+      "skip": "Dərsliyi bitir",
+      "profile": {
+        "title": "Profilini tamamla",
+        "desc": "Ad, bio, universitet və şəkil əlavə et — səni tanımayanlarla dərs tapmaq asanlaşır."
+      },
+      "skill": {
+        "title": "İlk bacarığını əlavə et",
+        "desc": "Öyrətdiyin bacarığı profildə paylaş — tələbələr səni tapa bilsin."
+      },
+      "learn": {
+        "title": "Öyrənmək istədiyin bacarığı tap",
+        "desc": "Axtarış və kateqoriyalardan istifadə edərək sənə uyğun müəllimi tap."
+      },
+      "request": {
+        "title": "İlk dərs sorğunu göndər",
+        "desc": "Bacarıq kartında \"Dərs al\" düyməsinə bas, vaxt və mesaj əlavə et."
+      },
+      "credits": {
+        "title": "Kredit sistemini anla",
+        "desc": "Dərs verdikcə kredit qazanırsan, dərs alanda xərcləyirsən. Pul lazım deyil!"
+      }
+    },
+    "faq": {
+      "q1": "Of Course necə işləyir?",
+      "a1": "Platformada hər kəs bildiyi bacarığı öyrədir, istədiyi bacarığı öyrənir. Dərslər kreditlə mübadilə olunur — dərs verdikcə kredit qazanırsan.",
+      "q1Action": "Bacarıqlara bax",
+      "q2": "Kreditlər necə işləyir?",
+      "a2": "Qeydiyyatda 3 saatlıq hədiyyə kredit alırsan. 1 saat dərs = 1 kredit. Dərs verdiyində kredit əlavə olunur, dərs aldığında çıxılır. Kredit pul deyil, yalnız platforma daxilində işləyir.",
+      "q2Action": "Pulqabıya keç",
+      "q3": "Müəllim necə olaram?",
+      "a3": "Profildə \"Bacarıq əlavə et\" düyməsi ilə öyrətdiyin bacarığı paylaş. Digər istifadəçilər sənə dərs sorğusu göndərəcək.",
+      "q3Action": "Bacarıq əlavə et",
+      "q4": "Dərs sorğusu necə göndərilir?",
+      "a4": "Bacarıqlar səhifəsində uyğun müəllimi tap, \"Dərs al\" düyməsinə bas, müddət, vaxt və mesaj göstər. Müəllim qəbul etdikdən sonra video dərs otağı açılır.",
+      "q4Action": "Bacarıqları axtar",
+      "q5": "Dərsi necə ləğv edirəm?",
+      "a5": "Sorğular səhifəsində dərsi açıb \"Ləğv et\" düyməsinə bas. Digər tərəfə avtomatik bildiriş gedir. Kreditlər yalnız dərs tamamlananda köçürülür.",
+      "q5Action": "Sorğulara keç",
+      "q6": "Materialları necə paylaşaram?",
+      "a6": "Sessiyalar və ya video dərs otağında \"Materiallar\" bölməsində qeyd, keçid, ev tapşırığı və xülasə əlavə edə bilərsən. Tələbə materialları görür, tapşırığı tamamlayır.",
+      "q6Action": "Sessiyalara keç",
+      "q7": "Rəy necə yazıram?",
+      "a7": "Dərs tamamlanandan sonra Sessiyalar səhifəsində \"Rəy yaz\" düyməsi görünür — ulduz verib şərh yaz. Rəylər profildə görünür.",
+      "q7Action": "Sessiyalara keç"
+    }
   }
 }

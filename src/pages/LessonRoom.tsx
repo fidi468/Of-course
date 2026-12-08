@@ -24,6 +24,7 @@ import { useLessonRoom } from '../hooks/useLessonRoom'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import JitsiMeet from '../components/JitsiMeet'
+import LessonMaterials from '../components/LessonMaterials'
 
 function formatTime(seconds: number): string {
   if (seconds <= 0) return '00:00:00'
@@ -64,6 +65,14 @@ export default function LessonRoom() {
   const [completing, setCompleting] = useState(false)
   const [completeMessage, setCompleteMessage] = useState('')
 
+  // Materiallar paneli (Feature 1.3)
+  const [showMaterials, setShowMaterials] = useState(false)
+
+  // İştirak təsdiqi (Feature 1.5)
+  const [myConfirmed, setMyConfirmed] = useState(false)
+  const [otherConfirmed, setOtherConfirmed] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+
   // Qoşulma bildirişi sessiyada bir dəfə
   const joinNotifiedRef = useRef(false)
 
@@ -100,6 +109,57 @@ export default function LessonRoom() {
     }
     void applyTiming()
   }, [timing, lessonStarted])
+
+  // İştirak təsdiq vəziyyətini çək (Feature 1.5) — pattern: async funksiya
+  // effect daxilində, setState yalnız await-dən SONRA
+  useEffect(() => {
+    if (!parsedRequestId || !user) return
+
+    let ignore = false
+    const requestId = parsedRequestId
+    const userId = user.id
+
+    async function loadConfirmations() {
+      const { data } = await supabase.rpc('get_attendance_confirmations', {
+        p_request_id: requestId,
+      })
+      if (ignore || !data) return
+
+      const rows = data as Array<{ user_id: string }>
+      setMyConfirmed(rows.some(r => r.user_id === userId))
+      setOtherConfirmed(rows.some(r => r.user_id !== userId))
+    }
+
+    void loadConfirmations()
+
+    return () => {
+      ignore = true
+    }
+  }, [parsedRequestId, user])
+
+  const handleConfirmAttendance = useCallback(async () => {
+    if (!parsedRequestId || confirming || !user) return
+    setConfirming(true)
+    const { error } = await supabase.rpc('confirm_attendance', {
+      p_request_id: parsedRequestId,
+    })
+    if (error) {
+      console.error('confirm_attendance error:', error.message)
+      setConfirming(false)
+      return
+    }
+
+    // Yenilə — event handler daxilində çağırılır, sync setState serbestdir
+    const { data } = await supabase.rpc('get_attendance_confirmations', {
+      p_request_id: parsedRequestId,
+    })
+    setConfirming(false)
+    if (data) {
+      const rows = data as Array<{ user_id: string }>
+      setMyConfirmed(rows.some(r => r.user_id === user.id))
+      setOtherConfirmed(rows.some(r => r.user_id !== user.id))
+    }
+  }, [parsedRequestId, confirming, user])
 
   // Otağa qoşulanda iştirakçı mark_joined çağırır
   // (hər iki iştirakçı qoşulanda lesson_started_at avtomatik set olunur)
@@ -330,7 +390,31 @@ export default function LessonRoom() {
         </div>
 
         {/* Countdown timer — server vaxtına əsaslanır */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          {/* İştirak təsdiqi (Feature 1.5) — kompakt indikator + düymə */}
+          {!myConfirmed ? (
+            <button
+              onClick={() => void handleConfirmAttendance()}
+              disabled={confirming}
+              className="hidden rounded-full bg-[#b8f5c2]/90 px-3 py-1.5 text-[11px] font-bold text-[#166534] transition hover:bg-[#a5ebaf] disabled:opacity-60 sm:block"
+            >
+              {confirming ? '...' : t('liveLesson.confirmAttendance')}
+            </button>
+          ) : (
+            <span className="hidden rounded-full bg-green-500/20 px-3 py-1.5 text-[11px] font-semibold text-green-300 sm:block">
+              ✓ {t('liveLesson.attendanceConfirmed')}
+              {otherConfirmed ? ` · ${t('liveLesson.otherConfirmed')}` : ''}
+            </span>
+          )}
+
+          {/* Materiallar düyməsi (Feature 1.3) */}
+          <button
+            onClick={() => setShowMaterials(true)}
+            className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+          >
+            {t('liveLesson.materials')}
+          </button>
+
           {remainingSeconds !== null && (
             <div
               className={`rounded-full px-4 py-1.5 text-sm font-bold tabular-nums ${
@@ -371,6 +455,43 @@ export default function LessonRoom() {
           onError={handleJitsiError}
         />
       </div>
+
+      {/* MATERIALLAR PANELİ (Feature 1.3) — dərs zamanı paylaşım üçün */}
+      {showMaterials && lessonRequest && (
+        <div
+          className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-6"
+          onClick={() => setShowMaterials(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-[#24105c]">{t('materials.modalTitle')}</h3>
+                <p className="mt-1 text-xs text-[#8065a8]">
+                  {t('materials.lessonLabel', { id: lessonRequest.id })}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowMaterials(false)}
+                className="rounded-full px-2 text-xl leading-none text-[#9b8ab5] hover:text-[#6b1fb0]"
+                aria-label={t('common.close')}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <LessonMaterials
+                requestId={lessonRequest.id}
+                isTeacher={lessonRequest.teacher_id === user?.id}
+                isStudent={lessonRequest.requester_id === user?.id}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

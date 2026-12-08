@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { logEvent } from '../lib/analytics'
+import type { AvailabilityRow } from '../components/AvailabilityEditor'
 
 type Skill = {
   id: number
@@ -42,6 +43,23 @@ type CompleteUserSkillRow = UserSkillRow & {
   profiles: NonNullable<UserSkillRow['profiles']>
 }
 
+// UI sırası: həftə Bazar ertəsindən başlayır (JS Date.getDay() indeksləri)
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
+
+const DATE_LOCALES: Record<string, string> = {
+  az: 'az-AZ',
+  en: 'en-GB',
+  ru: 'ru-RU',
+  tr: 'tr-TR',
+}
+
+function weekdayName(weekday: number, locale: string) {
+  const base = new Date(2024, 0, 7) // 2024-01-07 = Bazar
+  const d = new Date(base)
+  d.setDate(base.getDate() + weekday)
+  return d.toLocaleDateString(locale, { weekday: 'long' })
+}
+
 // Supabase sorğu helper-i (setState yoxdur — komponent xaricində təmiz funksiya)
 async function fetchUserSkills(activeOnly: boolean) {
   let query = supabase
@@ -76,7 +94,9 @@ const ALL_CATEGORIES = '__all__'
 
 function Skills() {
   const { user } = useAuth()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+
+  const dateLocale = DATE_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
 
   const [skills, setSkills] = useState<Skill[]>([])
   const [search, setSearch] = useState('')
@@ -86,9 +106,14 @@ function Skills() {
 
   // Booking modal states
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null)
+  // Müəllimin müsaitliyi + konflikt xəbərdarlığı (Feature 1.1)
+  const [teacherAvailability, setTeacherAvailability] = useState<AvailabilityRow[]>([])
+  const [myLessonTimes, setMyLessonTimes] = useState<Array<{ scheduled_at: string; duration_hours: number }>>([])
+  const [availabilityLoading, setAvailabilityLoading] = useState(false)
   const [durationHours, setDurationHours] = useState(1)
   const [message, setMessage] = useState('')
   const [scheduledAt, setScheduledAt] = useState('')
+  const [minScheduledAt, setMinScheduledAt] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [requestError, setRequestError] = useState('')
   const [requestSuccess, setRequestSuccess] = useState('')
@@ -265,7 +290,13 @@ function Skills() {
         })
 
       if (error) {
-        setRequestError(error.message)
+        // DB trigger (migration 27) üst-üstə düşən dərsi bloklayır —
+        // istifadəçi üçün başa düşülən mesaja çeviririk
+        if (error.message.includes('BOOKING_CONFLICT')) {
+          setRequestError(t('skills.conflictError'))
+        } else {
+          setRequestError(error.message)
+        }
         return
       }
 
@@ -295,10 +326,69 @@ function Skills() {
     setMessage('')
     setScheduledAt('')
     setRequestError('')
+    // Modal bağlananda köhnə müəllim məlumatlarını təmizlə
+    setTeacherAvailability([])
+    setMyLessonTimes([])
   }
 
-  // Modal açılanda (event handler — render daxilində DEYİL) hesablanır
-  const [minScheduledAt, setMinScheduledAt] = useState('')
+  // Modal açılanda müəllimin müsaitliyi + istifadəçinin mövcud dərs vaxtları
+  useEffect(() => {
+    if (!selectedSkill || !user) return
+
+    let ignore = false
+    const teacherId = selectedSkill.teacher.id
+    const userId = user.id
+
+    async function loadBookingContext() {
+      setAvailabilityLoading(true)
+
+      const [{ data: avail }, { data: myLessons }] = await Promise.all([
+        supabase
+          .from('user_availability')
+          .select('id, user_id, weekday, start_time, end_time')
+          .eq('user_id', teacherId)
+          .order('weekday')
+          .order('start_time'),
+        supabase
+          .from('lesson_requests')
+          .select('scheduled_at, duration_hours')
+          .or(`requester_id.eq.${userId},teacher_id.eq.${userId}`)
+          .in('status', ['pending', 'accepted'])
+          .not('scheduled_at', 'is', null),
+      ])
+
+      if (ignore) return
+
+      setTeacherAvailability((avail ?? []) as unknown as AvailabilityRow[])
+      setMyLessonTimes(
+        (myLessons ?? []).filter(
+          l => typeof l.scheduled_at === 'string'
+        ) as Array<{ scheduled_at: string; duration_hours: number }>
+      )
+      setAvailabilityLoading(false)
+    }
+
+    void loadBookingContext()
+
+    return () => {
+      ignore = true
+    }
+  }, [selectedSkill, user])
+
+  // Seçilmiş vaxt istifadəçinin başqa dərsi ilə üst-üstə düşürmü? (klient ön yoxlaması;
+  // DB trigger hər iki iştirakçı üçün yoxlayır)
+  const conflictWarning = useMemo(() => {
+    if (!scheduledAt) return false
+
+    const start = new Date(scheduledAt).getTime()
+    const end = start + durationHours * 3600 * 1000
+
+    return myLessonTimes.some(l => {
+      const ls = new Date(l.scheduled_at).getTime()
+      const le = ls + l.duration_hours * 3600 * 1000
+      return ls < end && le > start
+    })
+  }, [scheduledAt, durationHours, myLessonTimes])
 
   const popularSearches = t('skills.popularList', {
     returnObjects: true,
@@ -798,6 +888,44 @@ function Skills() {
                   onChange={e => setScheduledAt(e.target.value)}
                   className="w-full rounded-xl border border-[#e8b9f7] bg-white px-3 py-3 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
                 />
+
+                {/* Konflikt xəbərdarlığı — seçilmiş vaxt mövcud dərsə düşürsə */}
+                {conflictWarning && (
+                  <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] font-semibold text-amber-700">
+                    ⚠ {t('skills.conflictWarning')}
+                  </p>
+                )}
+              </div>
+
+              {/* Müəllimin müsaitliyi (Feature 1.1) */}
+              <div>
+                <p className="mb-2 block text-xs font-semibold text-[#291078]">
+                  {t('skills.availabilityLabel')}
+                </p>
+                {availabilityLoading ? (
+                  <p className="text-[10px] text-[#a58ab9]">{t('common.loading')}</p>
+                ) : teacherAvailability.length === 0 ? (
+                  <p className="rounded-lg bg-[#faf4fd] px-3 py-2 text-[10px] text-[#8065a8]">
+                    {t('skills.noAvailability')}
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {WEEK_ORDER.map(weekday => {
+                      const items = teacherAvailability.filter(a => a.weekday === weekday)
+                      if (items.length === 0) return null
+                      return (
+                        <p key={weekday} className="text-[11px] text-[#604c85]">
+                          <span className="font-semibold">
+                            {weekdayName(weekday, dateLocale)}:
+                          </span>{' '}
+                          {items
+                            .map(a => `${a.start_time.slice(0, 5)}–${a.end_time.slice(0, 5)}`)
+                            .join(', ')}
+                        </p>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Message */}

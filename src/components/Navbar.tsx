@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
 import { useTranslation } from 'react-i18next'
 import NotificationBell from './NotificationBell'
+import ThemeToggle from './ThemeToggle'
 
 export default function Navbar() {
   const { user, loading } = useAuth()
@@ -50,9 +51,9 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Navigation */}
+        {/* Navigation — mobil üçün alt panelə köçürüldü (MobileNav) */}
         {user && !loading && (
-          <div className="flex items-center gap-0.5 sm:gap-1">
+          <div className="hidden items-center gap-0.5 sm:gap-1 md:flex">
             {navLinks.map((item) => {
               const active =
                 location.pathname === item.path ||
@@ -86,6 +87,9 @@ export default function Navbar() {
         {/* Right side */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
 
+          {/* Aydın/Qaranlıq rejim — dil seçicisinin yanında (günəş-ay simvolu) */}
+          <ThemeToggle />
+
           {loading ? (
             <span className="text-xs text-gray-400">
               {t('common.loading')}
@@ -95,7 +99,7 @@ export default function Navbar() {
               {/* Notifications bell */}
               <NotificationBell />
 
-              {/* Credit balance */}
+              {/* Credit balance — mobil üçün kısa format ("35 saat") */}
               <Link
                 to="/wallet"
                 className="bg-[#b8f5c2] text-[#166534] rounded-full px-2 sm:px-3 py-1.5 hover:brightness-95 transition"
@@ -103,16 +107,24 @@ export default function Navbar() {
                 <span className="text-[8px] sm:text-[10px] font-bold whitespace-nowrap">
                   {creditsLoading
                     ? '...'
-                    : `${t('common.balance')}: ${balance ?? 0} ${t('common.hours')}`}
+                    : (
+                      <>
+                        <span className="hidden sm:inline">{t('common.balance')}: </span>
+                        {balance ?? 0} {t('common.hours')}
+                      </>
+                    )}
                 </span>
               </Link>
 
-              {/* Share a skill (goes to profile add-skill modal) */}
+              {/* Share a skill (goes to profile add-skill modal) — mobilde ikon */}
               <Link
                 to="/profile?add=1"
-                className="bg-[#8b1fe0] hover:bg-[#7415c2] text-white rounded-full px-2 sm:px-3 py-1.5 text-[8px] sm:text-[10px] font-semibold whitespace-nowrap transition"
+                title={t('nav.shareSkill')}
+                aria-label={t('nav.shareSkill')}
+                className="bg-[#8b1fe0] hover:bg-[#7415c2] text-white rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[10px] font-semibold whitespace-nowrap transition"
               >
-                {t('nav.shareSkill')}
+                <span className="sm:hidden">+</span>
+                <span className="hidden sm:inline">{t('nav.shareSkill')}</span>
               </Link>
 
               {/* Profile / Logout */}
@@ -148,7 +160,7 @@ export default function Navbar() {
             value={i18n.resolvedLanguage?.split('-')[0] || 'az'}
             onChange={handleLanguageChange}
             aria-label={t('nav.language')}
-            className="bg-white border border-purple-100 rounded-md px-1 py-1 text-[9px] sm:text-[10px] text-[#3b3155] outline-none focus:border-purple-400 cursor-pointer"
+            className="w-[42px] bg-white border border-purple-100 rounded-md px-0.5 py-1 text-[9px] sm:text-[10px] text-[#3b3155] outline-none focus:border-purple-400 cursor-pointer"
           >
             <option value="az">AZ</option>
             <option value="en">EN</option>
