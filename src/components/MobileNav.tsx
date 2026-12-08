@@ -9,6 +9,7 @@
 
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../hooks/useAuth'
 
 const ITEMS = [
   { path: '/skills', labelKey: 'nav.skills', icon: 'skills' },
@@ -73,6 +74,11 @@ function ItemIcon({ icon }: { icon: string }) {
 export default function MobileNav() {
   const location = useLocation()
   const { t } = useTranslation()
+  const { user, loading } = useAuth()
+
+  // Alt naviqasiya yalnız giriş etmiş istifadəçi üçün — bütün keçidlər
+  // qorunan səhifələrədir (Bilo qonaq səhifələrində də görünür)
+  if (!user && !loading) return null
 
   return (
     <nav
