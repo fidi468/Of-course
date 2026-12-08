@@ -73,6 +73,10 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **23** | **23_analytics.sql** | **Analitika hadisələri (YENİ)** |
 | **24** | **24_admin_stats.sql** | **Admin platforma statistikası (YENİ)** |
 | **25** | **25_teacher_portfolios.sql** | **Portfolio və sertifikatlar (YENİ)** |
+| **26** | **26_user_legal_consents.sql** | **Qeydiyyat hüquqi razılığı, versiyalı uçot (YENİ)** |
+| **27** | **27_lesson_experience.sql** | **Dərs təcrübəsi / üst-üstə düşmə qorunması (YENİ)** |
+| **28** | **28_attendance_confirmation_split.sql** | **İki tərəfli davamiyyət təsdiqi (YENİ)** |
+| **29** | **29_calendar_and_profile.sql** | **Canlı teqvim: Realtime yayımı + açıq profil RPC-ləri (YENİ)** |
 
 ## Deploy
 
