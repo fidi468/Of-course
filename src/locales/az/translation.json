@@ -33,7 +33,12 @@
     "addCredits": "Balansı artır",
     "close": "Bağla",
     "back": "Geri",
-    "loginRequired": "Bu səhifəni görmək üçün giriş etməlisiniz."
+    "loginRequired": "Bu səhifəni görmək üçün giriş etməlisiniz.",
+    "edit": "Dəyiş",
+    "delete": "Sil",
+    "cancel": "Ləğv et",
+    "save": "Yadda saxla",
+    "saving": "Saxlanılır..."
   },
   "home": {
     "eyebrow": "Bilik paylaş, birlikdə inkişaf et",
@@ -176,7 +181,11 @@
       "cancelled": "Abunəlik ləğv olundu — Freemium-a keçdin.",
       "priceLine": "{{price}} AZN/ay · hər ay +{{bonus}} saat · {{skills}} aktiv bacarıq",
       "dbMissing": "Abunəlik sistemi üçün bazada \"subscription_plans\" cədvəli hələ yaradılmayıb. Repodakı src/database/22_subscriptions.sql faylını Supabase SQL redaktorunda işlət."
-    }
+    },
+    "dateFrom": "Başlanğıc tarixi",
+    "dateTo": "Bitiş tarixi",
+    "clearDates": "Təmizlə",
+    "balanceBefore": "Əvvəl: {{value}}"
   },
   "notFound": {
     "title": "Səhifə tapılmadı",
@@ -644,7 +653,20 @@
     "statTopEvents": "Analitika hadisələri (30 gün)",
     "statNoEvents": "Hələ hadisə yoxdur",
     "statPlans": "Abunəlik paketləri",
-    "statGenerated": "Yeniləndi: {{time}}"
+    "statGenerated": "Yeniləndi: {{time}}",
+    "reportsFilterAllStatuses": "Bütün statuslar",
+    "reportsFilterAllCategories": "Bütün kateqoriyalar",
+    "reportDetails": "Detallar",
+    "internalNotes": "Daxili qeydlər (istifadəçiyə görünmür)",
+    "noNotes": "Qeyd yoxdur",
+    "notePlaceholder": "Daxili qeyd əlavə et...",
+    "markReviewing": "Baxışa götür",
+    "reportStatus": {
+      "pending": "Gözləyir",
+      "reviewing": "Baxılır",
+      "resolved": "Həll edildi",
+      "dismissed": "Rədd edildi"
+    }
   },
   "notifications": {
     "title": "Bildirişlər",
@@ -922,5 +944,127 @@
     "portfolioTitle": "Portfolio",
     "reviewsTitle": "Rəylər",
     "noReviews": "Hələ rəy yoxdur."
+  },
+  "achievements": {
+    "title": "Nailiyyətlər",
+    "empty": "Nailiyyətlər hələ hazırlanır.",
+    "earned": "Qazanıldı",
+    "newBadge": "Yeni nailiyyət!",
+    "firstLesson": {
+      "title": "İlk dərs",
+      "desc": "İlk dərsini tamamla"
+    },
+    "activeLearner5": {
+      "title": "Aktiv öyrənən",
+      "desc": "5 dərs tamamla"
+    },
+    "consistentLearner10": {
+      "title": "Məqsədli öyrənən",
+      "desc": "10 dərs tamamla"
+    },
+    "firstTeacher": {
+      "title": "İlk müəllim",
+      "desc": "İlk dərsini keç"
+    },
+    "knowledgeSharer5": {
+      "title": "Bilik paylaşan",
+      "desc": "5 dərs keç"
+    },
+    "diligentTeacher10": {
+      "title": "Fədakar müəllim",
+      "desc": "10 dərs keç"
+    },
+    "skillExplorer3": {
+      "title": "Bacarıq kəşfiyyatçısı",
+      "desc": "Profilinə 3 bacarıq əlavə et"
+    },
+    "communityContributor": {
+      "title": "İcma töhfəçisi",
+      "desc": "2 müsbət rəy al (4-5 ulduz)"
+    }
+  },
+  "goals": {
+    "title": "Təlim məqsədlərim",
+    "add": "Məqsəd əlavə et",
+    "edit": "Məqsədi dəyiş",
+    "empty": "Hələ məqsəd yoxdur — ilk təlim məqsədini yarat!",
+    "deadline": "Son tarix",
+    "overdue": "vaxtı keçib",
+    "progressLabel": "Gedişat",
+    "lessonsUnit": "dərs",
+    "markDone": "Tamamlandı",
+    "reopen": "Yenidən aç",
+    "confirmDelete": "Bu məqsədi silmək istədiyindən əminsən?",
+    "titleTooShort": "Başlıq ən azı 3 simvol olmalıdır",
+    "titlePlaceholder": "Məsələn: 5 Python dərsi tamamla",
+    "fieldTitle": "Məqsəd",
+    "fieldDescription": "Təsvir (istəyə bağlı)",
+    "fieldTargetDate": "Son tarix",
+    "fieldTargetLessons": "Dərs sayı"
+  },
+  "report": {
+    "title": "Şikayət et",
+    "reportButton": "Şikayət et",
+    "reporting": "Şikayət olunan",
+    "category": "Kateqoriya",
+    "description": "Təsvir",
+    "descriptionPlaceholder": "Nə baş verdiyini qısaca yaz...",
+    "descriptionHint": "Şikayətin moderasiya komandasına göndərilir (5/saat limiti).",
+    "submit": "Göndər",
+    "success": "Şikayətin göndərildi. Təşəkkür edirik!",
+    "reportedUser": "Şikayət olunan",
+    "reporter": "Şikayət edən",
+    "submittedAt": "Göndərilib",
+    "categories": {
+      "spam": "Spam",
+      "fake_account": "Saxta hesab",
+      "harassment": "Təhqir / təzyiq",
+      "inappropriate_content": "Uyğunsuz məzmun",
+      "scam": "Dolandırıcılıq",
+      "off_platform_payment": "Platformadan kənar ödəniş",
+      "other": "Digər"
+    }
+  },
+  "analytics": {
+    "title": "Analitika",
+    "subtitle": "Platforma statistikası — tarix aralığına görə",
+    "linkButton": "Analitika",
+    "from": "Başlanğıc",
+    "to": "Bitiş",
+    "apply": "Tətbiq et",
+    "activeRange": "Aktiv aralıq",
+    "exportCsv": "CSV yüklə",
+    "notAdmin": "Bu səhifə yalnız admin üçündür.",
+    "emptyChart": "Bu aralıqda məlumat yoxdur",
+    "earned": "Qazanc",
+    "spent": "Xərc",
+    "lessonsTaught": "dərs",
+    "requestsCount": "sorğu",
+    "presets": {
+      "today": "Bu gün",
+      "yesterday": "Dünən",
+      "last7": "Son 7 gün",
+      "last30": "Son 30 gün",
+      "thisMonth": "Bu ay",
+      "prevMonth": "Əvvəlki ay",
+      "thisYear": "Bu il",
+      "allTime": "Hər zaman"
+    },
+    "kpi": {
+      "totalUsers": "Ümumi istifadəçi",
+      "newUsers": "Yeni istifadəçi",
+      "activeUsers": "Aktiv istifadəçi",
+      "completedLessons": "Tamamlanan dərs",
+      "totalRequests": "Ümumi sorğu",
+      "creditsEarned": "Qazanılan kredit",
+      "creditsSpent": "Xərclənən kredit",
+      "completionRate": "Tamamlanma nisbəti"
+    },
+    "charts": {
+      "userGrowth": "İstifadəçi artımı",
+      "lessonActivity": "Dərs aktivliyi",
+      "creditEconomy": "Kredit iqtisadiyyatı",
+      "popularSkills": "Populyar bacarıqlar"
+    }
   }
 }

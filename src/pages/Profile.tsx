@@ -11,6 +11,8 @@ import SkillModals, {
   type SkillProposal,
 } from '../components/SkillModals'
 import AvailabilityEditor from '../components/AvailabilityEditor'
+import AchievementsSection from '../components/AchievementsSection'
+import GoalsSection from '../components/GoalsSection'
 
 type ProfileRow = {
   full_name: string
@@ -1359,6 +1361,12 @@ function Profile() {
             </div>
           )}
         </section>
+
+        {/* 7. NAILİYYƏTLƏR (İnkişaf Planı — Feature 1) */}
+        <AchievementsSection />
+
+        {/* 8. TƏLİM MƏQSƏDLƏRİ (İnkişaf Planı — Feature 2) */}
+        <GoalsSection />
 
         {/* EDIT PROFILE MODAL */}
         {profileModal && (

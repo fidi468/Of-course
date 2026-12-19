@@ -33,7 +33,12 @@
     "addCredits": "Add credits",
     "close": "Close",
     "back": "Back",
-    "loginRequired": "Please log in to see this page."
+    "loginRequired": "Please log in to see this page.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving..."
   },
   "home": {
     "eyebrow": "Share knowledge, grow together",
@@ -176,7 +181,11 @@
       "cancelled": "Subscription cancelled — back to Freemium.",
       "priceLine": "{{price}} AZN/mo · +{{bonus}} hours monthly · {{skills}} active skills",
       "dbMissing": "The \"subscription_plans\" table has not been created yet. Run src/database/22_subscriptions.sql in the Supabase SQL editor."
-    }
+    },
+    "dateFrom": "From date",
+    "dateTo": "To date",
+    "clearDates": "Clear",
+    "balanceBefore": "Before: {{value}}"
   },
   "notFound": {
     "title": "Page not found",
@@ -644,7 +653,20 @@
     "statTopEvents": "Analytics events (30d)",
     "statNoEvents": "No events yet",
     "statPlans": "Subscription plans",
-    "statGenerated": "Updated: {{time}}"
+    "statGenerated": "Updated: {{time}}",
+    "reportsFilterAllStatuses": "All statuses",
+    "reportsFilterAllCategories": "All categories",
+    "reportDetails": "Details",
+    "internalNotes": "Internal notes (not visible to users)",
+    "noNotes": "No notes",
+    "notePlaceholder": "Add internal note...",
+    "markReviewing": "Start review",
+    "reportStatus": {
+      "pending": "Pending",
+      "reviewing": "Under review",
+      "resolved": "Resolved",
+      "dismissed": "Rejected"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -921,5 +943,127 @@
     "portfolioTitle": "Portfolio",
     "reviewsTitle": "Reviews",
     "noReviews": "No reviews yet."
+  },
+  "achievements": {
+    "title": "Achievements",
+    "empty": "Achievements are being prepared.",
+    "earned": "Earned",
+    "newBadge": "New achievement!",
+    "firstLesson": {
+      "title": "First Lesson",
+      "desc": "Complete your first lesson"
+    },
+    "activeLearner5": {
+      "title": "Active Learner",
+      "desc": "Complete 5 lessons"
+    },
+    "consistentLearner10": {
+      "title": "Consistent Learner",
+      "desc": "Complete 10 lessons"
+    },
+    "firstTeacher": {
+      "title": "First Teacher",
+      "desc": "Teach your first lesson"
+    },
+    "knowledgeSharer5": {
+      "title": "Knowledge Sharer",
+      "desc": "Teach 5 lessons"
+    },
+    "diligentTeacher10": {
+      "title": "Diligent Teacher",
+      "desc": "Teach 10 lessons"
+    },
+    "skillExplorer3": {
+      "title": "Skill Explorer",
+      "desc": "Add 3 skills to your profile"
+    },
+    "communityContributor": {
+      "title": "Community Contributor",
+      "desc": "Receive 2 positive reviews (4-5 stars)"
+    }
+  },
+  "goals": {
+    "title": "My learning goals",
+    "add": "Add goal",
+    "edit": "Edit goal",
+    "empty": "No goals yet — create your first learning goal!",
+    "deadline": "Deadline",
+    "overdue": "overdue",
+    "progressLabel": "Progress",
+    "lessonsUnit": "lessons",
+    "markDone": "Mark done",
+    "reopen": "Reopen",
+    "confirmDelete": "Are you sure you want to delete this goal?",
+    "titleTooShort": "Title must be at least 3 characters",
+    "titlePlaceholder": "e.g. Complete 5 Python lessons",
+    "fieldTitle": "Goal",
+    "fieldDescription": "Description (optional)",
+    "fieldTargetDate": "Deadline",
+    "fieldTargetLessons": "Number of lessons"
+  },
+  "report": {
+    "title": "Report user",
+    "reportButton": "Report",
+    "reporting": "Reporting",
+    "category": "Category",
+    "description": "Description",
+    "descriptionPlaceholder": "Briefly describe what happened...",
+    "descriptionHint": "Your report goes to the moderation team (limit: 5/hour).",
+    "submit": "Submit",
+    "success": "Report submitted. Thank you!",
+    "reportedUser": "Reported user",
+    "reporter": "Reporter",
+    "submittedAt": "Submitted",
+    "categories": {
+      "spam": "Spam",
+      "fake_account": "Fake account",
+      "harassment": "Harassment",
+      "inappropriate_content": "Inappropriate content",
+      "scam": "Scam",
+      "off_platform_payment": "Off-platform payment",
+      "other": "Other"
+    }
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "Platform statistics by date range",
+    "linkButton": "Analytics",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "activeRange": "Active range",
+    "exportCsv": "Export CSV",
+    "notAdmin": "This page is for administrators only.",
+    "emptyChart": "No data in this range",
+    "earned": "Earned",
+    "spent": "Spent",
+    "lessonsTaught": "lessons",
+    "requestsCount": "requests",
+    "presets": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "thisMonth": "This month",
+      "prevMonth": "Previous month",
+      "thisYear": "This year",
+      "allTime": "All time"
+    },
+    "kpi": {
+      "totalUsers": "Total users",
+      "newUsers": "New users",
+      "activeUsers": "Active users",
+      "completedLessons": "Completed lessons",
+      "totalRequests": "Total requests",
+      "creditsEarned": "Credits earned",
+      "creditsSpent": "Credits spent",
+      "completionRate": "Completion rate"
+    },
+    "charts": {
+      "userGrowth": "User growth",
+      "lessonActivity": "Lesson activity",
+      "creditEconomy": "Credit economy",
+      "popularSkills": "Popular skills"
+    }
   }
 }

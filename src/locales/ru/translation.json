@@ -33,7 +33,12 @@
     "addCredits": "Пополнить баланс",
     "close": "Закрыть",
     "back": "Назад",
-    "loginRequired": "Войдите, чтобы увидеть эту страницу."
+    "loginRequired": "Войдите, чтобы увидеть эту страницу.",
+    "edit": "Изменить",
+    "delete": "Удалить",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "saving": "Сохранение..."
   },
   "home": {
     "eyebrow": "Делитесь знаниями, развивайтесь вместе",
@@ -176,7 +181,11 @@
       "cancelled": "Подписка отменена — возврат на Freemium.",
       "priceLine": "{{price}} AZN/мес · +{{bonus}} часов в месяц · {{skills}} активных навыков",
       "dbMissing": "Таблица \"subscription_plans\" ещё не создана. Выполните src/database/22_subscriptions.sql в SQL-редакторе Supabase."
-    }
+    },
+    "dateFrom": "Начальная дата",
+    "dateTo": "Конечная дата",
+    "clearDates": "Очистить",
+    "balanceBefore": "До: {{value}}"
   },
   "notFound": {
     "title": "Страница не найдена",
@@ -644,7 +653,20 @@
     "statTopEvents": "События аналитики (30 дн.)",
     "statNoEvents": "Пока нет событий",
     "statPlans": "Пакеты подписки",
-    "statGenerated": "Обновлено: {{time}}"
+    "statGenerated": "Обновлено: {{time}}",
+    "reportsFilterAllStatuses": "Все статусы",
+    "reportsFilterAllCategories": "Все категории",
+    "reportDetails": "Подробнее",
+    "internalNotes": "Внутренние заметки (не видны пользователям)",
+    "noNotes": "Нет заметок",
+    "notePlaceholder": "Добавить внутреннюю заметку...",
+    "markReviewing": "Взять в работу",
+    "reportStatus": {
+      "pending": "Ожидает",
+      "reviewing": "На рассмотрении",
+      "resolved": "Решено",
+      "dismissed": "Отклонено"
+    }
   },
   "notifications": {
     "title": "Уведомления",
@@ -921,5 +943,127 @@
     "portfolioTitle": "Портфолио",
     "reviewsTitle": "Отзывы",
     "noReviews": "Отзывов пока нет."
+  },
+  "achievements": {
+    "title": "Достижения",
+    "empty": "Достижения готовятся.",
+    "earned": "Получено",
+    "newBadge": "Новое достижение!",
+    "firstLesson": {
+      "title": "Первый урок",
+      "desc": "Завершите первый урок"
+    },
+    "activeLearner5": {
+      "title": "Активный ученик",
+      "desc": "Завершите 5 уроков"
+    },
+    "consistentLearner10": {
+      "title": "Целеустремлённый ученик",
+      "desc": "Завершите 10 уроков"
+    },
+    "firstTeacher": {
+      "title": "Первый учитель",
+      "desc": "Проведите первый урок"
+    },
+    "knowledgeSharer5": {
+      "title": "Делящийся знаниями",
+      "desc": "Проведите 5 уроков"
+    },
+    "diligentTeacher10": {
+      "title": "Усердный учитель",
+      "desc": "Проведите 10 уроков"
+    },
+    "skillExplorer3": {
+      "title": "Исследователь навыков",
+      "desc": "Добавьте 3 навыка в профиль"
+    },
+    "communityContributor": {
+      "title": "Вклад в сообщество",
+      "desc": "Получите 2 положительных отзыва (4-5 звёзд)"
+    }
+  },
+  "goals": {
+    "title": "Мои цели обучения",
+    "add": "Добавить цель",
+    "edit": "Изменить цель",
+    "empty": "Целей пока нет — создайте первую цель обучения!",
+    "deadline": "Срок",
+    "overdue": "просрочено",
+    "progressLabel": "Прогресс",
+    "lessonsUnit": "уроков",
+    "markDone": "Завершено",
+    "reopen": "Открыть снова",
+    "confirmDelete": "Вы уверены, что хотите удалить эту цель?",
+    "titleTooShort": "Заголовок должен содержать минимум 3 символа",
+    "titlePlaceholder": "Например: завершить 5 уроков Python",
+    "fieldTitle": "Цель",
+    "fieldDescription": "Описание (необязательно)",
+    "fieldTargetDate": "Срок",
+    "fieldTargetLessons": "Количество уроков"
+  },
+  "report": {
+    "title": "Пожаловаться",
+    "reportButton": "Жалоба",
+    "reporting": "Жалоба на",
+    "category": "Категория",
+    "description": "Описание",
+    "descriptionPlaceholder": "Кратко опишите, что произошло...",
+    "descriptionHint": "Жалоба отправляется модерации (лимит: 5/час).",
+    "submit": "Отправить",
+    "success": "Жалоба отправлена. Спасибо!",
+    "reportedUser": "Пользователь",
+    "reporter": "Автор жалобы",
+    "submittedAt": "Отправлено",
+    "categories": {
+      "spam": "Спам",
+      "fake_account": "Фейковый аккаунт",
+      "harassment": "Оскорбления / травля",
+      "inappropriate_content": "Неподходящий контент",
+      "scam": "Мошенничество",
+      "off_platform_payment": "Оплата вне платформы",
+      "other": "Другое"
+    }
+  },
+  "analytics": {
+    "title": "Аналитика",
+    "subtitle": "Статистика платформы по диапазону дат",
+    "linkButton": "Аналитика",
+    "from": "Начало",
+    "to": "Конец",
+    "apply": "Применить",
+    "activeRange": "Активный диапазон",
+    "exportCsv": "Экспорт CSV",
+    "notAdmin": "Страница только для администраторов.",
+    "emptyChart": "Нет данных в этом диапазоне",
+    "earned": "Заработано",
+    "spent": "Потрачено",
+    "lessonsTaught": "уроков",
+    "requestsCount": "запросов",
+    "presets": {
+      "today": "Сегодня",
+      "yesterday": "Вчера",
+      "last7": "7 дней",
+      "last30": "30 дней",
+      "thisMonth": "Этот месяц",
+      "prevMonth": "Прошлый месяц",
+      "thisYear": "Этот год",
+      "allTime": "Всё время"
+    },
+    "kpi": {
+      "totalUsers": "Всего пользователей",
+      "newUsers": "Новые пользователи",
+      "activeUsers": "Активные",
+      "completedLessons": "Завершённые уроки",
+      "totalRequests": "Всего запросов",
+      "creditsEarned": "Заработано кредитов",
+      "creditsSpent": "Потрачено кредитов",
+      "completionRate": "Процент завершения"
+    },
+    "charts": {
+      "userGrowth": "Рост пользователей",
+      "lessonActivity": "Активность уроков",
+      "creditEconomy": "Экономика кредитов",
+      "popularSkills": "Популярные навыки"
+    }
   }
 }

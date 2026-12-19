@@ -88,6 +88,7 @@ export default function BiloTour() {
   const [rect, setRect] = useState<DOMRect | null>(null)
 
   const cardRef = useRef<HTMLDivElement | null>(null)
+  const [cardSize, setCardSize] = useState({ w: 0, h: 0 })
 
   const steps = user ? USER_STEPS : GUEST_STEPS
   const step = steps[Math.min(stepIndex, steps.length - 1)]
@@ -138,6 +139,18 @@ export default function BiloTour() {
     return () => cancelAnimationFrame(raf)
   }, [active, step])
 
+  // Kartın ölçüsünü render-dən SONRA ölçüb state-ə yaz — render zamanı
+  // ref oxumaq React Compiler qaydalarını pozur (refs-in-render).
+  // addım dəyişəndə məzmun da dəyişdiyindən hər renderdən sonra ölçülür.
+  useLayoutEffect(() => {
+    const el = cardRef.current
+    if (el) {
+      const w = el.offsetWidth
+      const h = el.offsetHeight
+      setCardSize(prev => (prev.w === w && prev.h === h ? prev : { w, h }))
+    }
+  }, [active, stepIndex])
+
   // Ekran ölçüsü dəyişəndə yenidən ölç
   useEffect(() => {
     if (!active) return
@@ -172,9 +185,9 @@ export default function BiloTour() {
 
   // Kartın mövqeyi — hədəfin altı (yoxdursa üstü), viewport daxilində
   let cardStyle: CSSProperties = {}
-  if (cardRef.current && spot) {
-    const cardH = cardRef.current.offsetHeight
-    const cardW = cardRef.current.offsetWidth
+  if (cardSize.w > 0 && cardSize.h > 0 && spot) {
+    const cardH = cardSize.h
+    const cardW = cardSize.w
     const spaceBelow = window.innerHeight - spot.top - spot.height
     const placeBelow = spaceBelow > cardH + 24
 

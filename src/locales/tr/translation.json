@@ -33,7 +33,12 @@
     "addCredits": "Bakiye yükle",
     "close": "Kapat",
     "back": "Geri",
-    "loginRequired": "Bu sayfayı görmek için giriş yapmalısınız."
+    "loginRequired": "Bu sayfayı görmek için giriş yapmalısınız.",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor..."
   },
   "home": {
     "eyebrow": "Bilgini paylaş, birlikte geliş",
@@ -176,7 +181,11 @@
       "cancelled": "Abonelik iptal edildi — Freemium'a dönüldü.",
       "priceLine": "{{price}} AZN/ay · her ay +{{bonus}} saat · {{skills}} aktif beceri",
       "dbMissing": "\"subscription_plans\" tablosu henüz oluşturulmadı. Supabase SQL editöründe src/database/22_subscriptions.sql dosyasını çalıştırın."
-    }
+    },
+    "dateFrom": "Başlangıç tarihi",
+    "dateTo": "Bitiş tarihi",
+    "clearDates": "Temizle",
+    "balanceBefore": "Önce: {{value}}"
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
@@ -644,7 +653,20 @@
     "statTopEvents": "Analitik olaylar (30 gün)",
     "statNoEvents": "Henüz olay yok",
     "statPlans": "Abonelik paketleri",
-    "statGenerated": "Güncellendi: {{time}}"
+    "statGenerated": "Güncellendi: {{time}}",
+    "reportsFilterAllStatuses": "Tüm durumlar",
+    "reportsFilterAllCategories": "Tüm kategoriler",
+    "reportDetails": "Detaylar",
+    "internalNotes": "Dahili notlar (kullanıcıya görünmez)",
+    "noNotes": "Not yok",
+    "notePlaceholder": "Dahili not ekle...",
+    "markReviewing": "İncelemeye al",
+    "reportStatus": {
+      "pending": "Bekliyor",
+      "reviewing": "İnceleniyor",
+      "resolved": "Çözüldü",
+      "dismissed": "Reddedildi"
+    }
   },
   "notifications": {
     "title": "Bildirimler",
@@ -921,5 +943,127 @@
     "portfolioTitle": "Portfolyo",
     "reviewsTitle": "Yorumlar",
     "noReviews": "Henüz yorum yok."
+  },
+  "achievements": {
+    "title": "Başarımlar",
+    "empty": "Başımlar hazırlanıyor.",
+    "earned": "Kazanıldı",
+    "newBadge": "Yeni başarım!",
+    "firstLesson": {
+      "title": "İlk Ders",
+      "desc": "İlk dersini tamamla"
+    },
+    "activeLearner5": {
+      "title": "Aktif Öğrenci",
+      "desc": "5 ders tamamla"
+    },
+    "consistentLearner10": {
+      "title": "Kararlı Öğrenci",
+      "desc": "10 ders tamamla"
+    },
+    "firstTeacher": {
+      "title": "İlk Öğretmen",
+      "desc": "İlk dersini ver"
+    },
+    "knowledgeSharer5": {
+      "title": "Bilgi Paylaşan",
+      "desc": "5 ders ver"
+    },
+    "diligentTeacher10": {
+      "title": "Fedakar Öğretmen",
+      "desc": "10 ders ver"
+    },
+    "skillExplorer3": {
+      "title": "Beceri Kaşifi",
+      "desc": "Profiline 3 beceri ekle"
+    },
+    "communityContributor": {
+      "title": "Topluluk Katkıcısı",
+      "desc": "2 olumlu yorum al (4-5 yıldız)"
+    }
+  },
+  "goals": {
+    "title": "Öğrenme hedeflerim",
+    "add": "Hedef ekle",
+    "edit": "Hedefi düzenle",
+    "empty": "Henüz hedef yok — ilk öğrenme hedefini oluştur!",
+    "deadline": "Son tarih",
+    "overdue": "süresi geçti",
+    "progressLabel": "İlerleme",
+    "lessonsUnit": "ders",
+    "markDone": "Tamamlandı",
+    "reopen": "Yeniden aç",
+    "confirmDelete": "Bu hedefi silmek istediğine emin misin?",
+    "titleTooShort": "Başlık en az 3 karakter olmalı",
+    "titlePlaceholder": "Örn: 5 Python dersi tamamla",
+    "fieldTitle": "Hedef",
+    "fieldDescription": "Açıklama (isteğe bağlı)",
+    "fieldTargetDate": "Son tarih",
+    "fieldTargetLessons": "Ders sayısı"
+  },
+  "report": {
+    "title": "Şikayet et",
+    "reportButton": "Şikayet",
+    "reporting": "Şikayet edilen",
+    "category": "Kategori",
+    "description": "Açıklama",
+    "descriptionPlaceholder": "Ne olduğunu kısaca yaz...",
+    "descriptionHint": "Şikayet moderasyon ekibine gider (saatte 5 limit).",
+    "submit": "Gönder",
+    "success": "Şikayet gönderildi. Teşekkürler!",
+    "reportedUser": "Şikayet edilen",
+    "reporter": "Şikayet eden",
+    "submittedAt": "Gönderildi",
+    "categories": {
+      "spam": "Spam",
+      "fake_account": "Sahte hesap",
+      "harassment": "Taciz / zorbalık",
+      "inappropriate_content": "Uygunsuz içerik",
+      "scam": "Dolandırıcılık",
+      "off_platform_payment": "Platform dışı ödeme",
+      "other": "Diğer"
+    }
+  },
+  "analytics": {
+    "title": "Analitik",
+    "subtitle": "Tarih aralığına göre platform istatistikleri",
+    "linkButton": "Analitik",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "apply": "Uygula",
+    "activeRange": "Aktif aralık",
+    "exportCsv": "CSV indir",
+    "notAdmin": "Bu sayfa yalnızca yöneticilere açıktır.",
+    "emptyChart": "Bu aralıkta veri yok",
+    "earned": "Kazanç",
+    "spent": "Harcama",
+    "lessonsTaught": "ders",
+    "requestsCount": "istek",
+    "presets": {
+      "today": "Bugün",
+      "yesterday": "Dün",
+      "last7": "Son 7 gün",
+      "last30": "Son 30 gün",
+      "thisMonth": "Bu ay",
+      "prevMonth": "Geçen ay",
+      "thisYear": "Bu yıl",
+      "allTime": "Tüm zamanlar"
+    },
+    "kpi": {
+      "totalUsers": "Toplam kullanıcı",
+      "newUsers": "Yeni kullanıcı",
+      "activeUsers": "Aktif kullanıcı",
+      "completedLessons": "Tamamlanan ders",
+      "totalRequests": "Toplam istek",
+      "creditsEarned": "Kazanılan kredi",
+      "creditsSpent": "Harcanan kredi",
+      "completionRate": "Tamamlanma oranı"
+    },
+    "charts": {
+      "userGrowth": "Kullanıcı artışı",
+      "lessonActivity": "Ders etkinliği",
+      "creditEconomy": "Kredi ekonomisi",
+      "popularSkills": "Popüler beceriler"
+    }
   }
 }

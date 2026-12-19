@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
@@ -11,27 +11,24 @@ import SubscriptionCard from '../components/SubscriptionCard'
 // Bilinməyən transaction tipləri üçün başlıq
 const TX_TYPE_PREFIX = 'txTypes.'
 
-// Səhifələmə — bir dəfədə göstərilən əməliyyat sayı
+// Səhifələmə — bir dəfədə göstərilən əməliyyat sayı (server-side)
 const PAGE_SIZE = 4
 
-type CreditTransaction = {
+// Server tərəfdən gələn tam əməliyyat sətri (migration 31 RPC)
+type RpcTx = {
   id: number
   amount: number
   type: string
   note: string | null
-  created_at: string
-}
-
-type WalletTransaction = CreditTransaction & {
-  // Əməliyyatdan sonrakı balans ("Qalıq") — cari balansdan sonrakı
-  // əməliyyatların məbləği geri hesablanmaqla tapılır
-  balanceAfter: number | null
+  createdAt: string
+  skillName: string | null
+  balanceBefore: number
+  balanceAfter: number
 }
 
 type Filter = 'all' | 'earned' | 'spent'
 
-// Bütün əməliyyatların məlumatları (ümumi qazanc/xərc + həftəlik statistika üçün) —
-// useCredits yalnız son 50 əməliyyatı gətirir, statistika tam olmalıdır
+// Bütün əməliyyatların məbləşləri (ümumi qazanc/xərc + həftəlik statistika üçün)
 function fetchAllAmounts(userId: string) {
   return supabase
     .from('credit_transactions')
@@ -40,34 +37,17 @@ function fetchAllAmounts(userId: string) {
     .order('created_at', { ascending: true })
 }
 
-// Qalıq hesablama: tarixçə yeni→köhnə sıralıdır. Hər əməliyyatdan
-// sonrakı balans = cari balans − ondan SONRA baş verən əməliyyatların cəmi
-// (təmiz funksiya — komponent xaricində, render zamanı çağırılır)
-function withRunningBalance(
-  history: CreditTransaction[],
-  currentBalance: number | null
-): WalletTransaction[] {
-  const result: WalletTransaction[] = []
-  let sumNewer = 0
-
-  for (const item of history) {
-    const balanceAfter =
-      currentBalance !== null ? currentBalance - sumNewer : null
-
-    result.push({ ...item, balanceAfter })
-    sumNewer += item.amount
-  }
-
-  return result
-}
-
 function Wallet() {
   const { user } = useAuth()
-  const { balance, history, loading, error, reload } = useCredits()
+  const { balance, loading, error, reload } = useCredits()
   const { t, i18n } = useTranslation()
 
   const [filter, setFilter] = useState<Filter>('all')
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
+  const [serverItems, setServerItems] = useState<RpcTx[]>([])
+  const [serverTotal, setServerTotal] = useState(0)
+  const [serverLoading, setServerLoading] = useState(false)
   const [totals, setTotals] = useState<{ earned: number; spent: number } | null>(null)
   const [allTxs, setAllTxs] = useState<WalletTx[]>([])
 
@@ -137,32 +117,57 @@ function Wallet() {
     }
   }, [user])
 
-  // Qalıq sütunu — təmiz helper funksiyası ilə
-  const transactions = useMemo<WalletTransaction[]>(
-    () => withRunningBalance(history, balance),
-    [history, balance]
-  )
+  // Server-side tarixçə — filtrlər + tarix aralığı + pagination (migration 31)
+  // balance before/after SERVER tərəfdə hesablanır
+  async function loadHistory(reset: boolean) {
+    if (!user) return
+    setServerLoading(true)
 
-  const filteredTransactions = useMemo(() => {
-    if (filter === 'earned') {
-      return transactions.filter(item => item.amount > 0)
+    const { data, error: rpcErr } = await supabase.rpc('get_wallet_history', {
+      p_filter: filter,
+      p_from: dateFrom ? new Date(`${dateFrom}T00:00:00`).toISOString() : null,
+      p_to: dateTo ? new Date(`${dateTo}T23:59:59.999`).toISOString() : null,
+      p_limit: PAGE_SIZE,
+      p_offset: reset ? 0 : serverItems.length,
+    })
+
+    if (!rpcErr && data) {
+      const payload = data as { total: number; items: RpcTx[] }
+      setServerTotal(payload.total ?? 0)
+      setServerItems(prev => (reset ? payload.items : [...prev, ...payload.items]))
+    }
+    setServerLoading(false)
+  }
+
+  // Filtr və ya tarix dəyişəndə siyahını sıfırdan yüklə
+  useEffect(() => {
+    if (!user) return
+
+    let cancelled = false
+
+    async function reloadHistory() {
+      if (cancelled) return
+      await loadHistory(true)
     }
 
-    if (filter === 'spent') {
-      return transactions.filter(item => item.amount < 0)
+    void reloadHistory()
+
+    return () => {
+      cancelled = true
     }
-
-    return transactions
-  }, [filter, transactions])
-
-  const visibleTransactions = filteredTransactions.slice(0, visibleCount)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, filter, dateFrom, dateTo])
 
   const earnedTotal = totals?.earned ?? 0
   const spentTotal = totals?.spent ?? 0
 
   function changeFilter(next: Filter) {
     setFilter(next)
-    setVisibleCount(PAGE_SIZE)
+  }
+
+  function clearDates() {
+    setDateFrom('')
+    setDateTo('')
   }
 
   if (loading) return <main><p>{t('wallet.loading')}</p></main>
@@ -237,10 +242,54 @@ function Wallet() {
             </div>
           </div>
 
+          {/* Tarix aralığı filtri — bitiş günü daxil (server-side) */}
+          <div className="mb-5 flex flex-wrap items-end gap-2">
+            <div>
+              <label className="mb-1 block text-[10px] font-semibold text-[#8065a8]">
+                {t('wallet.dateFrom')}
+              </label>
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={e => setDateFrom(e.target.value)}
+                className="rounded-lg border border-[#edc4fa] bg-white px-3 py-1.5 text-xs text-[#291078] outline-none focus:border-[#9225d8]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[10px] font-semibold text-[#8065a8]">
+                {t('wallet.dateTo')}
+              </label>
+              <input
+                type="date"
+                value={dateTo}
+                min={dateFrom || undefined}
+                onChange={e => setDateTo(e.target.value)}
+                className="rounded-lg border border-[#edc4fa] bg-white px-3 py-1.5 text-xs text-[#291078] outline-none focus:border-[#9225d8]"
+              />
+            </div>
+            {(dateFrom || dateTo) && (
+              <button
+                onClick={clearDates}
+                className="rounded-lg border border-[#e8b9f7] px-3 py-1.5 text-[10px] font-semibold text-[#8065a8] transition hover:bg-[#faf4fd]"
+              >
+                ✕ {t('wallet.clearDates')}
+              </button>
+            )}
+            {serverTotal > 0 && (
+              <span className="text-[10px] text-[#a18bb8]">
+                {serverItems.length} / {serverTotal}
+              </span>
+            )}
+          </div>
+
           {/* Əməliyyat siyahısı */}
           <div className="space-y-3">
-            {visibleTransactions.length > 0 ? (
-              visibleTransactions.map(transaction => {
+            {serverLoading && serverItems.length === 0 ? (
+              <p className="py-8 text-center text-sm text-[#8065a8]">
+                {t('common.loading')}
+              </p>
+            ) : serverItems.length > 0 ? (
+              serverItems.map(transaction => {
                 const isEarned = transaction.amount > 0
 
                 // DB-dəki note tip etiketi ilə eynidirsə təkrar göstərmə
@@ -269,6 +318,11 @@ function Wallet() {
                       <div className="min-w-0">
                         <h3 className="truncate font-bold text-[#321078]">
                           {typeLabel(transaction.type)}
+                          {transaction.skillName && (
+                            <span className="ml-2 rounded-full bg-[#f4e1fb] px-2 py-0.5 text-[9px] font-semibold text-[#8b20d5]">
+                              {transaction.skillName}
+                            </span>
+                          )}
                         </h3>
                         {note && (
                           <p className="truncate text-xs text-gray-500 sm:text-sm">
@@ -276,7 +330,7 @@ function Wallet() {
                           </p>
                         )}
                         <p className="mt-1 text-xs text-gray-400">
-                          {formatDateTime(transaction.created_at)}
+                          {formatDateTime(transaction.createdAt)}
                         </p>
                       </div>
                     </div>
@@ -290,11 +344,12 @@ function Wallet() {
                         {isEarned ? '+' : ''}
                         {transaction.amount} {t('common.credits')}
                       </p>
-                      {transaction.balanceAfter !== null && (
-                        <p className="mt-1 text-xs text-gray-400">
-                          {t('wallet.balanceAfter', { value: transaction.balanceAfter })}
-                        </p>
-                      )}
+                      <p className="mt-1 text-xs text-gray-400">
+                        {t('wallet.balanceAfter', { value: transaction.balanceAfter })}
+                      </p>
+                      <p className="text-[10px] text-gray-400">
+                        {t('wallet.balanceBefore', { value: transaction.balanceBefore })}
+                      </p>
                     </div>
                   </article>
                 )
@@ -311,12 +366,13 @@ function Wallet() {
             )}
           </div>
 
-          {visibleCount < filteredTransactions.length && (
+          {serverItems.length < serverTotal && (
             <button
-              onClick={() => setVisibleCount(count => count + PAGE_SIZE)}
-              className="mt-4 w-full rounded-xl border-2 border-[#8725d5] py-3 font-semibold text-[#8725d5] transition hover:bg-[#8725d5] hover:text-white"
+              onClick={() => void loadHistory(false)}
+              disabled={serverLoading}
+              className="mt-4 w-full rounded-xl border-2 border-[#8725d5] py-3 font-semibold text-[#8725d5] transition hover:bg-[#8725d5] hover:text-white disabled:opacity-50"
             >
-              {t('wallet.showMore')}
+              {serverLoading ? t('common.loading') : t('wallet.showMore')}
             </button>
           )}
         </section>

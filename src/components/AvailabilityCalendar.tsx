@@ -103,11 +103,15 @@ export default function AvailabilityCalendar({
     if (!error) setBusy((data ?? []) as unknown as BusySlot[])
   }, [teacherId, cursor, selfView])
 
-  // İlkin yükləmə + ay dəyişdikdə
+  // İlkin yükləmə + ay dəyişdikdə (Pattern A — setState effect gövdəsində deyil)
   useEffect(() => {
-    setLoading(true)
-    void loadAvailability()
-    void loadBusy()
+    async function start() {
+      await Promise.resolve()
+      setLoading(true)
+      void loadAvailability()
+      void loadBusy()
+    }
+    void start()
   }, [loadAvailability, loadBusy])
 
   // Realtime: müsaitlik dərhal; məşğul saatlar üçün dövri yeniləmə
@@ -237,7 +241,7 @@ export default function AvailabilityCalendar({
     const slotDate = new Date(date)
     slotDate.setHours(h, m, 0, 0)
 
-    if (slotDate.getTime() < Date.now()) {
+    if (isSlotInPast(slotDate)) {
       setPickedFeedback(t('availCal.slotInPast'))
       return
     }
@@ -454,4 +458,10 @@ export default function AvailabilityCalendar({
       )}
     </div>
   )
+}
+
+// Slot keçmişdədirmyə? (module səviyyəli helper — render zamanı deyil,
+// yalnız klik hadisəsində çağırılır; cari vaxt hər klikdə təzə oxunur)
+function isSlotInPast(slotDate: Date): boolean {
+  return slotDate.getTime() < Date.now()
 }

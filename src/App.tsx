@@ -20,6 +20,7 @@ import PublicProfile from './pages/PublicProfile'
 import NotFound from './pages/NotFound'
 import LessonRoom from './pages/LessonRoom'
 import Admin from './pages/Admin'
+import AdminAnalytics from './pages/AdminAnalytics'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import RecoveryRedirect from './components/RecoveryRedirect'
@@ -64,6 +65,8 @@ function App() {
             {/* Başqa istifadəçinin açıq profili — /profile/:uuid */}
             <Route path="/profile/:id" element={<PublicProfile />} />
             <Route path="/admin" element={<Admin />} />
+            {/* Admin analitikası — yalnız admin (RPC də yoxlanılır) */}
+            <Route path="/admin/analytics" element={<AdminAnalytics />} />
           </Route>
 
           {/* Mövcud olmayan URL-lər üçün 404 */}

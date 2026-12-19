@@ -77,6 +77,10 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **27** | **27_lesson_experience.sql** | **Dərs təcrübəsi / üst-üstə düşmə qorunması (YENİ)** |
 | **28** | **28_attendance_confirmation_split.sql** | **İki tərəfli davamiyyət təsdiqi (YENİ)** |
 | **29** | **29_calendar_and_profile.sql** | **Canlı teqvim: Realtime yayımı + açıq profil RPC-ləri (YENİ)** |
+| **30** | **30_achievements_and_goals.sql** | **Nailiyyətlər (badge) + təlim məqsədləri — server tərəfli hesablama (FINAL DEFENSE)** |
+| **31** | **31_wallet_history.sql** | **Kredit tarixçəsi RPC: filtrlər, tarix aralığı, balance before/after, pagination (FINAL DEFENSE)** |
+| **32** | **32_reports_upgrade.sql** | **Şikayətlər: daxili admin qeydləri, filtrlər, status keçidləri + audit (FINAL DEFENSE)** |
+| **33** | **33_admin_analytics.sql** | **Admin analitikası: KPI + 4 qrafik datası, tarix aralığı (FINAL DEFENSE)** |
 
 ## Deploy
 

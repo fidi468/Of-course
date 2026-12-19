@@ -193,7 +193,10 @@ function Skills() {
 
     const target = skills.find(s => s.user_skill_id === Number(orderParam))
 
-    if (target) {
+    // Pattern A — setState-lər inner async funksiya daxilində
+    async function openDeepLinkedSkill() {
+      await Promise.resolve()
+      if (!target) return
       setSelectedSkill(target)
       setRequestError('')
       setRequestSuccess('')
@@ -203,6 +206,7 @@ function Skills() {
           .slice(0, 16)
       )
     }
+    void openDeepLinkedSkill()
 
     // Parametri təmizlə — səhifə yeniləndikdə yenə açılmasın
     setSearchParams({}, { replace: true })
