@@ -75,13 +75,24 @@ export const ICONS: Record<NotificationType, IconStyle> = {
   },
 }
 
-/** Relative vaxt: <1 dəq "indi", sonra dəq/saat/gün əvvəl */
+/** Relative vaxt: <1 dəq "indi", sonra dəq/saat/gün əvvəl.
+ *  AZ dilində MANUAL format — bəzi brauzerlərin (Safari) ICU-sunda
+ *  'az-AZ' data-sı yoxdur və "-16 d" tipli xətorlar çıxarır. */
 export function formatRelativeTime(iso: string, locale: string): string {
   const then = new Date(iso).getTime()
   if (Number.isNaN(then)) return ''
 
   const diffMs = Date.now() - then
   const diffMinutes = Math.floor(diffMs / 60000)
+
+  // Azərbaycan dili — manual
+  if (locale.toLowerCase().startsWith('az')) {
+    if (diffMinutes < 1) return 'indi'
+    if (diffMinutes < 60) return `${diffMinutes} dəqiqə əvvəl`
+    const hours = Math.floor(diffMinutes / 60)
+    if (hours < 24) return `${hours} saat əvvəl`
+    return `${Math.floor(hours / 24)} gün əvvəl`
+  }
 
   try {
     const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })

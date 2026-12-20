@@ -537,7 +537,7 @@ function Requests() {
                           to={`/lessons/${request.id}/room`}
                           className="of-btn of-btn-primary h-10 px-5 text-sm"
                         >
-                          {t('liveLesson.join')}
+                          {t('liveLesson.joinShort')}
                         </Link>
                       )}
 
