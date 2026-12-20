@@ -7,7 +7,6 @@ import { authErrorKey } from '../lib/authErrors'
 import { logEvent } from '../lib/analytics'
 import Turnstile from '../components/Turnstile'
 import LegalConsentModal from '../components/LegalConsentModal'
-import PhoneVerificationModal from '../components/PhoneVerificationModal'
 import { buildConsentPayload } from '../lib/legal'
 
 function Register() {
@@ -24,8 +23,6 @@ function Register() {
   const [turnstileToken, setTurnstileToken] = useState('')
   // Hüquqi razılıq modalı (Feature 3) — forma göndərilmədən ÖNCƏ açılır
   const [showConsent, setShowConsent] = useState(false)
-  // Uğurlu qeydiyyatdan sonra telefon OTP addımı (Feature 1)
-  const [phoneStep, setPhoneStep] = useState(false)
 
   async function doRegister() {
     setError('')
@@ -57,14 +54,6 @@ function Register() {
         setMessage(`${t('register.success')} ${t('legal.consent.recordedNotice')}`)
         // Analitika: sign_up (İnkişaf Planı IX)
         void logEvent('sign_up')
-
-        // Sessiya dərhal açılıbsa — telefon OTP addımına keç (Feature 1);
-        // e-poçt təsdiqi rejimində bu qapı növbəti girişdə MainLayout-da açılır
-        const { data: sess } = await supabase.auth.getSession()
-        if (sess.session?.user) {
-          setMessage('')
-          setPhoneStep(true)
-        }
       }
     } catch (err) {
       console.error('Unexpected registration error:', err)
@@ -274,20 +263,6 @@ function Register() {
         />
       )}
 
-      {/* Telefon OTP təsdiqi (Feature 1) — uğurlu qeydiyyatdan dərhal sonra */}
-      {phoneStep && (
-        <PhoneVerificationModal
-          canClose={false}
-          onClose={() => {
-            setPhoneStep(false)
-            setMessage(`${t('register.success')} ${t('phone.postRegisterNotice')}`)
-          }}
-          onVerified={() => {
-            setPhoneStep(false)
-            setMessage(`${t('register.success')} ${t('phone.verifiedNotice')}`)
-          }}
-        />
-      )}
     </main>
   )
 }

@@ -1,5 +1,4 @@
 
-import { useEffect, useState } from 'react'
 import { Outlet, Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import MobileNav from '../components/MobileNav'
@@ -7,63 +6,16 @@ import Bilo from '../components/Bilo'
 import BiloTour from '../components/BiloTour'
 import LegalConsentModal from '../components/LegalConsentModal'
 import CookieConsentBanner from '../components/CookieConsentBanner'
-import PhoneVerificationModal from '../components/PhoneVerificationModal'
 import { useLegalGate } from '../hooks/useLegalGate'
-import { usePhoneVerification } from '../hooks/usePhoneVerification'
 import { useTranslation } from 'react-i18next'
-
-const PHONE_PROMPT_KEY = 'ofcourse-phone-prompt-shown'
 
 export default function MainLayout() {
   const { t } = useTranslation()
   const { needsConsent, submitting, error, missingDocs, accept, decline } = useLegalGate()
-  const { loading: phoneLoading, verified: phoneVerified, refresh } = usePhoneVerification()
-
-  const [phoneModalOpen, setPhoneModalOpen] = useState(false)
-
-  // Sessiyada bir dəfə avtomatik açılan telefon qapısı (Feature 1)
-  useEffect(() => {
-    if (phoneLoading || phoneVerified !== false) return
-
-    // Pattern C: inner async — await-dən SONRA setState
-    async function maybeOpen() {
-      await Promise.resolve()
-      try {
-        if (sessionStorage.getItem(PHONE_PROMPT_KEY) !== '1') {
-          sessionStorage.setItem(PHONE_PROMPT_KEY, '1')
-          setPhoneModalOpen(true)
-        }
-      } catch {
-        // sessionStorage yoxdursa — banner hələ də görünür
-      }
-    }
-
-    void maybeOpen()
-  }, [phoneLoading, phoneVerified])
-
-  const showPhoneGate = !phoneLoading && phoneVerified === false
 
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-
-      {/* Telefon təsdiqi qapısı — köhnə istifadəçilər üçün növbəti girişdə
-          görünür; kredit/dərs əməliyyatları server tərəfdən də bloklanır */}
-      {showPhoneGate && (
-        <div className="border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-[#5b4a1f] dark:bg-[#33290f]">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-semibold leading-5 text-amber-800 dark:text-amber-200">
-              📱 {t('phone.gateBanner')}
-            </p>
-            <button
-              onClick={() => setPhoneModalOpen(true)}
-              className="shrink-0 rounded-full bg-amber-500 px-4 py-1.5 text-[11px] font-bold text-white transition hover:bg-amber-600"
-            >
-              {t('phone.gateButton')}
-            </button>
-          </div>
-        </div>
-      )}
 
       <main className="flex-1 container mx-auto px-4 py-6">
         <Outlet />
@@ -132,16 +84,6 @@ export default function MainLayout() {
         </div>
       )}
 
-      {/* Telefon OTP təsdiqi (Feature 1) */}
-      {phoneModalOpen && (
-        <PhoneVerificationModal
-          onClose={() => {
-            setPhoneModalOpen(false)
-            void refresh()
-          }}
-          onVerified={() => void refresh()}
-        />
-      )}
     </div>
   )
 }
