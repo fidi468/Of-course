@@ -1,204 +1,172 @@
 /**
- * consent.ts — Cookie razılığı və üstünlük yaddaşının mərkəzi idarəsi (UX #1).
+ * consent.ts — cookie razılığının saxlanması və razılıq şüurlu storage qapısı.
  *
- * Prinsiplər:
- * - Razılıq qeydinin ÖZÜ (seçim + versiya) localStorage-da saxlanıla bilər —
- *   bu, ciddi zəruri saxlanccdır (qanuni əsas: razılığın verilməsinin sübutu).
- * - Tema və dil seçimi kimi ZƏRURİ OLMAYAN üstünlüklər yalnız
- *   "Hamısını qəbul et" seçimindən sonra localStorage-da saxlanılır;
- *   "Yalnız zəruri" seçimində yalnız sessionStorage-a yazılır (brauzer
- *   bağlananda silinir — davamlı yadda saxlanmır).
- * - Versiyalama: COOKIE_CONSENT_VERSION artdıqda qərar versiyası köhnəlib
- *   sayılır → banner istifadəçiyə yenidən göstərilir.
- * - Mövcud hüquqi razılıq DB inteqrasiyası (user_legal_consents) toxunmur —
- *   bu modul yalnız brauzer tərəfli lokal-saxlanc razılığıdır.
+ * Kateqoriyalar (banner-də 3 seçim, tənzimləmədə açıq/salı):
+ *   - essential  — həmişə aktiv, deaktiv edilə bilməz (sessiya, təhlükəsizlik,
+ *                  razılıq qeydinin özü, dil seçimi kimi zəruri göstəriş)
+ *   - functional — saytın xüsusiyyətləri üçün (tema seçimi, Bilo irəliləyişi,
+ *                  brauzer bildirişi üstünlüyü)
+ *   - analytics  — platforma analitikası (23_analytics.sql hadisələri)
  *
- * Oxuma sırası (recency): sessionStorage → localStorage. Beləliklə cari
- * sessiyada edilən seçim köhnə (legacy) localStorage dəyərindən üstündür.
+ * Qaydalar:
+ *   - Razılıq qeydi: vaxt, versiya və seçilmiş kateqoriyalar həm brauzerdə
+ *     (localStorage), həm də DB-də (cookie_consents, migration 37) saxlanılır.
+ *     Qonaq üçün yalnız brauzer; giriş edən üçün hər ikisi.
+ *   - Razılıqdan əvvəl funksional/analitik yazılar YERİNƏ YETİRİLMİR:
+ *     gatedStorage razılıq verməyənə qədər yalnız sessiya-yaddaşına
+ *     (Map) yazır — diskə heç nə düşmür.
+ *   - Köhnə yazılmış localStorage dəyərləri razılıq qədər OXUNMUR da
+ *     (aktivləşdirməmə prinsipi).
  */
 
-export const COOKIE_CONSENT_VERSION = '1.0'
+import { supabase } from './supabaseClient'
 
-export type CookieChoice = 'all' | 'necessary'
-
-export type ConsentRecord = {
-  /** Razılığın versiyası — siyasət dəyişəndə artırılır */
-  v: string
-  choice: CookieChoice
-  /** ISO tarix */
-  ts: string
-}
-
-// Razılıq qeydi — localStorage (ciddi zəruri saxlanc)
+export const CONSENT_VERSION = '1.0'
 const CONSENT_KEY = 'ofcourse-cookie-consent'
 
-// Razılıq seçimindən sonra brauzer bağlanana qədər yadda saxlanması gözlənilən
-// üstünlük düymələri (tema + manual dil seçimi)
-const PREFERENCE_KEYS = ['ofcourse-theme', 'i18nextLng'] as const
+export type CookieCategories = {
+  essential: true
+  functional: boolean
+  analytics: boolean
+}
 
-/* ----------------------------- razılıq qeydi ----------------------------- */
+export type CookieConsentRecord = {
+  version: string
+  categories: CookieCategories
+  decidedAt: string
+  updatedAt: string
+}
 
-function loadRawConsent(): string | null {
+export type ConsentCategory = 'essential' | 'functional' | 'analytics'
+
+/** Razılıq verilməyən yazılar üçün sessiya-yaddaşı (diskə düşmür) */
+const memoryFallback = new Map<string, string>()
+
+function safeLocal(): Storage | null {
   try {
-    const local = localStorage.getItem(CONSENT_KEY)
-    if (local !== null) return local
-  } catch {
-    // ignore
-  }
-  try {
-    return sessionStorage.getItem(CONSENT_KEY)
+    if (typeof window === 'undefined') return null
+    return window.localStorage
   } catch {
     return null
   }
 }
 
-/** Raw JSON → yoxlanmış qeyd (və ya null) */
-export function parseConsent(raw: string | null): ConsentRecord | null {
-  if (!raw) return null
+/** Cari razılıq qeydi (yoxdursa null) */
+export function getCookieConsent(): CookieConsentRecord | null {
+  const storage = safeLocal()
+  if (!storage) return null
   try {
-    const parsed = JSON.parse(raw) as Partial<ConsentRecord>
-    if (
-      (parsed.choice !== 'all' && parsed.choice !== 'necessary') ||
-      typeof parsed.v !== 'string'
-    ) {
+    const raw = storage.getItem(CONSENT_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as CookieConsentRecord
+    if (!parsed?.categories?.essential) return null
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+/** Kateqoriya aktivdirmi? (essential həmişə true) */
+export function hasConsent(category: ConsentCategory): boolean {
+  if (category === 'essential') return true
+  const record = getCookieConsent()
+  if (!record) return false
+  return record.categories[category] === true
+}
+
+/** Banner göstərilməlidirmi? (heç bir qərar yoxdursa) */
+export function needsCookieBanner(): boolean {
+  return getCookieConsent() === null
+}
+
+/** Razılığı yadda saxla — brauzer + (giriş edibsə) DB */
+export function saveCookieConsent(categories: Omit<CookieCategories, 'essential'>): void {
+  const now = new Date().toISOString()
+  const existing = getCookieConsent()
+  const record: CookieConsentRecord = {
+    version: CONSENT_VERSION,
+    categories: { essential: true, ...categories },
+    decidedAt: existing?.decidedAt ?? now,
+    updatedAt: now,
+  }
+
+  const storage = safeLocal()
+  try {
+    storage?.setItem(CONSENT_KEY, JSON.stringify(record))
+  } catch {
+    // gizli rejim — DB yazısı yenə də cəhd edilir
+  }
+
+  void syncConsentToDb(record)
+}
+
+/** Razılığı DB-yə yaz (cookie_consents, migration 37) — səssiz deqradasiya */
+async function syncConsentToDb(record: CookieConsentRecord) {
+  try {
+    const { data } = await supabase.auth.getSession()
+    if (!data.session?.user) return
+
+    await supabase.from('cookie_consents').upsert(
+      {
+        user_id: data.session.user.id,
+        consent_version: record.version,
+        categories: record.categories,
+        decided_at: record.decidedAt,
+        updated_at: record.updatedAt,
+      },
+      { onConflict: 'user_id,consent_version' }
+    )
+  } catch {
+    // razılıq yazısı heç vaxt UI axınını pozmur
+  }
+}
+
+/**
+ * Razılıq şüurlu storage oxu: kateqoriya razılığı yoxdursa köhnə
+ * localStorage dəyəri OXUNMUR (aktivləşdirməmə prinsipi) — null.
+ */
+export function gatedGetItem(category: ConsentCategory, key: string): string | null {
+  if (category === 'essential') {
+    try {
+      return safeLocal()?.getItem(key) ?? null
+    } catch {
       return null
     }
-    return {
-      v: parsed.v,
-      choice: parsed.choice,
-      ts: typeof parsed.ts === 'string' ? parsed.ts : new Date().toISOString(),
-    }
-  } catch {
-    return null
   }
-}
-
-export function readConsent(): ConsentRecord | null {
-  return parseConsent(loadRawConsent())
-}
-
-/** Banner göstərilməlidirmi? (qeyd yoxdur, yaxud versiyası köhnəlib) */
-export function consentDecisionNeeded(): boolean {
-  const record = readConsent()
-  return !record || record.v !== COOKIE_CONSENT_VERSION
-}
-
-/** Dəstəklənən seçim: "Hamısını qəbul et" */
-export function preferencesAllowed(): boolean {
-  return readConsent()?.choice === 'all'
-}
-
-function writeConsentRecord(record: ConsentRecord) {
-  try {
-    localStorage.setItem(CONSENT_KEY, JSON.stringify(record))
-  } catch {
-    // localStorage yoxdursa (məs. gizli rejim) — yalnız sessiya yaddaşında
+  if (hasConsent(category)) {
     try {
-      sessionStorage.setItem(CONSENT_KEY, JSON.stringify(record))
+      return safeLocal()?.getItem(key) ?? null
     } catch {
-      // heç biri yoxdursa — razılıq yadda saxlanmır, növbəti açılışda
-      // banner yenidən göstəriləcək (GDPR baxımından təhlükəsiz default)
+      return null
     }
   }
+  return memoryFallback.get(key) ?? null
 }
 
 /**
- * Razılığı qeydə alır və üstünlük saxlancını seçimə uyğun köçürür:
- * - "all":  sessionStorage → localStorage (davamlı yadda saxlanır)
- * - "necessary": localStorage → sessionStorage (davamlı yadda saxlanMIR)
+ * Razılıq şüurlu storage yazı: kateqoriya razılığı yoxdursa dəyər
+ * yalnız sessiya-yaddaşına yazılır — diskə razılıq olmadan yazılmır.
  */
-export function saveConsent(choice: CookieChoice) {
-  writeConsentRecord({
-    v: COOKIE_CONSENT_VERSION,
-    choice,
-    ts: new Date().toISOString(),
-  })
-
-  for (const key of PREFERENCE_KEYS) {
+export function gatedSetItem(category: ConsentCategory, key: string, value: string): void {
+  if (category === 'essential' || hasConsent(category)) {
     try {
-      if (choice === 'all') {
-        const session = sessionStorage.getItem(key)
-        if (session !== null) {
-          localStorage.setItem(key, session)
-          sessionStorage.removeItem(key)
-        }
-      } else {
-        const local = localStorage.getItem(key)
-        if (local !== null) {
-          sessionStorage.setItem(key, local)
-          localStorage.removeItem(key)
-        }
-      }
+      safeLocal()?.setItem(key, value)
+      return
     } catch {
-      // saxlanc əlçatmazdırsa — sessiz keç
+      // gizli rejim → sessiya-yaddaşına düşür
     }
   }
-
-  notifyConsentChange()
+  memoryFallback.set(key, value)
 }
 
-/* --------------------------- üstünlük saxlancı --------------------------- */
-
-/**
- * Üstünlük dəyərini oxu: əvvəl sessionStorage (cari sessiya), sonra
- * localStorage (razılıqlı, yaxud köhnə dəyərlər).
- */
-export function prefGet(key: string): string | null {
-  try {
-    const session = sessionStorage.getItem(key)
-    if (session !== null) return session
-  } catch {
-    // ignore
-  }
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-/**
- * Üstünlük dəyərini yaz: razılıq varsa → localStorage (davamlı),
- * yoxdursa → yalnız sessionStorage (sessiya bitince silinir).
- */
-export function prefSet(key: string, value: string) {
-  try {
-    sessionStorage.setItem(key, value)
-  } catch {
-    // ignore
-  }
-  try {
-    if (preferencesAllowed()) {
-      localStorage.setItem(key, value)
-    } else {
-      // zəruri-only rejimdə davamlı yadda saxlanmasın
-      localStorage.removeItem(key)
+/** Razılıq şüurlu storage silmə */
+export function gatedRemoveItem(category: ConsentCategory, key: string): void {
+  if (category === 'essential' || hasConsent(category)) {
+    try {
+      safeLocal()?.removeItem(key)
+    } catch {
+      // sessiz
     }
-  } catch {
-    // ignore
   }
-}
-
-/* ------------------------------ reaktivlik ------------------------------ */
-
-const consentListeners = new Set<() => void>()
-
-function notifyConsentChange() {
-  for (const fn of consentListeners) fn()
-}
-
-/**
- * Vaxtaşırı snapshot (useSyncExternalStore ilə uyğun) — SABİT string
- * identitiyi qaytarır (yeni obyekt YARADILMIR — React #185 xətasının
- * qarşısını alır). Qeydin ÖZÜ parseConsent() ilə ayrıca parsə olunur.
- */
-export function getConsentSnapshot(): string | null {
-  return loadRawConsent()
-}
-
-export function subscribeConsent(listener: () => void): () => void {
-  consentListeners.add(listener)
-  return () => {
-    consentListeners.delete(listener)
-  }
+  memoryFallback.delete(key)
 }

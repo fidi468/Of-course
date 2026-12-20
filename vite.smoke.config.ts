@@ -15,15 +15,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        // '../lib/supabaseClient' importları (hooks, pages, components)
-        find: /.*\/lib\/supabaseClient(\.ts)?$/,
-        replacement: path.resolve(import.meta.dirname ?? '', 'src/__smoke__/supabaseMock.ts'),
-      },
-      {
-        // './supabaseClient' importları (src/lib/ daxili: notifications.ts,
-        // analytics.ts) — əvvəl bu hal alias-a düşmürdü → real Supabase-ə
-        // sorğu gedirdi və "permission denied" səssiz deqradasiya yaradırdı
-        find: /^\.\/supabaseClient(\.ts)?$/,
+        // BÜTÜN specifier-i əhatə edən pattern: həm "../lib/supabaseClient",
+        // həm eyni qovluqdan "./supabaseClient" (lib/consent.ts, lib/notifications.ts)
+        // importunu mock ilə əvəz edir (rolldown alias yalnız uyğun hissəni əvəz edir)
+        find: /^(.*\/)?supabaseClient(\.ts)?$/,
         replacement: path.resolve(import.meta.dirname ?? '', 'src/__smoke__/supabaseMock.ts'),
       },
     ],

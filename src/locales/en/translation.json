@@ -3,6 +3,7 @@
     "skills": "Skills",
     "requests": "Requests",
     "sessions": "My sessions",
+    "reviews": "Reviews",
     "wallet": "Wallet",
     "login": "Log in",
     "register": "Sign up",
@@ -33,7 +34,12 @@
     "addCredits": "Add credits",
     "close": "Close",
     "back": "Back",
-    "loginRequired": "Please log in to see this page."
+    "loginRequired": "Please log in to see this page.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving..."
   },
   "home": {
     "eyebrow": "Share knowledge, grow together",
@@ -176,7 +182,11 @@
       "cancelled": "Subscription cancelled — back to Freemium.",
       "priceLine": "{{price}} AZN/mo · +{{bonus}} hours monthly · {{skills}} active skills",
       "dbMissing": "The \"subscription_plans\" table has not been created yet. Run src/database/22_subscriptions.sql in the Supabase SQL editor."
-    }
+    },
+    "dateFrom": "From date",
+    "dateTo": "To date",
+    "clearDates": "Clear",
+    "balanceBefore": "Before: {{value}}"
   },
   "notFound": {
     "title": "Page not found",
@@ -496,8 +506,10 @@
       "created": "Date:",
       "reviewed": "Review submitted",
       "notReviewed": "No review yet",
-      "noCredits": "No credit transactions"
+      "noCredits": "No credit transactions",
+      "filterDate": "Date (DD.MM.YYYY)"
     },
+    "noDateMatch": "No sessions on {{date}}.",
     "findSkill": "Find a new skill",
     "viewInCalendar": "View in calendar",
     "meetingLink": "Meeting link",
@@ -673,7 +685,62 @@
     "statTopEvents": "Analytics events (30d)",
     "statNoEvents": "No events yet",
     "statPlans": "Subscription plans",
-    "statGenerated": "Updated: {{time}}"
+    "statGenerated": "Updated: {{time}}",
+    "reportsFilterAllStatuses": "All statuses",
+    "reportsFilterAllCategories": "All categories",
+    "reportDetails": "Details",
+    "internalNotes": "Internal notes (not visible to users)",
+    "noNotes": "No notes",
+    "notePlaceholder": "Add internal note...",
+    "markReviewing": "Start review",
+    "reportStatus": {
+      "pending": "Pending",
+      "reviewing": "Under review",
+      "resolved": "Resolved",
+      "dismissed": "Rejected"
+    },
+    "feedbackTitle": "User reviews (moderation)",
+    "feedback": {
+      "filterAll": "All",
+      "filterPublished": "Published",
+      "filterHidden": "Hidden",
+      "empty": "No reviews.",
+      "hide": "Hide",
+      "publish": "Publish",
+      "hideReasonPrompt": "Enter a reason to hide the review (shown to the author):",
+      "hiddenReason": "Hidden",
+      "reportReasons": {
+        "spam": "Spam",
+        "fake": "Fake",
+        "harassment": "Harassment",
+        "inappropriate": "Inappropriate",
+        "off_topic": "Off topic",
+        "other": "Other"
+      },
+      "reportResolved": "Resolved",
+      "reportDismissed": "Dismissed"
+    },
+    "phone": {
+      "viewButton": "Phone",
+      "modalTitle": "Phone number access",
+      "reasonHint": "Access is allowed only for a concrete reason. Your choice and note are written to the audit log.",
+      "reasons": {
+        "security_incident": "Security incident",
+        "complaint_investigation": "Complaint investigation",
+        "contact_need": "Justified contact need"
+      },
+      "notePlaceholder": "Note (optional, max 500 characters)",
+      "viewConfirm": "View number",
+      "noPhone": "This user has no verified phone number.",
+      "loggedNotice": "This access was written to the 'sensitive_access_log' — visible to admins.",
+      "logTitle": "Phone access audit log",
+      "emptyLog": "No access records yet.",
+      "colAdmin": "Admin",
+      "colTarget": "User",
+      "colReason": "Reason",
+      "colWhen": "Date",
+      "attempt": "attempt (no number)"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -766,8 +833,21 @@
       "declinedMessage": "You must agree to the Terms & Conditions and Privacy Policy to use our platform. If you do not agree, you cannot continue the registration.",
       "backToRegister": "Back to registration",
       "logout": "Log out",
-      "recordedNotice": "Your consent has been recorded ✓"
-    }
+      "recordedNotice": "Your consent has been recorded ✓",
+      "reconfirmTitle": "Documents updated",
+      "reconfirmMessage": "Some legal documents have been updated. Please accept the new versions to continue.",
+      "updatedBadge": "new"
+    },
+    "cookiePolicyTitle": "Cookie Policy",
+    "cookieUpdated": "Last updated: 20.12.2026",
+    "communityTitle": "Community Guidelines",
+    "communityUpdated": "Last updated: 20.12.2026",
+    "safetyTitle": "Reporting & Safety Policy",
+    "safetyUpdated": "Last updated: 20.12.2026",
+    "copyrightTitle": "Copyright & Intellectual Property Policy",
+    "copyrightUpdated": "Last updated: 20.12.2026",
+    "needsReviewBadge": "legal review",
+    "needsReviewHint": "This section requires legal review under Azerbaijani law (docs/legal-review-checklist.md)"
   },
   "theme": {
     "toDark": "Dark mode",
@@ -782,7 +862,8 @@
       "note": "Note",
       "link": "Link",
       "homework": "Homework",
-      "summary": "Summary"
+      "summary": "Summary",
+      "pdf": "PDF"
     },
     "done": "Completed",
     "markDone": "Mark as completed",
@@ -795,7 +876,21 @@
     "defaultTitle": "Material",
     "titlePlaceholder": "Title (e.g. Lesson 1 notes)",
     "contentPlaceholder": "Content — write a note, task or short summary",
-    "schemaMissing": "The database migration for materials has not been applied yet."
+    "schemaMissing": "The database migration for materials has not been applied yet.",
+    "pdfErrors": {
+      "notPdfMime": "Only PDF files are accepted.",
+      "badSignature": "The file content is not a valid PDF.",
+      "tooLarge": "The file exceeds the limit (max {{size}}).",
+      "empty": "The file is empty.",
+      "uploadFailed": "Upload failed — try again.",
+      "urlFailed": "Could not create the file link.",
+      "noFile": "Choose a PDF file."
+    },
+    "pdfHint": "PDF only · max {{size}} · visible only to lesson participants",
+    "previewPdf": "Preview",
+    "downloadPdf": "Download",
+    "replacePdf": "Replace",
+    "openInTab": "Open in new tab"
   },
   "availability": {
     "empty": "No availability added yet. Add your weekdays so students can find you at the right time.",
@@ -975,6 +1070,252 @@
     "portfolioTitle": "Portfolio",
     "reviewsTitle": "Reviews",
     "noReviews": "No reviews yet."
+  },
+  "achievements": {
+    "title": "Achievements",
+    "empty": "Achievements are being prepared.",
+    "earned": "Earned",
+    "newBadge": "New achievement!",
+    "firstLesson": {
+      "title": "First Lesson",
+      "desc": "Complete your first lesson"
+    },
+    "activeLearner5": {
+      "title": "Active Learner",
+      "desc": "Complete 5 lessons"
+    },
+    "consistentLearner10": {
+      "title": "Consistent Learner",
+      "desc": "Complete 10 lessons"
+    },
+    "firstTeacher": {
+      "title": "First Teacher",
+      "desc": "Teach your first lesson"
+    },
+    "knowledgeSharer5": {
+      "title": "Knowledge Sharer",
+      "desc": "Teach 5 lessons"
+    },
+    "diligentTeacher10": {
+      "title": "Diligent Teacher",
+      "desc": "Teach 10 lessons"
+    },
+    "skillExplorer3": {
+      "title": "Skill Explorer",
+      "desc": "Add 3 skills to your profile"
+    },
+    "communityContributor": {
+      "title": "Community Contributor",
+      "desc": "Receive 2 positive reviews (4-5 stars)"
+    }
+  },
+  "goals": {
+    "title": "My learning goals",
+    "add": "Add goal",
+    "edit": "Edit goal",
+    "empty": "No goals yet — create your first learning goal!",
+    "deadline": "Deadline",
+    "overdue": "overdue",
+    "progressLabel": "Progress",
+    "lessonsUnit": "lessons",
+    "markDone": "Mark done",
+    "reopen": "Reopen",
+    "confirmDelete": "Are you sure you want to delete this goal?",
+    "titleTooShort": "Title must be at least 3 characters",
+    "titlePlaceholder": "e.g. Complete 5 Python lessons",
+    "fieldTitle": "Goal",
+    "fieldDescription": "Description (optional)",
+    "fieldTargetDate": "Deadline",
+    "fieldTargetLessons": "Number of lessons"
+  },
+  "report": {
+    "title": "Report user",
+    "reportButton": "Report",
+    "reporting": "Reporting",
+    "category": "Category",
+    "description": "Description",
+    "descriptionPlaceholder": "Briefly describe what happened...",
+    "descriptionHint": "Your report goes to the moderation team (limit: 5/hour).",
+    "submit": "Submit",
+    "success": "Report submitted. Thank you!",
+    "reportedUser": "Reported user",
+    "reporter": "Reporter",
+    "submittedAt": "Submitted",
+    "categories": {
+      "spam": "Spam",
+      "fake_account": "Fake account",
+      "harassment": "Harassment",
+      "inappropriate_content": "Inappropriate content",
+      "scam": "Scam",
+      "off_platform_payment": "Off-platform payment",
+      "other": "Other"
+    }
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "Platform statistics by date range",
+    "linkButton": "Analytics",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "activeRange": "Active range",
+    "exportCsv": "Export CSV",
+    "notAdmin": "This page is for administrators only.",
+    "emptyChart": "No data in this range",
+    "earned": "Earned",
+    "spent": "Spent",
+    "lessonsTaught": "lessons",
+    "requestsCount": "requests",
+    "presets": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "thisMonth": "This month",
+      "prevMonth": "Previous month",
+      "thisYear": "This year",
+      "allTime": "All time"
+    },
+    "kpi": {
+      "totalUsers": "Total users",
+      "newUsers": "New users",
+      "activeUsers": "Active users",
+      "completedLessons": "Completed lessons",
+      "totalRequests": "Total requests",
+      "creditsEarned": "Credits earned",
+      "creditsSpent": "Credits spent",
+      "completionRate": "Completion rate"
+    },
+    "charts": {
+      "userGrowth": "User growth",
+      "lessonActivity": "Lesson activity",
+      "creditEconomy": "Credit economy",
+      "popularSkills": "Popular skills"
+    }
+  },
+  "phone": {
+    "title": "Phone verification",
+    "intro": "Confirm your Azerbaijan (+994) mobile number with an SMS code to fully activate your account. Your number is never shown on your profile.",
+    "numberLabel": "Mobile number",
+    "sendCode": "Send SMS code",
+    "codeLabel": "6-digit SMS code",
+    "verify": "Verify",
+    "changeNumber": "Change number",
+    "resend": "Resend code",
+    "resendIn": "Resend in {{seconds}}s",
+    "codeSent": "A 6-digit code was sent to {{phone}}.",
+    "doneTitle": "Number verified",
+    "doneText": "Your account is now fully active. You can use lesson and credit operations.",
+    "privacyNote": "Your number is stored only for verification and security; only authorized admins can view it, and every view is logged (Privacy Policy).",
+    "gateBanner": "Your phone number is not verified yet — verify it to use lesson and credit operations.",
+    "gateButton": "Verify number",
+    "postRegisterNotice": "You can verify your phone number on your next login.",
+    "verifiedNotice": "Your phone number has been verified.",
+    "errors": {
+      "providerMissing": "The SMS provider is not configured yet. Please try again later or contact support.",
+      "inUse": "This number is already linked to another account.",
+      "rateLimited": "Too many attempts — try again a bit later.",
+      "badCode": "The code is incorrect. Re-enter it or resend.",
+      "expired": "The code has expired — send a new one.",
+      "network": "Network error. Check your connection.",
+      "unknown": "Unexpected error. Please try again."
+    },
+    "inputErrors": {
+      "empty": "Enter a number.",
+      "too_short": "Number is too short — 9 digits required (e.g. 50 123 45 67).",
+      "too_long": "Number is too long — 9 digits required.",
+      "bad_prefix": "Only Azerbaijani mobile operators are accepted: 50, 51, 55, 70, 77, 99.",
+      "invalid_chars": "The number must contain digits only."
+    }
+  },
+  "cookies": {
+    "bannerTitle": "Cookie consent",
+    "bannerText": "We use essential cookies to run the site, functional cookies to remember your choices, and analytics cookies to measure usage. Non-essential cookies activate only with your consent.",
+    "policyLink": "Cookie Policy",
+    "changeLater": "Change your choice",
+    "acceptAll": "Accept all cookies",
+    "essentialOnly": "Essential cookies only",
+    "customize": "Manage my choices",
+    "saveChoices": "Save my choices",
+    "settingsTitle": "Cookie settings",
+    "settingsIntro": "Choose which categories are active. Essential cookies cannot be disabled — they are required for session and security.",
+    "settingsFooter": "To read what each category is used for:",
+    "alwaysOn": "always on",
+    "versionNote": "Consent version: v{{version}}",
+    "lastUpdated": "Last updated: {{date}}",
+    "footerSettings": "Cookie settings",
+    "categories": {
+      "essential": "Essential",
+      "functional": "Functional",
+      "analytics": "Analytics"
+    },
+    "categoriesDesc": {
+      "essential": "Login session, security checks and the consent record itself — cannot be disabled.",
+      "functional": "Language, theme, Bilo progress, notification preferences.",
+      "analytics": "Anonymous measurement of which sections are used — no personal data."
+    }
+  },
+  "classroomWarning": {
+    "title": "Lesson room notice",
+    "text": "Of Course does not monitor the content of lessons held between users or conversations in lesson rooms. Users are responsible for their own conduct, the information they share, and compliance with copyright. The platform's safety obligations, complaint investigation and legal duties remain in force.",
+    "confirmNote": "You cannot enter the room without acknowledging this notice. The acknowledgement date is recorded.",
+    "agree": "I have read and accept the notice",
+    "leave": "Leave the room"
+  },
+  "dateFilter": {
+    "any": "All dates",
+    "clear": "Clear",
+    "today": "Today",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dow": {
+      "0": "Mo",
+      "1": "Tu",
+      "2": "We",
+      "3": "Th",
+      "4": "Fr",
+      "5": "Sa",
+      "6": "Su"
+    }
+  },
+  "reviews": {
+    "title": "User reviews",
+    "subtitle": "What do people say about the platform? Share your experience!",
+    "homeTitle": "What users say",
+    "homeSubtitle": "average rating",
+    "seeAll": "See all reviews",
+    "totalCount": "{{count}} reviews",
+    "sort": {
+      "new": "Newest first",
+      "old": "Oldest first"
+    },
+    "write": "Write a review",
+    "formTitle": "Write a platform review",
+    "editTitle": "Edit your review",
+    "editMine": "Edit",
+    "deleteMine": "Delete",
+    "needRating": "Please select 1-5 stars.",
+    "placeholder": "Write briefly about your experience... (optional)",
+    "toConfirm": "Continue",
+    "confirmTitle": "Review and confirm your review",
+    "confirm": "Submit review",
+    "loginToWrite": "Log in to write a review:",
+    "empty": "No reviews yet. Be the first to write one!",
+    "report": "Report",
+    "reportTitle": "Report review",
+    "reportPlaceholder": "Additional details (optional)",
+    "reportSubmit": "Send",
+    "reportDoneTitle": "Report sent",
+    "reportDoneText": "Moderators will review it shortly. Thank you!",
+    "reportReasons": {
+      "spam": "Spam / advertising",
+      "fake": "Fake review",
+      "harassment": "Harassing content",
+      "inappropriate": "Inappropriate content",
+      "off_topic": "Off topic",
+      "other": "Other"
+    },
+    "hiddenNotice": "Your review has been hidden by a moderator"
   },
   "cookie": {
     "title": "Cookie consent",

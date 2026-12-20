@@ -14,10 +14,10 @@
  * - RPC-lər SECURITY DEFINER + admin yoxlaması edir
  */
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
-import { useReports } from '../hooks/useReports'
 import { useTranslation } from 'react-i18next'
 import PlatformStatsSection from '../components/PlatformStatsSection'
 
@@ -35,16 +35,16 @@ type ProfileRow = {
 export default function Admin() {
   const { user } = useAuth()
   const { t } = useTranslation()
-  const { reports, loading: reportsLoading, loadReports, resolveReport } = useReports()
   const [profiles, setProfiles] = useState<ProfileRow[]>([])
   const [profilesLoading, setProfilesLoading] = useState(true)
   const [actionError, setActionError] = useState('')
   const [actionSuccess, setActionSuccess] = useState('')
+  // Telefon nömrəsinə səlahiyyətli baxış (Feature 2 — migration 36)
+  const [phoneTarget, setPhoneTarget] = useState<ProfileRow | null>(null)
 
   useEffect(() => {
-    void loadReports()
     void loadProfiles()
-  }, [loadReports])
+  }, [])
 
   async function loadProfiles() {
     setProfilesLoading(true)
@@ -117,26 +117,24 @@ export default function Admin() {
     }
   }
 
-  async function handleResolve(reportId: number, status: 'resolved' | 'dismissed') {
-    setActionError('')
-    setActionSuccess('')
-
-    const note = window.prompt(t('admin.resolutionNotePrompt')) ?? ''
-    const { error } = await resolveReport(reportId, status, note)
-
-    if (error) {
-      setActionError(error)
-    } else {
-      setActionSuccess(t('admin.resolvedSuccess'))
-    }
-  }
+  // Şikayət idarəetməsi AdminReportsSection komponentinə köçürülüb (migration 32)
 
   if (!user) return null
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-[#281078]">{t('admin.title')}</h1>
-      <p className="mt-1 text-sm text-[#8065a8]">{t('admin.subtitle')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#281078]">{t('admin.title')}</h1>
+          <p className="mt-1 text-sm text-[#8065a8]">{t('admin.subtitle')}</p>
+        </div>
+        <Link
+          to="/admin/analytics"
+          className="rounded-full bg-[#861bd2] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#7015b5] dark:bg-[#8b5cf6] dark:hover:bg-[#7c4aec]"
+        >
+          📊 {t('analytics.linkButton')}
+        </Link>
+      </div>
 
       {actionError && (
         <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
@@ -173,70 +171,12 @@ export default function Admin() {
         <SkillProposalsSection t={t} />
       </section>
 
-      {/* Reports section */}
+      {/* Reports section — filtrlər + daxili qeydlər (migration 32) */}
       <section className="mt-8">
         <h2 className="text-lg font-bold text-[#281078]">
-          {t('admin.reportsTitle')} ({reports.length})
+          {t('admin.reportsTitle')}
         </h2>
-
-        {reportsLoading ? (
-          <p className="mt-3 text-sm text-[#8065a8]">{t('common.loading')}</p>
-        ) : reports.length === 0 ? (
-          <p className="mt-3 text-sm text-[#8065a8]">{t('admin.noReports')}</p>
-        ) : (
-          <div className="mt-3 space-y-3">
-            {reports.map((report) => (
-              <article
-                key={report.id}
-                className="rounded-xl border border-[#ead0f6] bg-white p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="rounded-full bg-[#f4e1fb] px-2.5 py-0.5 text-[10px] font-semibold text-[#8b20d5]">
-                      {report.reason}
-                    </span>
-                    <span
-                      className={`ml-2 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                        report.status === 'pending'
-                          ? 'bg-amber-50 text-amber-700'
-                          : report.status === 'resolved'
-                          ? 'bg-green-50 text-green-700'
-                          : 'bg-gray-100 text-gray-600'
-                      }`}
-                    >
-                      {report.status}
-                    </span>
-                  </div>
-                  <div className="flex gap-2">
-                    {report.status === 'pending' && (
-                      <>
-                        <button
-                          onClick={() => handleResolve(report.id, 'resolved')}
-                          className="rounded-lg bg-green-600 px-3 py-1 text-[10px] font-semibold text-white hover:bg-green-700"
-                        >
-                          {t('admin.resolve')}
-                        </button>
-                        <button
-                          onClick={() => handleResolve(report.id, 'dismissed')}
-                          className="rounded-lg border border-gray-200 px-3 py-1 text-[10px] font-semibold text-gray-600 hover:bg-gray-50"
-                        >
-                          {t('admin.dismiss')}
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {report.description && (
-                  <p className="mt-2 text-xs text-[#604c85]">{report.description}</p>
-                )}
-                <p className="mt-2 text-[10px] text-[#a18bb8]">
-                  {new Date(report.created_at).toLocaleString()}
-                </p>
-              </article>
-            ))}
-          </div>
-        )}
+        <AdminReportsSection t={t} />
       </section>
 
       {/* Users section */}
@@ -315,6 +255,15 @@ export default function Admin() {
                             ▶ {t('admin.unsuspend')}
                           </button>
                         )}
+                        {profile.id !== user.id && (
+                          <button
+                            onClick={() => setPhoneTarget(profile)}
+                            title={t('admin.phone.viewButton')}
+                            className="rounded-lg border border-amber-200 px-2 py-1 text-[9px] font-semibold text-amber-700 hover:bg-amber-50"
+                          >
+                            📞 {t('admin.phone.viewButton')}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -324,7 +273,362 @@ export default function Admin() {
           </div>
         )}
       </section>
+
+      {/* İstifadəçi rəylərinin moderasiyası (Feature 8 — migration 39) */}
+      <section className="mt-10">
+        <h2 className="text-lg font-bold text-[#281078]">{t('admin.feedbackTitle')}</h2>
+        <AdminFeedbackSection t={t} />
+      </section>
+
+      {/* Telefon baxış audit jurnalı (Feature 2 — migration 36) */}
+      <section className="mt-10">
+        <h2 className="text-lg font-bold text-[#281078]">{t('admin.phone.logTitle')}</h2>
+        <PhoneAccessLogSection t={t} />
+      </section>
+
+      {/* Səlahiyyətli telefon baxışı — səbəb + audit (Feature 2) */}
+      {phoneTarget && (
+        <AdminPhoneAccess
+          target={phoneTarget}
+          t={t}
+          onClose={() => setPhoneTarget(null)}
+        />
+      )}
     </main>
+  )
+}
+
+// =====================================================================
+// AdminReportsSection — şikayətlərin tam idarəetməsi (migration 32)
+//   - Status + kateqoriya filtrləri (get_reports_admin RPC)
+//   - Detal modal: daxili admin qeydləri (istifadəçiyə görünmür)
+//   - Status keçidləri: pending → reviewing → resolved|dismissed
+//     (update_report_status RPC — audit log ilə)
+// =====================================================================
+
+type AdminReportRow = {
+  id: number
+  reporter_name: string
+  reported_name: string
+  reported_id: string
+  reason: string
+  description: string | null
+  status: string
+  created_at: string
+  resolved_at: string | null
+  resolution_note: string | null
+  notes_count: number
+}
+
+type ReportDetails = {
+  id: number
+  reporterName: string
+  reportedName: string
+  reason: string
+  description: string | null
+  status: string
+  createdAt: string
+  resolutionNote: string | null
+  notes: { id: number; adminName: string; note: string; createdAt: string }[]
+}
+
+const REPORT_STATUSES = ['pending', 'reviewing', 'resolved', 'dismissed'] as const
+const REPORT_CATEGORIES = [
+  'spam',
+  'fake_account',
+  'harassment',
+  'inappropriate_content',
+  'scam',
+  'off_platform_payment',
+  'other',
+] as const
+
+function AdminReportsSection({ t }: { t: (key: string) => string }) {
+  const [reports, setReports] = useState<AdminReportRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string>('')
+  const [categoryFilter, setCategoryFilter] = useState<string>('')
+  const [details, setDetails] = useState<ReportDetails | null>(null)
+  const [noteText, setNoteText] = useState('')
+  const [actionLoading, setActionLoading] = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError('')
+
+    const { data, error: err } = await supabase.rpc('get_reports_admin', {
+      p_status: statusFilter || null,
+      p_category: categoryFilter || null,
+    })
+
+    if (err) {
+      setError(err.message)
+    } else {
+      setReports((data ?? []) as AdminReportRow[])
+    }
+    setLoading(false)
+  }, [statusFilter, categoryFilter])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function initialLoad() {
+      if (cancelled) return
+      await load()
+    }
+
+    void initialLoad()
+
+    return () => {
+      cancelled = true
+    }
+  }, [load])
+
+  async function openDetails(reportId: number) {
+    setNoteText('')
+    const { data, error: err } = await supabase.rpc('get_report_details_admin', {
+      p_report_id: reportId,
+    })
+    if (err) {
+      setError(err.message)
+    } else {
+      setDetails(data as unknown as ReportDetails)
+    }
+  }
+
+  async function updateStatus(
+    reportId: number,
+    status: 'reviewing' | 'resolved' | 'dismissed',
+    note?: string
+  ) {
+    setActionLoading(true)
+    const { error: err } = await supabase.rpc('update_report_status', {
+      p_report_id: reportId,
+      p_status: status,
+      p_admin_note: note?.trim() ? note.trim() : null,
+    })
+
+    if (err) {
+      setError(err.message)
+    } else {
+      setDetails(null)
+      await load()
+    }
+    setActionLoading(false)
+  }
+
+  const statusChip = (status: string) => {
+    if (status === 'pending')
+      return 'bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300'
+    if (status === 'reviewing')
+      return 'bg-blue-50 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300'
+    if (status === 'resolved')
+      return 'bg-green-50 text-green-700 dark:bg-green-400/10 dark:text-green-300'
+    return 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-[#9c8fc0]'
+  }
+
+  return (
+    <div className="mt-3">
+      {/* Filtrlər */}
+      <div className="flex flex-wrap gap-2">
+        <select
+          value={statusFilter}
+          onChange={e => setStatusFilter(e.target.value)}
+          className="rounded-lg border border-[#edc4fa] bg-white px-3 py-1.5 text-xs text-[#291078] outline-none focus:border-[#9225d8] dark:border-[#3d2f66] dark:bg-[#2a2048] dark:text-[#ece5fb]"
+        >
+          <option value="">{t('admin.reportsFilterAllStatuses')}</option>
+          {REPORT_STATUSES.map(s => (
+            <option key={s} value={s}>
+              {t(`admin.reportStatus.${s}`)}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={categoryFilter}
+          onChange={e => setCategoryFilter(e.target.value)}
+          className="rounded-lg border border-[#edc4fa] bg-white px-3 py-1.5 text-xs text-[#291078] outline-none focus:border-[#9225d8] dark:border-[#3d2f66] dark:bg-[#2a2048] dark:text-[#ece5fb]"
+        >
+          <option value="">{t('admin.reportsFilterAllCategories')}</option>
+          {REPORT_CATEGORIES.map(c => (
+            <option key={c} value={c}>
+              {t(`report.categories.${c}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Siyahı */}
+      {loading ? (
+        <p className="mt-3 text-sm text-[#8065a8]">{t('common.loading')}</p>
+      ) : error ? (
+        <p className="mt-3 text-sm text-red-600">{error}</p>
+      ) : reports.length === 0 ? (
+        <p className="mt-3 text-sm text-[#8065a8]">{t('admin.noReports')}</p>
+      ) : (
+        <div className="mt-3 space-y-3">
+          {reports.map(report => (
+            <article
+              key={report.id}
+              className="rounded-xl border border-[#ead0f6] bg-white p-4 dark:border-[#3d2f66] dark:bg-[#221840]"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span className="rounded-full bg-[#f4e1fb] px-2.5 py-0.5 text-[10px] font-semibold text-[#8b20d5]">
+                    {t(`report.categories.${report.reason}`)}
+                  </span>
+                  <span
+                    className={`ml-2 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${statusChip(report.status)}`}
+                  >
+                    {t(`admin.reportStatus.${report.status}`)}
+                  </span>
+                  {report.notes_count > 0 && (
+                    <span className="ml-2 text-[10px] text-[#a18bb8]">
+                      📝 {report.notes_count}
+                    </span>
+                  )}
+                  <p className="mt-1.5 text-xs text-[#604c85] dark:text-[#c4b5e4]">
+                    <strong>{report.reported_name}</strong> ← {report.reporter_name}
+                  </p>
+                  {report.description && (
+                    <p className="mt-1 line-clamp-2 max-w-xl text-[11px] text-[#604c85] dark:text-[#a795cd]">
+                      {report.description}
+                    </p>
+                  )}
+                  <p className="mt-1 text-[10px] text-[#a18bb8]">
+                    {new Date(report.created_at).toLocaleString()}
+                  </p>
+                </div>
+                <button
+                  onClick={() => void openDetails(report.id)}
+                  className="rounded-lg border border-[#e8b9f7] px-3 py-1.5 text-[10px] font-semibold text-[#8065a8] transition hover:bg-[#faf4fd] dark:border-[#3d2f66] dark:text-[#a795cd] dark:hover:bg-[#2a2048]"
+                >
+                  {t('admin.reportDetails')}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* Detal modalı */}
+      {details && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-[#221840]">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-base font-bold text-[#281078] dark:text-[#ece5fb]">
+                {t('admin.reportDetails')}
+              </h3>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${statusChip(details.status)}`}
+              >
+                {t(`admin.reportStatus.${details.status}`)}
+              </span>
+            </div>
+
+            <dl className="mt-4 space-y-2 text-xs">
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#8065a8]">{t('report.reportedUser')}</dt>
+                <dd className="font-semibold text-[#281078] dark:text-[#ece5fb]">{details.reportedName}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#8065a8]">{t('report.reporter')}</dt>
+                <dd className="font-semibold text-[#281078] dark:text-[#ece5fb]">{details.reporterName}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#8065a8]">{t('report.category')}</dt>
+                <dd className="font-semibold text-[#281078] dark:text-[#ece5fb]">
+                  {t(`report.categories.${details.reason}`)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#8065a8]">{t('report.submittedAt')}</dt>
+                <dd className="font-semibold text-[#281078] dark:text-[#ece5fb]">
+                  {new Date(details.createdAt).toLocaleString()}
+                </dd>
+              </div>
+            </dl>
+
+            {details.description && (
+              <div className="mt-4 rounded-xl bg-[#faf4fd] p-3 text-xs text-[#604c85] dark:bg-[#2a2048] dark:text-[#c4b5e4]">
+                <p className="mb-1 font-semibold text-[#8065a8]">{t('report.description')}</p>
+                {details.description}
+              </div>
+            )}
+
+            {/* Daxili admin qeydləri — istifadəçilərə görünmür (RLS) */}
+            <div className="mt-4">
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-[#8065a8]">
+                {t('admin.internalNotes')}
+              </p>
+              {details.notes.length === 0 ? (
+                <p className="text-xs text-[#a18bb8]">{t('admin.noNotes')}</p>
+              ) : (
+                <div className="space-y-2">
+                  {details.notes.map(n => (
+                    <div
+                      key={n.id}
+                      className="rounded-xl border border-[#f0e2f7] p-2.5 text-[11px] dark:border-[#3d2f66]"
+                    >
+                      <p className="text-[#604c85] dark:text-[#c4b5e4]">{n.note}</p>
+                      <p className="mt-1 text-[9px] text-[#a18bb8]">
+                        {n.adminName} · {new Date(n.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Yeni daxili qeyd + status keçidləri */}
+            <textarea
+              value={noteText}
+              onChange={e => setNoteText(e.target.value)}
+              rows={2}
+              placeholder={t('admin.notePlaceholder')}
+              className="mt-4 w-full rounded-xl border border-[#edc4fa] bg-white px-3 py-2.5 text-xs text-[#291078] outline-none focus:border-[#9225d8] dark:border-[#3d2f66] dark:bg-[#2a2048] dark:text-[#ece5fb]"
+            />
+
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <button
+                onClick={() => setDetails(null)}
+                className="rounded-xl border border-[#e8b9f7] px-4 py-2 text-xs font-semibold text-[#8065a8] transition hover:bg-[#faf4fd] dark:border-[#3d2f66] dark:text-[#a795cd] dark:hover:bg-[#2a2048]"
+              >
+                {t('common.close')}
+              </button>
+              {details.status === 'pending' && (
+                <button
+                  disabled={actionLoading}
+                  onClick={() => void updateStatus(details.id, 'reviewing', noteText)}
+                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {t('admin.markReviewing')}
+                </button>
+              )}
+              {(details.status === 'pending' || details.status === 'reviewing') && (
+                <>
+                  <button
+                    disabled={actionLoading}
+                    onClick={() => void updateStatus(details.id, 'resolved', noteText)}
+                    className="rounded-xl bg-green-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
+                  >
+                    {t('admin.resolve')}
+                  </button>
+                  <button
+                    disabled={actionLoading}
+                    onClick={() => void updateStatus(details.id, 'dismissed', noteText)}
+                    className="rounded-xl border border-red-200 px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-200/40 dark:text-red-300 dark:hover:bg-red-500/10"
+                  >
+                    {t('admin.dismiss')}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -589,6 +893,532 @@ function PendingReviewSection({ t }: { t: (key: string) => string }) {
             </div>
           </div>
         </article>
+      ))}
+    </div>
+  )
+}
+
+// =====================================================================
+// AdminPhoneAccess — səlahiyyətli telefon baxışı (Feature 2, migration 36)
+//   - 3 səbəbdən biri MÜTLƏQ seçilir (insident / şikayət / əlaqə)
+//   - admin_view_user_phone RPC: server tərəfdən admin yoxlaması +
+//     hər baxış sensitive_access_log-a yazılır
+//   - Nömrə yalnız bu modalda görünür, cədvəldə saxlanmır
+// =====================================================================
+
+const PHONE_REASONS = ['security_incident', 'complaint_investigation', 'contact_need'] as const
+
+function AdminPhoneAccess({
+  target,
+  t,
+  onClose,
+}: {
+  target: ProfileRow
+  t: (key: string) => string
+  onClose: () => void
+}) {
+  const [reason, setReason] = useState<string>('')
+  const [note, setNote] = useState('')
+  const [phone, setPhone] = useState<string | null>(null)
+  const [attempted, setAttempted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  async function view() {
+    if (!reason || loading) return
+    setLoading(true)
+    setError('')
+
+    const { data, error: rpcError } = await supabase.rpc('admin_view_user_phone', {
+      p_target_user_id: target.id,
+      p_reason: reason,
+      p_note: note.trim() || null,
+    })
+
+    setLoading(false)
+    setAttempted(true)
+
+    if (rpcError) {
+      setError(rpcError.message)
+      return
+    }
+    setPhone((data as string | null) ?? null)
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-4 py-6"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        onClick={e => e.stopPropagation()}
+      >
+        <h3 className="text-lg font-bold text-[#281078]">
+          {t('admin.phone.modalTitle')}
+        </h3>
+        <p className="mt-1 text-sm font-semibold text-[#604c85]">
+          {target.full_name || target.id.slice(0, 8)}
+        </p>
+
+        {!attempted ? (
+          <>
+            <p className="mt-4 text-xs text-[#8065a8]">{t('admin.phone.reasonHint')}</p>
+            <div className="mt-3 space-y-2">
+              {PHONE_REASONS.map(r => (
+                <label
+                  key={r}
+                  className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+                    reason === r
+                      ? 'border-[#9225d8] bg-[#faf4fd] text-[#861bd2]'
+                      : 'border-[#ead0f6] text-[#4a3a6b] hover:bg-[#faf4fd]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="phone-reason"
+                    checked={reason === r}
+                    onChange={() => setReason(r)}
+                    className="accent-[#9225d8]"
+                  />
+                  {t(`admin.phone.reasons.${r}`)}
+                </label>
+              ))}
+            </div>
+
+            <textarea
+              value={note}
+              onChange={e => setNote(e.target.value)}
+              placeholder={t('admin.phone.notePlaceholder')}
+              rows={2}
+              maxLength={500}
+              className="mt-3 w-full rounded-xl border border-[#e8b9f7] px-3 py-2 text-xs focus:border-[#8b20d5] focus:outline-none"
+            />
+
+            {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
+
+            <div className="mt-4 flex gap-2">
+              <button
+                onClick={() => void view()}
+                disabled={!reason || loading}
+                className="flex-1 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-amber-600 disabled:opacity-60"
+              >
+                {loading ? t('common.loading') : t('admin.phone.viewConfirm')}
+              </button>
+              <button
+                onClick={onClose}
+                className="rounded-xl border border-[#ead0f6] px-4 py-2.5 text-xs font-semibold text-[#4a3a6b] hover:bg-[#faf4fd]"
+              >
+                {t('common.cancel')}
+              </button>
+            </div>
+          </>
+        ) : error ? (
+          <>
+            <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
+              {error}
+            </p>
+            <button
+              onClick={onClose}
+              className="mt-4 w-full rounded-xl bg-[#9225d8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#781bc0]"
+            >
+              {t('common.close')}
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center">
+              {phone ? (
+                <p className="text-lg font-bold tabular-nums text-[#92400e]">{phone}</p>
+              ) : (
+                <p className="text-sm font-semibold text-amber-700">
+                  {t('admin.phone.noPhone')}
+                </p>
+              )}
+            </div>
+            <p className="mt-3 text-[10px] leading-4 text-[#a18bb8]">
+              {t('admin.phone.loggedNotice')}
+            </p>
+            <button
+              onClick={onClose}
+              className="mt-4 w-full rounded-xl bg-[#9225d8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#781bc0]"
+            >
+              {t('common.close')}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// =====================================================================
+// PhoneAccessLogSection — telefon baxışlarının audit jurnalı (Feature 2)
+// =====================================================================
+
+type AccessLogRow = {
+  id: number
+  admin_name: string
+  target_name: string
+  access_type: string
+  reason: string
+  note: string | null
+  created_at: string
+}
+
+function PhoneAccessLogSection({ t }: { t: (key: string) => string }) {
+  const [rows, setRows] = useState<AccessLogRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const fetchLog = useCallback(async () => {
+    const { data, error: err } = await supabase.rpc('get_sensitive_access_log', {
+      p_limit: 10,
+    })
+    if (err) return { rows: null as AccessLogRow[] | null, error: err }
+    return { rows: (data ?? []) as AccessLogRow[], error: null }
+  }, [])
+
+  useEffect(() => {
+    let ignore = false
+
+    async function load() {
+      const { rows, error: err } = await fetchLog()
+      if (ignore) return
+
+      setLoading(false)
+      if (err) {
+        if (err.code === '42P01' || err.message.includes('does not exist')) {
+          setError('')
+          setRows([])
+        } else {
+          setError(err.message)
+        }
+        return
+      }
+      setRows(rows)
+    }
+
+    void load()
+    return () => {
+      ignore = true
+    }
+  }, [fetchLog])
+
+  if (loading) {
+    return <p className="mt-3 text-sm text-[#8065a8]">{t('common.loading')}</p>
+  }
+  if (error) {
+    return <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>
+  }
+  if (rows.length === 0) {
+    return <p className="mt-3 text-sm text-[#8065a8]">{t('admin.phone.emptyLog')}</p>
+  }
+
+  return (
+    <div className="mt-3 overflow-x-auto">
+      <table className="w-full text-left text-xs">
+        <thead>
+          <tr className="border-b border-[#ead0f6] text-[#8065a8]">
+            <th className="py-2 pr-3 font-semibold">{t('admin.phone.colAdmin')}</th>
+            <th className="py-2 pr-3 font-semibold">{t('admin.phone.colTarget')}</th>
+            <th className="py-2 pr-3 font-semibold">{t('admin.phone.colReason')}</th>
+            <th className="py-2 pr-3 font-semibold">{t('admin.phone.colWhen')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.id} className="border-b border-[#f0e2f7]">
+              <td className="py-2 pr-3 font-medium text-[#281078]">{r.admin_name || '—'}</td>
+              <td className="py-2 pr-3 text-[#604c85]">{r.target_name || '—'}</td>
+              <td className="py-2 pr-3">
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700">
+                  {t(`admin.phone.reasons.${r.reason}`)}
+                </span>
+                {r.access_type === 'phone_view_attempt' && (
+                  <span className="ml-1 rounded-full bg-gray-100 px-1.5 py-0.5 text-[8px] font-bold text-gray-500">
+                    {t('admin.phone.attempt')}
+                  </span>
+                )}
+              </td>
+              <td className="py-2 pr-3 text-[#a18bb8]">
+                {new Date(r.created_at).toLocaleString(undefined, {
+                  day: '2-digit', month: '2-digit', year: 'numeric',
+                  hour: '2-digit', minute: '2-digit',
+                })}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// =====================================================================
+// AdminFeedbackSection — istifadəçi rəylərinin moderasiyası
+// (Feature 8 — migration 39)
+//   - admin_get_feedback RPC: status filtri, şikayət sayı
+//   - admin_set_feedback_status: gizlət (səbəb MÜTLƏQ) / yayımla — audit
+//   - feedback_reports: şikayətləri həll et / əsassız elan et
+// =====================================================================
+
+type AdminFeedbackRow = {
+  id: number
+  user_id: string
+  author_name: string
+  rating: number
+  comment: string | null
+  status: string
+  hidden_reason: string | null
+  created_at: string
+  report_count: number
+}
+
+function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
+  const [rows, setRows] = useState<AdminFeedbackRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string>('')
+  const [busyId, setBusyId] = useState<number | null>(null)
+
+  const fetchFeedback = useCallback(async () => {
+    const { data, error: err } = await supabase.rpc('admin_get_feedback', {
+      p_status: statusFilter || null,
+    })
+    if (err) return { rows: null as AdminFeedbackRow[] | null, error: err }
+    return { rows: (data ?? []) as AdminFeedbackRow[], error: null }
+  }, [statusFilter])
+
+  useEffect(() => {
+    let ignore = false
+
+    async function load() {
+      const { rows, error: err } = await fetchFeedback()
+      if (ignore) return
+
+      setLoading(false)
+      if (err) {
+        if (err.code === '42P01' || err.message.includes('does not exist')) {
+          setRows([])
+          setError('')
+        } else {
+          setError(err.message)
+        }
+        return
+      }
+      setError('')
+      setRows(rows)
+    }
+
+    void load()
+    return () => {
+      ignore = true
+    }
+  }, [fetchFeedback])
+
+  async function reload() {
+    setLoading(true)
+    const { rows, error: err } = await fetchFeedback()
+    setLoading(false)
+    if (err) {
+      setError(err.message)
+      return
+    }
+    setError('')
+    setRows(rows)
+  }
+
+  async function setStatus(row: AdminFeedbackRow, status: 'hidden' | 'published') {
+    let reason: string | null = null
+    if (status === 'hidden') {
+      reason = window.prompt(t('admin.feedback.hideReasonPrompt'))
+      if (!reason || reason.trim().length < 3) return
+    }
+
+    setBusyId(row.id)
+    const { error: err } = await supabase.rpc('admin_set_feedback_status', {
+      p_feedback_id: row.id,
+      p_status: status,
+      p_reason: reason,
+    })
+    setBusyId(null)
+
+    if (err) {
+      setError(err.message)
+      return
+    }
+    setError('')
+    void reload()
+  }
+
+  async function resolveReport(reportId: number, status: 'resolved' | 'dismissed') {
+    const { error: err } = await supabase.rpc('admin_resolve_feedback_report', {
+      p_report_id: reportId,
+      p_status: status,
+    })
+    if (!err) void reload()
+  }
+
+  if (loading) {
+    return <p className="mt-3 text-sm text-[#8065a8]">{t('common.loading')}</p>
+  }
+
+  return (
+    <div className="mt-3">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {[['', 'admin.feedback.filterAll'], ['published', 'admin.feedback.filterPublished'], ['hidden', 'admin.feedback.filterHidden']].map(([val, key]) => (
+          <button
+            key={val}
+            onClick={() => setStatusFilter(val)}
+            className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
+              statusFilter === val
+                ? 'bg-[#861bd2] text-white'
+                : 'border border-[#ead0f6] text-[#8065a8] hover:bg-[#faf4fd]'
+            }`}
+          >
+            {t(key)}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <p className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>
+      )}
+
+      {rows.length === 0 ? (
+        <p className="text-sm text-[#8065a8]">{t('admin.feedback.empty')}</p>
+      ) : (
+        <div className="space-y-3">
+          {rows.map(row => (
+            <div key={row.id} className="rounded-xl border border-[#ead0f6] bg-white px-4 py-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#281078]">
+                    {row.author_name || '—'}
+                    <span className="ml-2 text-amber-500">
+                      {'★'.repeat(row.rating)}
+                      <span className="text-[#e2d5ee]">{'★'.repeat(5 - row.rating)}</span>
+                    </span>
+                  </p>
+                  {row.comment && (
+                    <p className="mt-1 text-xs leading-5 text-[#604c85]">{row.comment}</p>
+                  )}
+                  {row.status === 'hidden' && row.hidden_reason && (
+                    <p className="mt-1 rounded-lg bg-amber-50 px-2 py-1 text-[10px] text-amber-700">
+                      🚫 {t('admin.feedback.hiddenReason')}: {row.hidden_reason}
+                    </p>
+                  )}
+                  <p className="mt-1 text-[9px] text-[#a18bb8]">
+                    {new Date(row.created_at).toLocaleDateString(undefined, {
+                      day: '2-digit', month: '2-digit', year: 'numeric',
+                    })}
+                    {row.report_count > 0 && (
+                      <span className="ml-2 rounded-full bg-red-50 px-1.5 py-0.5 font-bold text-red-600">
+                        ⚑ {row.report_count}
+                      </span>
+                    )}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 gap-1.5">
+                  {row.status === 'published' ? (
+                    <button
+                      onClick={() => void setStatus(row, 'hidden')}
+                      disabled={busyId === row.id}
+                      className="rounded-lg bg-red-600 px-2.5 py-1.5 text-[9px] font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                    >
+                      {t('admin.feedback.hide')}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => void setStatus(row, 'published')}
+                      disabled={busyId === row.id}
+                      className="rounded-lg bg-green-600 px-2.5 py-1.5 text-[9px] font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                    >
+                      {t('admin.feedback.publish')}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* rəyə daxil olan şikayətlər (admin RLS ilə görür) */}
+              {row.report_count > 0 && (
+                <PendingReportsOfFeedback feedbackId={row.id} onDone={reload} resolve={resolveReport} t={t} />
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PendingReportsOfFeedback({
+  feedbackId,
+  onDone,
+  resolve,
+  t,
+}: {
+  feedbackId: number
+  onDone: () => void
+  resolve: (id: number, status: 'resolved' | 'dismissed') => Promise<void>
+  t: (key: string) => string
+}) {
+  const [reports, setReports] = useState<Array<{
+    id: number
+    reason: string
+    description: string | null
+    status: string
+    reporter: { full_name: string } | null
+  }>>([])
+
+  useEffect(() => {
+    let ignore = false
+    void supabase
+      .from('feedback_reports')
+      .select('id, reason, description, status, reporter:profiles!feedback_reports_reporter_id_fkey (full_name)')
+      .eq('feedback_id', feedbackId)
+      .eq('status', 'pending')
+      .then(({ data }) => {
+        if (!ignore) setReports((data ?? []) as unknown as typeof reports)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [feedbackId])
+
+  if (reports.length === 0) return null
+
+  return (
+    <div className="mt-2 space-y-1.5 rounded-xl border border-red-100 bg-red-50/40 px-3 py-2">
+      {reports.map(r => (
+        <div key={r.id} className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[10px] text-red-700">
+            ⚑ <strong>{r.reporter?.full_name || '—'}</strong>: {t(`admin.feedback.reportReasons.${r.reason}`)}
+            {r.description ? ` — ${r.description}` : ''}
+          </p>
+          <div className="flex gap-1">
+            <button
+              onClick={async () => {
+                await resolve(r.id, 'resolved')
+                onDone()
+              }}
+              className="rounded-md bg-green-600 px-2 py-0.5 text-[8px] font-bold text-white"
+            >
+              {t('admin.feedback.reportResolved')}
+            </button>
+            <button
+              onClick={async () => {
+                await resolve(r.id, 'dismissed')
+                onDone()
+              }}
+              className="rounded-md border border-gray-300 bg-white px-2 py-0.5 text-[8px] font-bold text-gray-600"
+            >
+              {t('admin.feedback.reportDismissed')}
+            </button>
+          </div>
+        </div>
       ))}
     </div>
   )

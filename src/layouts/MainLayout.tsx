@@ -1,39 +1,39 @@
 
 import { Outlet, Link } from 'react-router-dom'
-import { useSyncExternalStore } from 'react'
 import Navbar from '../components/Navbar'
 import MobileNav from '../components/MobileNav'
 import Bilo from '../components/Bilo'
 import BiloTour from '../components/BiloTour'
-import CookieConsent from '../components/CookieConsent'
 import LegalConsentModal from '../components/LegalConsentModal'
+import CookieConsentBanner from '../components/CookieConsentBanner'
 import { useLegalGate } from '../hooks/useLegalGate'
+import { useCookieConsent } from '../hooks/useCookieConsent'
 import { useTranslation } from 'react-i18next'
-import { TERMS_VERSION, PRIVACY_VERSION } from '../lib/legal'
-import {
-  consentDecisionNeeded,
-  getConsentSnapshot,
-  subscribeConsent,
-} from '../lib/consent'
 import { useOpenOverlayCount } from '../lib/overlayBus'
 
+/**
+ * MainLayout — ümumi çərçivə (token dizaynı, 1200px konteyner).
+ *
+ * Pəncərələrin ARDICIL göstərilməsi (UX #2 — eyni anda yalnız biri):
+ *   1) Hüquqi razılıq modalları (bloklayıcı, ən yüksək prioritet)
+ *   2) Cookie razılığı banneri (3 kateqoriya, Feature 4) — hüquqi həll
+ *      olunandan sonra
+ *   3) Onboarding turu — hər iki razılıqdan sonra
+ *   4) Bilo salam qabarcığı — yuxarıdakı hər hansı açıq olanda gizli
+ */
 export default function MainLayout() {
   const { t } = useTranslation()
-  const { needsConsent, submitting, error, accept, decline } = useLegalGate()
+  const { needsConsent, submitting, error, missingDocs, accept, decline } =
+    useLegalGate()
+  const { bannerVisible: cookieOpen } = useCookieConsent()
 
-  // Cookie razılıq vəziyyəti — reaktiv (saveConsent → notify → yenidən render)
-  useSyncExternalStore(subscribeConsent, getConsentSnapshot)
-  const cookieNeeded = consentDecisionNeeded()
-
-  // Hazırda açıq həqiqi modalların sayı (hüquqi razılıq, tur və s.)
+  // Hazırda açıq həqiqi modalların sayı (tur və s.)
   const openOverlays = useOpenOverlayCount()
 
-  /* Prioritet sırası — pəncərələr ARDICIL göstərilir, eyni anda yox (UX #2):
-   * 1) Hüquqi razılıq modalları (bloklayıcı, ən yüksək prioritet)
-   * 2) Cookie razılığı banneri — yalnız heç bir modal açıq deyilsə
-   * 3) Onboarding turu — yalnız hər iki razılıq həll olunduqdan sonra
-   */
+  /* Ardıcıllıq (UX #2): hüquqi razılıq → cookie banneri → tur */
   const legalOpen = needsConsent
+  // Cookie banneri yalnız hüquqi razılıq həll olunduqdan sonra görünür
+  const cookieNeeded = !legalOpen && cookieOpen
   const tourEnabled = !legalOpen && !cookieNeeded && openOverlays === 0
   const teaserSuppressed = legalOpen || cookieNeeded || openOverlays > 0
 
@@ -45,7 +45,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
 
-      {/* Alt bilərə — hüquqi sənədlərə keçidlər (token rəngləri) */}
+      {/* Alt bilərə — hüquqi sənədlərə keçidlər (Feature 4: 6 sənəd + kukilər) */}
       <footer className="w-full border-t-2 border-[var(--border)] bg-[var(--bg-card)] py-4">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 text-xs text-[var(--text-secondary)] sm:text-sm">
           <span>© {new Date().getFullYear()} Of Course — {t('legal.tagline')}</span>
@@ -54,6 +54,21 @@ export default function MainLayout() {
           </Link>
           <Link to="/privacy" className="font-medium transition hover:text-[var(--primary)]">
             {t('legal.privacyTitle')}
+          </Link>
+          <Link to="/cookies" className="font-medium transition hover:text-[var(--primary)]">
+            {t('legal.cookiePolicyTitle')}
+          </Link>
+          <Link to="/community-guidelines" className="font-medium transition hover:text-[var(--primary)]">
+            {t('legal.communityTitle')}
+          </Link>
+          <Link to="/safety" className="font-medium transition hover:text-[var(--primary)]">
+            {t('legal.safetyTitle')}
+          </Link>
+          <Link to="/copyright" className="font-medium transition hover:text-[var(--primary)]">
+            {t('legal.copyrightTitle')}
+          </Link>
+          <Link to="/cookie-settings" className="font-medium transition hover:text-[var(--primary)]">
+            {t('cookies.footerSettings')}
           </Link>
         </div>
       </footer>
@@ -70,16 +85,15 @@ export default function MainLayout() {
           həll olunmadıkça avtomatik başlamır (UX #2) */}
       <BiloTour enabled={tourEnabled} />
 
-      {/* Cookie razılığı banneri — öz içində açıq modal sayına görə
-          gizlənir; buradakı ardıcıllıq: hüquqi razılıq → cookie → tur */}
-      <CookieConsent />
+      {/* Cookie razılığı banneri (Feature 4: 3 kateqoriya) — hüquqi
+          razılıqdan SONRA, qərar qədər görünür */}
+      {cookieNeeded && <CookieConsentBanner />}
 
-      {/* Versiya şüurlu hüquqi razılıq qapısı (Feature 3.5) */}
+      {/* Versiya şüurlu hüquqi razılıq qapısı (sənəd başına versiya) */}
       {needsConsent && (
         <LegalConsentModal
           mode="reconfirm"
-          termsVersion={TERMS_VERSION}
-          privacyVersion={PRIVACY_VERSION}
+          missingDocs={missingDocs}
           onAgree={() => void accept()}
           onDecline={() => void decline()}
         />

@@ -6,13 +6,33 @@ import az from '../locales/az/translation.json'
 import en from '../locales/en/translation.json'
 import ru from '../locales/ru/translation.json'
 import tr from '../locales/tr/translation.json'
-import { prefSet } from '../lib/consent'
+import { gatedGetItem, gatedSetItem } from '../lib/consent'
 
-// Manual dil seçiminin yadda saxlanma açarı (detector-un lookup açarı ilə eyni)
-const I18N_CACHE_KEY = 'i18nextLng'
+/**
+ * Dil seçimi FUNKSIONAL kateqoriyadır (Cookie Siyasəti, maddə 2):
+ * razılıq vermədən diskə yazılmır və köhnə disk yazısı oxunmur —
+ * yalnız sessiya-yaddaşı istifadə olunur (lib/consent qapısı).
+ * Detector v8 "customStorage cache" seçimini dəstəkləmədiyindən
+ * öz "gatedStorage" detektorumuzu qeyd edirik.
+ */
+const LNG_KEY = 'i18nextLng'
+
+const gatedStorageDetector = {
+  name: 'gatedStorage',
+  lookup() {
+    const value = gatedGetItem('functional', LNG_KEY)
+    return value || undefined
+  },
+  cacheUserLanguage(lng: string) {
+    gatedSetItem('functional', LNG_KEY, lng)
+  },
+}
+
+const languageDetector = new LanguageDetector()
+languageDetector.addDetector(gatedStorageDetector)
 
 void i18n
-  .use(LanguageDetector)
+  .use(languageDetector)
   .use(initReactI18next)
   .init({
     resources: {
@@ -27,17 +47,11 @@ void i18n
     // az-Latn-AZ → az, en-US → en, ru → ru, tr → tr; dəstəklənməyənlər → az
     nonExplicitSupportedLngs: true,
     detection: {
-      // Prioritet (UX #3 — Browser Language Detection):
-      // 1) sessionStorage — cari sessiyadakı ən son manual seçim
-      // 2) localStorage — razılıqlı (yaxud köhnə) manual seçim
-      // 3) navigator — brauzer dili (navigator.languages siyahısı daxil)
-      // Detektordan GƏLƏN dəyər yalnız OXUNUR; cache-i biz idarə edirik
-      // (caches: false) — avtomatik detektə edilən dil manual seçim kimi
-      // yadda yazılmır.
-      order: ['sessionStorage', 'localStorage', 'navigator'],
-      lookupSessionStorage: I18N_CACHE_KEY,
-      lookupLocalStorage: I18N_CACHE_KEY,
-      caches: [],
+      // 1) gatedStorage — razılıqlı manual dil seçimi (razılıq yoxdursa
+      //    yaddaşda qalır, diskə düşmür)
+      // 2) navigator — brauzer dili (navigator.languages siyahısı daxil)
+      order: ['gatedStorage', 'navigator'],
+      caches: ['gatedStorage'],
     },
     interpolation: {
       escapeValue: false,
@@ -62,27 +76,11 @@ Promise.resolve().then(syncHtmlLang)
 /* ------------------- manual dil seçimi (UX #3) -------------------
  *
  * setManualLanguage YALNIZ istifadəçi dil açarı dəyişdirəndə çağırılır
- * (Navbar selektoru). Manual seçim brauzer dilindən üstün olur və
- * consent.ts qaydalarına görə yazılır:
- *   - razılıq "Hamısını qəbul et" → localStorage (davamlı)
- *   - "Yalnız zəruri" / qərar yoxdur → sessionStorage (sessiya bitince
- *     yenidən brauzer dili tətbiq olunur)
+ * (Navbar dil seçicisi). Seçim caches: ['gatedStorage'] vasitəsilə
+ * consent qapısından keçir: razılıq varsa diskə, yoxdursa yaddaşda qalır.
  */
-let manualLanguage = false
-
-export function setManualLanguage(lng: string): Promise<void> {
-  manualLanguage = true
-  return i18n.changeLanguage(lng).then(() => {
-    manualLanguage = false
-  })
+export function setManualLanguage(lng: string) {
+  return i18n.changeLanguage(lng)
 }
-
-i18n.on('languageChanged', lng => {
-  // Yalnız MANUAL seçimlər yadda yazılır — brauzer dilindən gələn dəyər
-  // yox, onu "seçim" kimi sabitləmək olmaz.
-  if (manualLanguage && typeof lng === 'string' && lng) {
-    prefSet(I18N_CACHE_KEY, lng)
-  }
-})
 
 export default i18n

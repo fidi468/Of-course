@@ -17,8 +17,10 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
+import ReportModal from '../components/ReportModal'
 
 type PublicProfileRow = {
+  id: string
   full_name: string | null
   bio: string | null
   avatar_url: string | null
@@ -120,6 +122,7 @@ export default function PublicProfile() {
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([])
   const [reviews, setReviews] = useState<ReviewRow[]>([])
   const [stats, setStats] = useState<TeacherStats | null>(null)
+  const [showReportModal, setShowReportModal] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -136,7 +139,7 @@ export default function PublicProfile() {
           supabase
             .from('profiles')
             .select(
-              'full_name, bio, avatar_url, university, trust_level, created_at'
+              'id, full_name, bio, avatar_url, university, trust_level, created_at'
             )
             .eq('id', id!)
             .single(),
@@ -348,7 +351,26 @@ export default function PublicProfile() {
               {profile.bio}
             </p>
           )}
+
+          {/* Şikayət et — yalnız digər istifadəçinin profilində */}
+          <div className="mt-4 text-right">
+            <button
+              onClick={() => setShowReportModal(true)}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#f0e2f7] px-3 py-1.5 text-[10px] font-semibold text-[#a18bb8] transition hover:border-red-200 hover:text-red-600 dark:border-[#3d2f66] dark:text-[#8d7cb4] dark:hover:border-red-200/40 dark:hover:text-red-300"
+            >
+              ⚑ {t('report.reportButton')}
+            </button>
+          </div>
         </section>
+
+        {/* Şikayət modalı (submit_report RPC — rate limited) */}
+        {showReportModal && (
+          <ReportModal
+            reportedId={profile.id}
+            reportedName={profile.full_name || t('skills.user')}
+            onClose={() => setShowReportModal(false)}
+          />
+        )}
 
         {/* Müsaitlik teqvimi (canlı) */}
         <section className="mt-6">

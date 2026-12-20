@@ -1,17 +1,24 @@
 /**
- * LegalConsentModal — İstifadə Şərtləri və Məxfilik Siyasəti razılığı pəncərəsi
- * (Feature 3). Qeydiyyat axınında və versiya yenilənməsində istifadə olunur.
+ * LegalConsentModal — məcburi hüquqi sənədlərə razılıq pəncərəsi.
  *
- * - "Razıyam" — vizual olaraq vurğulanır (ağ fon üzərində bənövşəyi düymə)
- * - "Razı deyiləm" — eyni dərəcədə anlaşılan və əlçatan ikinci düymə
- * - Sənədlər YENİ tab-da açılır → qeydiyyat formasının məlumatları itmir
- * - Modal overlayBus-a qeyd olunur → başqa pəncərələr (cookie banner, tur)
- *   eyni anda üst-üstə düşmür (UX #2 — ardıcıl modallar)
+ * Qeydiyyat axınında və versiya yenilənməsində istifadə olunur.
+ * Məcburi sənədlər (REQUIRED_CONSENT_DOCS): İstifadə Şərtləri,
+ * Məxfilik Siyasəti, İcma Qaydaları. Cookie razılığı ayrıca banner
+ * üzərindən idarə olunur.
+ *
+ * - "Razıyam" — vizual olaraq vurğulanır
+ * - "Razı deyiləm" — eyni dərəcədə anlaşılan ikinci düymə
+ * - Sənədlər YENİ tab-da açılır → forma məlumatları itmir
  */
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { setOverlayOpen } from '../lib/overlayBus'
+import {
+  LEGAL_DOCUMENTS,
+  REQUIRED_CONSENT_DOCS,
+  getDocumentVersion,
+  type DocumentType,
+} from '../lib/legal'
 
 type Props = {
   /** Razılıq verildikdə çağırılır */
@@ -20,27 +27,37 @@ type Props = {
   onDecline: () => void
   /** Registrasiya modu: rədd edildikdə izah göstərilir */
   mode: 'register' | 'reconfirm'
-  /** Versiya məlumatı (yalnız reconfirm üçün mənalıdır) */
-  termsVersion: string
-  privacyVersion: string
+  /** Yenidən qəbul tələb edən sənədlər (yalnız reconfirm üçün) */
+  missingDocs?: DocumentType[]
+}
+
+const DOC_TITLE_KEYS: Record<DocumentType, string> = {
+  terms: 'legal.termsTitle',
+  privacy: 'legal.privacyTitle',
+  cookie_policy: 'legal.cookiePolicyTitle',
+  community_guidelines: 'legal.communityTitle',
+  reporting_safety: 'legal.safetyTitle',
+  copyright: 'legal.copyrightTitle',
 }
 
 export default function LegalConsentModal({
   onAgree,
   onDecline,
   mode,
-  termsVersion,
-  privacyVersion,
+  missingDocs,
 }: Props) {
   const { t, i18n } = useTranslation()
   const [declined, setDeclined] = useState(false)
 
-  // Modal açıq olduğu müddətə overlayBus-da qeydli — cookie banner kimi
-  // digər pəncərələr bu müddətdə gizlədilir (UX #2)
-  useEffect(() => {
-    setOverlayOpen('legal-consent', true)
-    return () => setOverlayOpen('legal-consent', false)
-  }, [])
+  const required = REQUIRED_CONSENT_DOCS.map(type => {
+    const doc = LEGAL_DOCUMENTS.find(d => d.type === type)!
+    return {
+      type,
+      path: doc.path,
+      version: getDocumentVersion(type),
+      changed: mode === 'reconfirm' && (missingDocs?.includes(type) ?? true),
+    }
+  })
 
   return (
     <div
@@ -78,37 +95,42 @@ export default function LegalConsentModal({
                 id="legal-consent-title"
                 className="text-xl font-bold text-[#24105c] dark:text-[#ece5fb]"
               >
-                {t('legal.consent.title')}
+                {mode === 'register'
+                  ? t('legal.consent.title')
+                  : t('legal.consent.reconfirmTitle')}
               </h2>
-              <span className="shrink-0 rounded-full bg-[#f4e1fb] px-2.5 py-1 text-[10px] font-semibold text-[#8b20d5] dark:bg-[#3b2b63] dark:text-[#d3aefc]">
-                v{termsVersion} / v{privacyVersion}
-              </span>
             </div>
 
             <p className="mt-4 text-sm leading-6 text-[#4a3a6b] dark:text-[#c4b5e4]">
-              {t('legal.consent.message')}
+              {mode === 'register'
+                ? t('legal.consent.message')
+                : t('legal.consent.reconfirmMessage')}
             </p>
 
             {/* Sənədlər — yeni tab-da açılır, qeydiyyat məlumatları itmir */}
             <div className="mt-4 space-y-2 rounded-xl border border-[#ead0f6] bg-[#faf4fd] p-4 dark:border-[#3d2f66] dark:bg-[#2a2048]">
-              <a
-                href="/terms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between text-sm font-semibold text-[#9225d8] hover:underline dark:text-[#d3aefc]"
-              >
-                <span>{t('legal.consent.termsLink')}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-              <a
-                href="/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between text-sm font-semibold text-[#9225d8] hover:underline dark:text-[#d3aefc]"
-              >
-                <span>{t('legal.consent.privacyLink')}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
+              {required.map(doc => (
+                <a
+                  key={doc.type}
+                  href={doc.path}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between text-sm font-semibold text-[#9225d8] hover:underline dark:text-[#d3aefc]"
+                >
+                  <span>
+                    {t(DOC_TITLE_KEYS[doc.type])}
+                    <span className="ml-1.5 text-[10px] font-normal text-[#a18bb8]">
+                      v{doc.version}
+                    </span>
+                    {doc.changed && (
+                      <span className="ml-1.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700">
+                        {t('legal.consent.updatedBadge')}
+                      </span>
+                    )}
+                  </span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
               <p className="pt-1 text-[10px] leading-4 text-[#8065a8] dark:text-[#a795cd]">
                 {t('legal.consent.docsHint', {
                   lng: (i18n.resolvedLanguage ?? 'az').toUpperCase(),

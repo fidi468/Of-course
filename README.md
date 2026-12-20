@@ -20,7 +20,13 @@ Gənclərin bilik və bacarıqlarını paylaşmasını asanlaşdıran, kredit ə
 
 ## Əsas funksiyalar
 
-- **Qeydiyyat & təhlükəsizlik** — e-poçt təsdiqi, CAPTCHA (Turnstile), rate limit, RLS, trust səviyyələri, şübhəli hadisə jurnalı
+- **Qeydiyyat & təhlükəsizlik** — e-poçt təsdiqi, **MƏCBURİ telefon OTP təsdiqi (SMS, +994, E.164)**, CAPTCHA (Turnstile), rate limit, RLS, trust səviyyələri, şübhəli hadisə jurnalı
+- **Admin təhlükəsizliyi** — telefon nömrəsinə yalnız səbəb göstərilməklə, audit jurnalı ilə çıxış (`sensitive_access_log`)
+- **Cookie razılığı** — 3 seçimli banner (hamısı / yalnız zərurilər / tənzimləmə), 3 kateqoriya, versiyalı qeyd (brauzer + DB), `/cookie-settings`
+- **Hüquqi sənədlər** — İstifadə Şərtləri, Məxfilik, Cookie Siyasəti, İcma Qaydaları, Şikayət & Təhlükəsizlik, Müəllif Hüququ (`/terms`, `/privacy`, `/cookies`, `/community-guidelines`, `/safety`, `/copyright`); sənəd başına versiyalı razılıq (`document_consents`)
+- **Dərs otağı xəbərdarlığı** — otağa hər girişdə versiyalı məlumatlandırma + təsdiq qeydi
+- **Materiallar** — qeydlər, keçidlər, ev tapşırıqları, xülasə + **PDF yükləmə (magic-bytes yoxlaması, private bucket, imzalı URL ilə baxış/endirmə)**
+- **Seanslarım** — status/fənn filtrləri + **tək tarix filtri (GG.AA.İİİİ, saat qurşağı-düzgün)**
 - **Bacarıq kataloqu** — axtarış + kateqoriya filtri, top müəllimlər, admin təsdiqli yeni bacarıq təklifləri
 - **Dərs sorğuları** — 1–4 saatlıq seanslar, balans yoxlanışı, qəbul/rədd/ləğv
 - **Təqvim** — həftəlik görünüş, status rəngləri, Google Calendar + .ics eksportu
@@ -29,12 +35,11 @@ Gənclərin bilik və bacarıqlarını paylaşmasını asanlaşdıran, kredit ə
 - **Pulqabı** — balans, tam tarixçə, filtrlər, həftəlik qazanc/xərc qrafiki, bonus kreditlər
 - **Abunəlik paketləri** — Freemium (0₺, 1 bacarıq), Premium (12₺, +6 saat/ay, 2 bacarıq), Premium Plus (20₺, +12 saat/ay, 5 bacarıq); limitdən artıq bacarıqlar passivləşdirilir
 - **Rəylər** — tamamlanmış dərslərdən sonra 5 ulduz + rəy, müəllim profilində orta bal
+- **Platforma rəyləri** — `user_feedback` (1 istifadəçi = 1 rəy), ictimai statistika, admin moderasiyası (səbəb + audit), şikayət axını
 - **Portfolio və sertifikatlar** — sertifikat, diplom, GitHub layihəsi, şəxsi portfolio və iş nümunələri (6 növ, istəyə bağlı, istifadəçi başına maks. 12 element)
-- **Bildirişlər** — 14 tip, Realtime, brauzer bildirişləri, avtomatik xatırlatmalar (24h / 1h / 10min), tam `/notifications` səhifəsi (Hamısı/Oxunmamış tabları, hamısını oxunmuş et, kliklə bağlı səhifəyə keçid)
-- **Cookie razılığı** — versiyalı banner (v1.0): "Yalnız zəruri" seçimində tema və dil seçimləri davamlı yadda saxlanmır (yalnız sessionStorage); "Hamısını qəbul et" — localStorage. Ardıcıl modal prioriteti: hüquqi razılıq → cookie banner → onboarding turu
-- **Dil aşkarlanması** — ilk ziyarətdə brauzer dili (az/en/ru/tr, fallback az); manual seçim brauzer dilindən üstün və razılığa bağlı yadda saxlanılır
-- **Admin paneli** — platforma statistikası, pending_review dərslər, bacarıq təklifləri, şikayətlər, istifadəçi idarəsi
-- **Analitika** — hadisə izləmə (`sign_up`, `skill_search`, `lesson_request`, `lesson_complete`, `subscription_purchase`, `calendar_add`), şəxsi məlumat ötürülmür
+- **Bildirişlər** — 14 tip, Realtime, brauzer bildirişləri, avtomatik xatırlatmalar (24h / 1h / 10min), tam /notifications səhifəsi (Hamısı/Oxunmamış tabları, hamısını oxunmuş et, kliklə bağlı səhifəyə keçid)
+- **Admin paneli** — platforma statistikası, pending_review dərslər, bacarıq təklifləri, şikayətlər, istifadəçi idarəsi, **telefon baxış jurnalı**, **rəy moderasiyası**
+- **Analitika** — hadisə izləmə (`sign_up`, `skill_search`, `lesson_request`, `lesson_complete`, `subscription_purchase`, `calendar_add`), şəxsi məlumat ötürülmür; **yalnız cookie razılığı ilə aktivləşir**
 - **Hüquqi sənədlər** — İstifadə şərtləri (`/terms`), Məxfilik siyasəti (`/privacy`), qeydiyyatda razılıq
 
 ## Quraşdırma
@@ -54,7 +59,6 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<anon key>
 # İxtiyari:
 VITE_JITSI_DOMAIN=meet.jit.si           # xüsusi Jitsi serveri (default: meet.jit.si)
 VITE_TURNSTILE_SITE_KEY=                # Cloudflare Turnstile (yazmasan CAPTCHA gizlənir)
-VITE_VIDEO_PROVIDER=                    # 'jitsi' (default) | 'daily' — yalnız TEST üçün
 ```
 
 ## Verilənlər bazası
@@ -80,31 +84,33 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **27** | **27_lesson_experience.sql** | **Dərs təcrübəsi / üst-üstə düşmə qorunması (YENİ)** |
 | **28** | **28_attendance_confirmation_split.sql** | **İki tərəfli davamiyyət təsdiqi (YENİ)** |
 | **29** | **29_calendar_and_profile.sql** | **Canlı teqvim: Realtime yayımı + açıq profil RPC-ləri (YENİ)** |
-
-### Daily.co test provayderi (SQL tələb etmir — Edge Function)
-
-Mövcud Jitsi inteqrasiyası saxlanılır; Daily.co AYRI provayder kimi əlavə olundu
-(`src/lib/video/`, `src/components/DailyRoom.tsx`). Aktivləşdirmə addımları:
-
-1. **Daily.co hesabı** → daily.co → API açarı yarat (server-side secret!)
-2. **Edge Function deploy:** `supabase/functions/daily-video-session/` faylı:
-   ```bash
-   supabase functions deploy daily-video-session --project-ref zahacxbgfvvljaapapmw
-   # yaxud Dashboard → Edge Functions → New function → fayl məzmununu köçür
-   ```
-3. **Secret təyini:** Dashboard → Edge Functions → Secrets:
-   `DAILY_API_KEY=<daily.co açarı>` (SUPABASE_URL / SERVICE_ROLE avtomatik)
-4. **Test rejimi:** brauzer konsolunda
-   `sessionStorage.setItem('ofcourse-video-provider', 'daily')` → dərs otağı Daily ilə açılır
-5. Müqayisəli test keçəndən sonra production-a keçid: `.env` → `VITE_VIDEO_PROVIDER=daily`
-
-Açar frontend bundle-a və GitHub-a yerləşdirilmir — yalnız server secret-i kimi.
+| **30** | **30_achievements_and_goals.sql** | **Nailiyyətlər (badge) + təlim məqsədləri — server tərəfli hesablama (FINAL DEFENSE)** |
+| **31** | **31_wallet_history.sql** | **Kredit tarixçəsi RPC: filtrlər, tarix aralığı, balance before/after, pagination (FINAL DEFENSE)** |
+| **32** | **32_reports_upgrade.sql** | **Şikayətlər: daxili admin qeydləri, filtrlər, status keçidləri + audit (FINAL DEFENSE)** |
+| **33** | **33_admin_analytics.sql** | **Admin analitikası: KPI + 4 qrafik datası, tarix aralığı (FINAL DEFENSE)** |
+| **34** | **34_report_admin_fixes.sql** | **E2E testlə aşkarlanan PL/pgSQL ad qeyri-müəyyənliklərinin düzəlişi: submit_report (06) + get_reports_admin (32) (PRODUCTION TESDİQLİ)** |
+| **35** | **35_phone_verification.sql** | **Məcburi telefon OTP təsdiqi: user_phones (E.164, +994), save_verified_phone RPC, kredit/dərs qapısı, security_events super-seti (YENİ)** |
+| **36** | **36_admin_phone_access.sql** | **Admin telefon çıxışı: səbəb məcburi, sensitive_access_log audit jurnalı, server-side admin yoxlaması (YENİ)** |
+| **37** | **37_consent_documents.sql** | **Sənəd başına versiyalı razılıqlar + dərs otağı təsdiqi + cookie razılıq qeydləri + qeydiyyat trigger-i (YENİ)** |
+| **38** | **38_pdf_materials.sql** | **PDF materiallar: kind='pdf', fayl sütunları + CHECK-lər, private lesson-files bucket + storage RLS (YENİ)** |
+| **39** | **39_user_feedback.sql** | **Platforma rəyləri: user_feedback (1 istifadəçi=1 rəy), feedback_reports, admin moderasiyası + audit, anon üçün profiles icazəsi (YENİ)** |
+| **40** | **40_disable_phone_gates.sql** | **Telefon OTP qapılarının MÜVƏQQƏTİ ləğvi: lesson_requests RLS (09), respond_to_request (09), set_user_plan (22); user_phones və RPC-lər QALIR — geri qaytarmaq asan (YENİ)** |
 
 ## Deploy
 
 Render statik hostingdən istifadə edir (`npm run build` → `dist/`). SPA deep-link fallback üçün `public/_redirects` və `public/404.html` hazırdır — `/admin`, `/login` kimi birbaşa ünvanlar işləyir. `main` branch-ə push Render-də avtomatik deploy edir.
 
+**TELEFON OTP — MÜVƏQQƏTİ LƏĞV EDİLDİ (miqrasiya 40):** İstifadəçi təlimatı ilə
+SMS provayderi konfiqurasiya olunmadığı üçün telefon OTP qapıları `40_disable_phone_gates.sql`
+vasitəsilə ləğv edilib — dərs və kredit əməliyyatları artıq telefon təsdiyi tələb etmir.
+`user_phones` cədvəli, `phone_is_verified`, `save_verified_phone` və admin RPC-ləri saxlanılıb.
+Yenidən aktivləşdirmək üçün: miqrasiya 35-in 4a/4b/4c bölmələrini təkrar işlət + frontend-də
+telefon UI-ni geri qaytar (git revert). Konfiqurasiya təlimatı: `docs/configuration-guide.md`.
+
 ## Layihə sənədləri
 
 - Ətraflı inkişaf planı: `Of_Course_Inkişaf_Plani.pdf`
+- Konfiqurasiya təlimatı (SMS OTP, cookie, backup): `docs/configuration-guide.md`
+- Hüquqi yoxlama siyahısı (⚖ işarəli maddələr): `docs/legal-review-checklist.md`
 - Miqrasiya siyahısı və test ssenariləri: `src/database/` başlıq şərhləri
+- Production E2E testi (token tələb edir): `scripts/e2e_security_legal.py`

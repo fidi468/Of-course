@@ -108,14 +108,15 @@ export default function AvailabilityCalendar({
     if (!error) setBusy((data ?? []) as unknown as BusySlot[])
   }, [teacherId, cursor, selfView])
 
-  // İlkin yükləmə + ay dəyişdikdə (repo pattern: setState await-dən sonra)
+  // İlkin yükləmə + ay dəyişdikdə (Pattern A — setState effect gövdəsində deyil)
   useEffect(() => {
-    async function reload() {
+    async function start() {
       await Promise.resolve()
       setLoading(true)
-      await Promise.all([loadAvailability(), loadBusy()])
+      void loadAvailability()
+      void loadBusy()
     }
-    void reload()
+    void start()
   }, [loadAvailability, loadBusy])
 
   // Realtime: müsaitlik dərhal; məşğul saatlar üçün dövri yeniləmə
@@ -463,3 +464,4 @@ export default function AvailabilityCalendar({
     </div>
   )
 }
+

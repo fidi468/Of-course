@@ -25,6 +25,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import VideoRoom from '../components/VideoRoom'
 import LessonMaterials from '../components/LessonMaterials'
+import ClassroomWarningModal from '../components/ClassroomWarningModal'
 
 function formatTime(seconds: number): string {
   if (seconds <= 0) return '00:00:00'
@@ -67,6 +68,9 @@ export default function LessonRoom() {
 
   // Materiallar paneli (Feature 1.3)
   const [showMaterials, setShowMaterials] = useState(false)
+
+  // Dərs otağı xəbərdarlığı (Feature 5) — təsdiqləməmiş otaq göstərilmir
+  const [noticeAck, setNoticeAck] = useState(false)
 
   // İştirak təsdiqi (Feature 1.5)
   const [myConfirmed, setMyConfirmed] = useState(false)
@@ -375,6 +379,18 @@ export default function LessonRoom() {
 
   const displayName = user?.user_metadata?.full_name ?? user?.email ?? 'İstifadəçi'
   const avatarUrl = user?.user_metadata?.avatar_url
+
+  // Dərs otağı xəbərdarlığı (Feature 5): versiya + təsdiq vaxtı DB-də;
+  // təsdiq verməmiş istifadəçi otağa (Jitsi-yə) buraxılmır
+  if (!noticeAck) {
+    return (
+      <ClassroomWarningModal
+        userId={user?.id ?? ''}
+        onAcknowledged={() => setNoticeAck(true)}
+        onLeave={handleBackToSessions}
+      />
+    )
+  }
 
   return (
     <div className="flex h-screen flex-col bg-[#1a0a3a]">

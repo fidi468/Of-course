@@ -34,6 +34,15 @@ const DB = {
       credit_balance: 35,
       plan: 'free',
     },
+    {
+      id: 'u2-0000-0000-0000-000000000002',
+      full_name: 'Lalə Əliyeva',
+      bio: null,
+      avatar_url: null as string | null,
+      university: 'ADA Universiteti',
+      credit_balance: 12,
+      plan: 'go',
+    },
   ],
   user_skills: [
     {
@@ -183,6 +192,77 @@ export const captured = {
   lastResetEmail: null as string | null,
 }
 
+// ---- YENİ FUNKSİYALAR ÜÇÜN MOCK DATA (security/legal/UX phase) ----
+const userFeedbackRows = [
+  {
+    id: 1,
+    user_id: 'u2-0000-0000-0000-000000000002',
+    rating: 5,
+    comment: 'Platforma sayəsində gitara öyrəndim, kredit sistemi əladır!',
+    status: 'published',
+    hidden_reason: null,
+    created_at: '2026-12-18T10:00:00Z',
+    author: { id: 'u2', full_name: 'Lalə Əliyeva', avatar_url: null },
+  },
+  {
+    id: 2,
+    user_id: 'u3-0000-0000-0000-000000000003',
+    rating: 4,
+    comment: 'Dərs otaqları rahatdır, rəylər kömək edir.',
+    status: 'published',
+    hidden_reason: null,
+    created_at: '2026-12-19T12:30:00Z',
+    author: { id: 'u3', full_name: 'Elvin Kərimov', avatar_url: null },
+  },
+]
+
+// user_phones: BOŞ → telefon qapısı banneri görünür (smoke test üçün)
+const userPhoneRows: Row[] = []
+
+const documentConsentRows: Row[] = [
+  { user_id: mockUser.id, document_type: 'terms', document_version: '1.1', consent_status: 'accepted' },
+  { user_id: mockUser.id, document_type: 'privacy', document_version: '1.1', consent_status: 'accepted' },
+  { user_id: mockUser.id, document_type: 'community_guidelines', document_version: '1.0', consent_status: 'accepted' },
+]
+
+// classroom_acknowledgments: BOŞ → dərs otağı xəbərdarlığı görünür
+const classroomAckRows: Row[] = []
+
+const lessonMaterialsRows: Row[] = [
+  {
+    id: 9001,
+    lesson_request_id: 9010,
+    author_id: 'a0000000-0000-4000-8000-000000000001',
+    kind: 'note',
+    title: 'Dərs qeydləri',
+    content: 'React hooks əsasları',
+    url: null,
+    homework_done: false,
+    file_path: null,
+    file_name: null,
+    file_size: null,
+    file_mime: null,
+    created_at: '2026-12-15T09:00:00Z',
+  },
+  {
+    id: 9002,
+    lesson_request_id: 9010,
+    author_id: 'a0000000-0000-4000-8000-000000000001',
+    kind: 'pdf',
+    title: 'Prezentasiya',
+    content: '',
+    url: null,
+    homework_done: false,
+    file_path: '9010/9002.pdf',
+    file_name: 'react-essentials.pdf',
+    file_size: 1048576,
+    file_mime: 'application/pdf',
+    created_at: '2026-12-15T09:05:00Z',
+  },
+]
+
+const sensitiveAccessLogRows: Row[] = []
+
 function tableResult(table: string): MockResult {
   switch (table) {
     case 'profiles':
@@ -201,6 +281,23 @@ function tableResult(table: string): MockResult {
       return { data: DB.subscription_plans, error: null }
     case 'notifications':
       return { data: DB.notifications, error: null }
+    // ---- yeni cədvəllər (security/legal/UX phase) ----
+    case 'user_phones':
+      return { data: userPhoneRows, error: null }
+    case 'user_feedback':
+      return { data: userFeedbackRows, error: null }
+    case 'document_consents':
+      return { data: documentConsentRows, error: null }
+    case 'classroom_acknowledgments':
+      return { data: classroomAckRows, error: null }
+    case 'lesson_materials':
+      return { data: lessonMaterialsRows, error: null }
+    case 'feedback_reports':
+      return { data: [], error: null }
+    case 'sensitive_access_log':
+      return { data: sensitiveAccessLogRows, error: null }
+    case 'cookie_consents':
+      return { data: [], error: null }
     default:
       return { data: [], error: null }
   }
@@ -278,9 +375,19 @@ function makeQuery(table: string, result: MockResult): unknown {
   return proxy
 }
 
+// Smoke-test üçün anonim rejim: sessionStorage 'smoke-anon' = '1' → sessiya yoxdur
+// (ana səhifə, qeydiyyat səhifəsi və cookie banner-in qonaq görünüşünü test etmək üçün)
+function smokeAnon(): boolean {
+  try {
+    return sessionStorage.getItem('smoke-anon') === '1'
+  } catch {
+    return false
+  }
+}
+
 const auth = {
   getSession: async () => ({
-    data: { session: { user: mockUser, access_token: 'mock-token' } },
+    data: smokeAnon() ? { session: null } : { session: { user: mockUser, access_token: 'mock-token' } },
     error: null,
   }),
   onAuthStateChange: () => ({
@@ -375,6 +482,54 @@ const supabaseMock = {
         error: null,
       }
     }
+    // ---- yeni RPC-lər (security/legal/UX phase) ----
+    if (fn === 'get_feedback_stats') {
+      return {
+        data: [{ avg_rating: 4.5, total: 2, per_star: { '1': 0, '2': 0, '3': 0, '4': 1, '5': 1 } }],
+        error: null,
+      }
+    }
+    if (fn === 'admin_get_feedback') {
+      return {
+        data: userFeedbackRows.map(r => ({
+          id: r.id,
+          user_id: r.user_id,
+          author_name: (r.author as { full_name: string }).full_name,
+          rating: r.rating,
+          comment: r.comment,
+          status: r.status,
+          hidden_reason: r.hidden_reason,
+          created_at: r.created_at,
+          updated_at: r.created_at,
+          report_count: 0,
+        })),
+        error: null,
+      }
+    }
+    if (fn === 'get_sensitive_access_log') {
+      return { data: sensitiveAccessLogRows, error: null }
+    }
+    if (fn === 'admin_view_user_phone') {
+      sensitiveAccessLogRows.push({
+        id: sensitiveAccessLogRows.length + 1,
+        admin_name: 'Fidan Məmmədova',
+        target_name: 'Lalə Əliyeva',
+        access_type: 'phone_view',
+        reason: 'security_incident',
+        note: null,
+        created_at: new Date().toISOString(),
+      })
+      return { data: '+994501234567', error: null }
+    }
+    if (fn === 'ensure_lesson_room') {
+      return { data: 'of-course-9001-smoke', error: null }
+    }
+    if (fn === 'get_lesson_timing') {
+      return {
+        data: [{ remaining_seconds: 3600, lesson_started_at: null, status: 'accepted' }],
+        error: null,
+      }
+    }
     return { data: null, error: null }
   },
   // Realtime channel mock — chainable .on().subscribe()
@@ -394,6 +549,11 @@ const supabaseMock = {
     from: () => ({
       upload: async () => ({ data: null, error: null }),
       getPublicUrl: () => ({ data: { publicUrl: '' } }),
+      remove: async () => ({ data: null, error: null }),
+      createSignedUrl: async (path: string) => ({
+        data: { signedUrl: `blob:mock-signed-${encodeURIComponent(path)}` , path },
+        error: null,
+      }),
     }),
   },
 } as unknown as SupabaseClient

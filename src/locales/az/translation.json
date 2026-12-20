@@ -3,6 +3,7 @@
     "skills": "Bacarıqlar",
     "requests": "İstəklər",
     "sessions": "Seanslarım",
+    "reviews": "Rəylər",
     "wallet": "Pulqabı",
     "login": "Daxil ol",
     "register": "Qeydiyyat",
@@ -33,7 +34,12 @@
     "addCredits": "Balansı artır",
     "close": "Bağla",
     "back": "Geri",
-    "loginRequired": "Bu səhifəni görmək üçün giriş etməlisiniz."
+    "loginRequired": "Bu səhifəni görmək üçün giriş etməlisiniz.",
+    "edit": "Dəyiş",
+    "delete": "Sil",
+    "cancel": "Ləğv et",
+    "save": "Yadda saxla",
+    "saving": "Saxlanılır..."
   },
   "home": {
     "eyebrow": "Bilik paylaş, birlikdə inkişaf et",
@@ -176,7 +182,11 @@
       "cancelled": "Abunəlik ləğv olundu — Freemium-a keçdin.",
       "priceLine": "{{price}} AZN/ay · hər ay +{{bonus}} saat · {{skills}} aktiv bacarıq",
       "dbMissing": "Abunəlik sistemi üçün bazada \"subscription_plans\" cədvəli hələ yaradılmayıb. Repodakı src/database/22_subscriptions.sql faylını Supabase SQL redaktorunda işlət."
-    }
+    },
+    "dateFrom": "Başlanğıc tarixi",
+    "dateTo": "Bitiş tarixi",
+    "clearDates": "Təmizlə",
+    "balanceBefore": "Əvvəl: {{value}}"
   },
   "notFound": {
     "title": "Səhifə tapılmadı",
@@ -496,8 +506,10 @@
       "created": "Vaxt:",
       "reviewed": "Rəy yazılıb",
       "notReviewed": "Rəy yazılmayıb",
-      "noCredits": "Kredit əməliyyatı yoxdur"
+      "noCredits": "Kredit əməliyyatı yoxdur",
+      "filterDate": "Tarix (GG.AA.İİİİ)"
     },
+    "noDateMatch": "{{date}} tarixinə aid seans yoxdur.",
     "findSkill": "Yeni bacarıq tap",
     "viewInCalendar": "Təqvimdə bax",
     "meetingLink": "Görüş linki",
@@ -673,7 +685,62 @@
     "statTopEvents": "Analitika hadisələri (30 gün)",
     "statNoEvents": "Hələ hadisə yoxdur",
     "statPlans": "Abunəlik paketləri",
-    "statGenerated": "Yeniləndi: {{time}}"
+    "statGenerated": "Yeniləndi: {{time}}",
+    "reportsFilterAllStatuses": "Bütün statuslar",
+    "reportsFilterAllCategories": "Bütün kateqoriyalar",
+    "reportDetails": "Detallar",
+    "internalNotes": "Daxili qeydlər (istifadəçiyə görünmür)",
+    "noNotes": "Qeyd yoxdur",
+    "notePlaceholder": "Daxili qeyd əlavə et...",
+    "markReviewing": "Baxışa götür",
+    "reportStatus": {
+      "pending": "Gözləyir",
+      "reviewing": "Baxılır",
+      "resolved": "Həll edildi",
+      "dismissed": "Rədd edildi"
+    },
+    "feedbackTitle": "İstifadəçi rəyləri (moderasiya)",
+    "feedback": {
+      "filterAll": "Hamısı",
+      "filterPublished": "Yayımlanmış",
+      "filterHidden": "Gizlədilmiş",
+      "empty": "Rəy yoxdur.",
+      "hide": "Gizlət",
+      "publish": "Yayımla",
+      "hideReasonPrompt": "Rəyi gizlətmək üçün səbəb yazın (istifadəçiyə göstərilir):",
+      "hiddenReason": "Gizlədilib",
+      "reportReasons": {
+        "spam": "Spam",
+        "fake": "Saxta",
+        "harassment": "Təhqir",
+        "inappropriate": "Uyğunsuz",
+        "off_topic": "Mövzudan kənar",
+        "other": "Digər"
+      },
+      "reportResolved": "Həll edildi",
+      "reportDismissed": "Əsassız"
+    },
+    "phone": {
+      "viewButton": "Telefon",
+      "modalTitle": "Telefon nömrəsinə baxış",
+      "reasonHint": "Baxış yalnız konkret səbəblə icazəlidir. Seçim və qeyd audit jurnalına yazılır.",
+      "reasons": {
+        "security_incident": "Təhlükəsizlik insidenti",
+        "complaint_investigation": "Şikayət araşdırması",
+        "contact_need": "Əsaslandırılmış əlaqə ehtiyacı"
+      },
+      "notePlaceholder": "Qeyd (istəyə bağlı, maks. 500 simvol)",
+      "viewConfirm": "Nömrəyə bax",
+      "noPhone": "Bu istifadəçinin təsdiqlənmiş telefonu yoxdur.",
+      "loggedNotice": "Bu baxış 'sensitive_access_log' jurnalına yazıldı — adminlər tərəfindən görünür.",
+      "logTitle": "Telefon baxışlarının audit jurnalı",
+      "emptyLog": "Hələ baxış qeydi yoxdur.",
+      "colAdmin": "Baxan admin",
+      "colTarget": "İstifadəçi",
+      "colReason": "Səbəb",
+      "colWhen": "Tarix",
+      "attempt": "cəhd (nömrə yoxdur)"
+    }
   },
   "notifications": {
     "title": "Bildirişlər",
@@ -766,8 +833,21 @@
       "declinedMessage": "Platformamızdan istifadə etmək üçün İstifadə Şərtləri və Məxfilik Siyasəti ilə razılaşmaq tələb olunur. Razı olmadığınız halda qeydiyyatı davam etdirə bilməzsiniz.",
       "backToRegister": "Qeydiyyata qayıt",
       "logout": "Hesabdan çıx",
-      "recordedNotice": "Razılığınız qeydə alındı ✓"
-    }
+      "recordedNotice": "Razılığınız qeydə alındı ✓",
+      "reconfirmTitle": "Sənədlər yeniləndi",
+      "reconfirmMessage": "Hüquqi sənədlərdən bəziləri yenilənib. Davam etmək üçün yeni versiyaları qəbul etməlisiniz.",
+      "updatedBadge": "yeni"
+    },
+    "cookiePolicyTitle": "Cookie Siyasəti",
+    "cookieUpdated": "Son yenilənmə: 20.12.2026",
+    "communityTitle": "İcma Qaydaları",
+    "communityUpdated": "Son yenilənmə: 20.12.2026",
+    "safetyTitle": "Şikayətlər və Təhlükəsizlik Siyasəti",
+    "safetyUpdated": "Son yenilənmə: 20.12.2026",
+    "copyrightTitle": "Müəllif Hüququ və Əqli Mülkiyyət Siyasəti",
+    "copyrightUpdated": "Son yenilənmə: 20.12.2026",
+    "needsReviewBadge": "hüquqi yoxlama",
+    "needsReviewHint": "Bu maddə Azərbaycan qanunvericiliyinə uyğun hüquqi yoxlama tələb edir (docs/legal-review-checklist.md)"
   },
   "theme": {
     "toDark": "Qaranlıq rejim",
@@ -782,7 +862,8 @@
       "note": "Qeyd",
       "link": "Keçid",
       "homework": "Ev tapşırığı",
-      "summary": "Xülasə"
+      "summary": "Xülasə",
+      "pdf": "PDF"
     },
     "done": "Tamamlandı",
     "markDone": "Tamamlandı kimi işarələ",
@@ -795,7 +876,21 @@
     "defaultTitle": "Material",
     "titlePlaceholder": "Başlıq (məs. 1-ci dərs qeydləri)",
     "contentPlaceholder": "Məzmun — qeyd, tapşırıq və ya qısa xülasə yazın",
-    "schemaMissing": "Materiallar bölməsi üçün baza miqrasiyası hələ tətbiq edilməyib."
+    "schemaMissing": "Materiallar bölməsi üçün baza miqrasiyası hələ tətbiq edilməyib.",
+    "pdfErrors": {
+      "notPdfMime": "Yalnız PDF faylları qəbul edilir.",
+      "badSignature": "Faylın məzmunu PDF formatına uyğun deyil.",
+      "tooLarge": "Fayl limitdən böyükdür (maks. {{size}}).",
+      "empty": "Fayl boşdur.",
+      "uploadFailed": "Yükləmə alınmadı — yenidən cəhd edin.",
+      "urlFailed": "Fayl linki yaradıla bilmədi.",
+      "noFile": "PDF faylı seçin."
+    },
+    "pdfHint": "Yalnız PDF · maks. {{size}} · fayl yalnız dərs iştirakçılarına görünür",
+    "previewPdf": "Baxış",
+    "downloadPdf": "Endir",
+    "replacePdf": "Əvəz et",
+    "openInTab": "Yeni tabda aç"
   },
   "availability": {
     "empty": "Müsaitlik əlavə edilməyib. Tələbələrin səni düzgün vaxtda tapması üçün həftə günlərini əlavə et.",
@@ -978,6 +1073,252 @@
     "portfolioTitle": "Portfolio",
     "reviewsTitle": "Rəylər",
     "noReviews": "Hələ rəy yoxdur."
+  },
+  "achievements": {
+    "title": "Nailiyyətlər",
+    "empty": "Nailiyyətlər hələ hazırlanır.",
+    "earned": "Qazanıldı",
+    "newBadge": "Yeni nailiyyət!",
+    "firstLesson": {
+      "title": "İlk dərs",
+      "desc": "İlk dərsini tamamla"
+    },
+    "activeLearner5": {
+      "title": "Aktiv öyrənən",
+      "desc": "5 dərs tamamla"
+    },
+    "consistentLearner10": {
+      "title": "Məqsədli öyrənən",
+      "desc": "10 dərs tamamla"
+    },
+    "firstTeacher": {
+      "title": "İlk müəllim",
+      "desc": "İlk dərsini keç"
+    },
+    "knowledgeSharer5": {
+      "title": "Bilik paylaşan",
+      "desc": "5 dərs keç"
+    },
+    "diligentTeacher10": {
+      "title": "Fədakar müəllim",
+      "desc": "10 dərs keç"
+    },
+    "skillExplorer3": {
+      "title": "Bacarıq kəşfiyyatçısı",
+      "desc": "Profilinə 3 bacarıq əlavə et"
+    },
+    "communityContributor": {
+      "title": "İcma töhfəçisi",
+      "desc": "2 müsbət rəy al (4-5 ulduz)"
+    }
+  },
+  "goals": {
+    "title": "Təlim məqsədlərim",
+    "add": "Məqsəd əlavə et",
+    "edit": "Məqsədi dəyiş",
+    "empty": "Hələ məqsəd yoxdur — ilk təlim məqsədini yarat!",
+    "deadline": "Son tarix",
+    "overdue": "vaxtı keçib",
+    "progressLabel": "Gedişat",
+    "lessonsUnit": "dərs",
+    "markDone": "Tamamlandı",
+    "reopen": "Yenidən aç",
+    "confirmDelete": "Bu məqsədi silmək istədiyindən əminsən?",
+    "titleTooShort": "Başlıq ən azı 3 simvol olmalıdır",
+    "titlePlaceholder": "Məsələn: 5 Python dərsi tamamla",
+    "fieldTitle": "Məqsəd",
+    "fieldDescription": "Təsvir (istəyə bağlı)",
+    "fieldTargetDate": "Son tarix",
+    "fieldTargetLessons": "Dərs sayı"
+  },
+  "report": {
+    "title": "Şikayət et",
+    "reportButton": "Şikayət et",
+    "reporting": "Şikayət olunan",
+    "category": "Kateqoriya",
+    "description": "Təsvir",
+    "descriptionPlaceholder": "Nə baş verdiyini qısaca yaz...",
+    "descriptionHint": "Şikayətin moderasiya komandasına göndərilir (5/saat limiti).",
+    "submit": "Göndər",
+    "success": "Şikayətin göndərildi. Təşəkkür edirik!",
+    "reportedUser": "Şikayət olunan",
+    "reporter": "Şikayət edən",
+    "submittedAt": "Göndərilib",
+    "categories": {
+      "spam": "Spam",
+      "fake_account": "Saxta hesab",
+      "harassment": "Təhqir / təzyiq",
+      "inappropriate_content": "Uyğunsuz məzmun",
+      "scam": "Dolandırıcılıq",
+      "off_platform_payment": "Platformadan kənar ödəniş",
+      "other": "Digər"
+    }
+  },
+  "analytics": {
+    "title": "Analitika",
+    "subtitle": "Platforma statistikası — tarix aralığına görə",
+    "linkButton": "Analitika",
+    "from": "Başlanğıc",
+    "to": "Bitiş",
+    "apply": "Tətbiq et",
+    "activeRange": "Aktiv aralıq",
+    "exportCsv": "CSV yüklə",
+    "notAdmin": "Bu səhifə yalnız admin üçündür.",
+    "emptyChart": "Bu aralıqda məlumat yoxdur",
+    "earned": "Qazanc",
+    "spent": "Xərc",
+    "lessonsTaught": "dərs",
+    "requestsCount": "sorğu",
+    "presets": {
+      "today": "Bu gün",
+      "yesterday": "Dünən",
+      "last7": "Son 7 gün",
+      "last30": "Son 30 gün",
+      "thisMonth": "Bu ay",
+      "prevMonth": "Əvvəlki ay",
+      "thisYear": "Bu il",
+      "allTime": "Hər zaman"
+    },
+    "kpi": {
+      "totalUsers": "Ümumi istifadəçi",
+      "newUsers": "Yeni istifadəçi",
+      "activeUsers": "Aktiv istifadəçi",
+      "completedLessons": "Tamamlanan dərs",
+      "totalRequests": "Ümumi sorğu",
+      "creditsEarned": "Qazanılan kredit",
+      "creditsSpent": "Xərclənən kredit",
+      "completionRate": "Tamamlanma nisbəti"
+    },
+    "charts": {
+      "userGrowth": "İstifadəçi artımı",
+      "lessonActivity": "Dərs aktivliyi",
+      "creditEconomy": "Kredit iqtisadiyyatı",
+      "popularSkills": "Populyar bacarıqlar"
+    }
+  },
+  "phone": {
+    "title": "Telefon təsdiqi",
+    "intro": "Hesabınızın tam aktivləşməsi üçün Azərbaycan (+994) mobil nömrənizi SMS kodu ilə təsdiqləyin. Nömrəniz profildə göstərilmir.",
+    "numberLabel": "Mobil nömrə",
+    "sendCode": "SMS kodu göndər",
+    "codeLabel": "6 rəqəmli SMS kodu",
+    "verify": "Təsdiqlə",
+    "changeNumber": "Nömrəni dəyiş",
+    "resend": "Kodu yenidən göndər",
+    "resendIn": "Yenidən göndər: {{seconds}}s",
+    "codeSent": "{{phone}} nömrəsinə 6 rəqəmli kod göndərildi.",
+    "doneTitle": "Nömrə təsdiqləndi",
+    "doneText": "Hesabınız tam aktivləşdi. Artıq dərs və kredit əməliyyatlarını aparabilirsiniz.",
+    "privacyNote": "Nömrəniz yalnız təsdiq və təhlükəsizlik məqsədilə saxlanılır; yalnız səlahiyyətli admin, qeydə alınmaqla baxa bilər (Məxfilik Siyasəti).",
+    "gateBanner": "Telefon nömrəniz hələ təsdiqlənməyib — dərs və kredit əməliyyatları üçün nömrənizi təsdiqləyin.",
+    "gateButton": "Nömrəni təsdiqlə",
+    "postRegisterNotice": "Növbəti girişdə telefon nömrənizi təsdiqləyə bilərsiniz.",
+    "verifiedNotice": "Telefon nömrəniz təsdiqləndi.",
+    "errors": {
+      "providerMissing": "SMS provayderi hələ konfiqurasiya olunmayıb. Zəhmət olmasa bir azdan yenidən cəhd edin və ya dəstəkə yazın.",
+      "inUse": "Bu nömrə başqa hesaba bağlıdır.",
+      "rateLimited": "Çox çox cəhd etdiniz — bir azdan sonra yenidən yoxlayın.",
+      "badCode": "Kod yanlışdır. Yenidən yazın və ya yenidən göndərin.",
+      "expired": "Kodun vaxtı bitib — yeni kod göndərin.",
+      "network": "Şəbəkə xətası. İnternet bağlantınızı yoxlayın.",
+      "unknown": "Gözlənilməyən xəta baş verdi. Yenidən cəhd edin."
+    },
+    "inputErrors": {
+      "empty": "Nömrə daxil edin.",
+      "too_short": "Nömrə qısadır — 9 rəqəm olmalıdır (məs. 50 123 45 67).",
+      "too_long": "Nömrə uzundur — 9 rəqəm olmalıdır.",
+      "bad_prefix": "Yalnız Azərbaycan mobil operatorları qəbul edilir: 50, 51, 55, 70, 77, 99.",
+      "invalid_chars": "Nömrə yalnız rəqəmlərdən ibarət olmalıdır."
+    }
+  },
+  "cookies": {
+    "bannerTitle": "Cookie razılığı",
+    "bannerText": "Saytın işləməsi üçün zəruri kukilərdən, seçimlərinizi xatırlamaq üçün funksional, istifadə statistikası üçün analitik kukilərdən istifadə edirik. Zəruri olmayanlar yalnız razılığınızla aktivləşir.",
+    "policyLink": "Cookie Siyasəti",
+    "changeLater": "Seçimi dəyiş",
+    "acceptAll": "Bütün kukiləri qəbul et",
+    "essentialOnly": "Yalnız zəruri kukilər",
+    "customize": "Seçimlərimi tənzimlə",
+    "saveChoices": "Seçimlərimi yadda saxla",
+    "settingsTitle": "Cookie tənzimləmələri",
+    "settingsIntro": "Hansı kateqoriyaların aktiv olduğunu seçin. Zəruri kukilər deaktiv edilə bilməz — sessiya və təhlükəsizlik üçün lazımdır.",
+    "settingsFooter": "Hər kateqoriyanın nə üçün istifadə olunduğunu oxumaq üçün:",
+    "alwaysOn": "həmişə aktiv",
+    "versionNote": "Razılıq versiyası: v{{version}}",
+    "lastUpdated": "Son dəyişiklik: {{date}}",
+    "footerSettings": "Cookie tənzimləmələri",
+    "categories": {
+      "essential": "Zəruri (Essential)",
+      "functional": "Funksional",
+      "analytics": "Analitik"
+    },
+    "categoriesDesc": {
+      "essential": "Giriş sessiyası, təhlükəsizlik yoxlamaları və razılıq qeydi — deaktiv edilə bilməz.",
+      "functional": "Dil, tema seçimi, Bilo irəliləyişi, bildiriş üstünlükləri.",
+      "analytics": "Saytın hansı bölmələrin istifadə olunduğunu anonim ölçmək — şəxsi məlumat yoxdur."
+    }
+  },
+  "classroomWarning": {
+    "title": "Dərs otağı haqqında bildiriş",
+    "text": "Of Course platforması istifadəçilər arasında keçirilən dərslərin və dərs otaqlarında aparılan söhbətlərin bütün məzmununa nəzarət etmir. İstifadəçilər öz davranışlarına, paylaşdıqları məlumatlara və müəllif hüquqlarına riayət etməyə görə məsuliyyət daşıyırlar. Platformanın təhlükəsizlik, şikayətlərin araşdırılması və qanuni öhdəlikləri qüvvədə qalır.",
+    "confirmNote": "Təsdiqləməkdən imtina etsəniz otağa daxil ola bilməzsiniz. Bildiriş qəbul edilərkən tarix qeydə alınır.",
+    "agree": "Bildirişlə tanış oldum, razıyam",
+    "leave": "Otağı tərk et"
+  },
+  "dateFilter": {
+    "any": "Bütün tarixlər",
+    "clear": "Təmizlə",
+    "today": "Bu gün",
+    "prevMonth": "Əvvəlki ay",
+    "nextMonth": "Növbəti ay",
+    "dow": {
+      "0": "B.e",
+      "1": "B",
+      "2": "Ç.a",
+      "3": "Ç",
+      "4": "C.a",
+      "5": "C",
+      "6": "Ş"
+    }
+  },
+  "reviews": {
+    "title": "İstifadəçi rəyləri",
+    "subtitle": "Platformanı istifadə edənlər haqqında nə düşünür? Öz təcrübəni paylaş!",
+    "homeTitle": "İstifadəçilər nə deyir",
+    "homeSubtitle": "ortalama qiymətləndirmə",
+    "seeAll": "Bütün rəylərə bax",
+    "totalCount": "{{count}} rəy",
+    "sort": {
+      "new": "Yenidən köhnəyə",
+      "old": "Köhnədən yeniye"
+    },
+    "write": "Rəy yaz",
+    "formTitle": "Platforma rəyi yaz",
+    "editTitle": "Rəyini redaktə et",
+    "editMine": "Redaktə et",
+    "deleteMine": "Sil",
+    "needRating": "Zəhmət olmasa 1-5 ulduz seçin.",
+    "placeholder": "Platformadakı təcrübəni qısaca yaz... (istəyə bağlı)",
+    "toConfirm": "Davam et",
+    "confirmTitle": "Rəyini yoxla və təsdiqlə",
+    "confirm": "Rəyi göndər",
+    "loginToWrite": "Rəy yazmaq üçün daxil ol:",
+    "empty": "Hələ rəy yoxdur. İlk rəyi sən yaz!",
+    "report": "Şikayət et",
+    "reportTitle": "Rəyi şikayət et",
+    "reportPlaceholder": "Əlavə izah (istəyə bağlı)",
+    "reportSubmit": "Göndər",
+    "reportDoneTitle": "Şikayət göndərildi",
+    "reportDoneText": "Moderatorlar ən qısa vaxtda baxacaq. Təşəkkür edirik!",
+    "reportReasons": {
+      "spam": "Spam / reklam",
+      "fake": "Saxta rəy",
+      "harassment": "Təhqiredici məzmun",
+      "inappropriate": "Uyğunsuz məzmun",
+      "off_topic": "Mövzudan kənar",
+      "other": "Digər"
+    },
+    "hiddenNotice": "Rəyiniz moderator tərəfindən gizlədilib"
   },
   "cookie": {
     "title": "Cookie razılığı",

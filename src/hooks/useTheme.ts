@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useSyncExternalStore } from 'react'
+import { gatedGetItem, gatedSetItem } from '../lib/consent'
 
 const STORAGE_KEY = 'theme'
 const LEGACY_KEY = 'ofcourse-theme'
@@ -18,7 +19,9 @@ type Theme = 'light' | 'dark'
 
 function readStoredTheme(): Theme {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
+    // Funksional kateqoriya (Cookie Siyasəti): razılıq yoxdursa köhnə
+    // disk seçimi OXUNMUR — standart aydın rejim
+    const saved = gatedGetItem('functional', STORAGE_KEY)
     if (saved === 'dark' || saved === 'light') return saved
 
     // Köhnə (cookie razılıq) açarı — sessiya → davamlı yaddaş ardıcıllığı ilə
@@ -51,7 +54,8 @@ function setThemeInternal(next: Theme) {
   currentTheme = next
   applyToDom(currentTheme)
   try {
-    localStorage.setItem(STORAGE_KEY, next)
+    // Funksional: razılıq yoxdursa yalnız sessiya-yaddaşı (diskə yazılmır)
+    gatedSetItem('functional', STORAGE_KEY, next)
   } catch {
     // saxlanmasa belə UI cari sessiyada dəyişir
   }

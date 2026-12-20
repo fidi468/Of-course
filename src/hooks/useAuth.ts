@@ -1,8 +1,12 @@
-
 import { useEffect, useState } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabaseClient'
 import type { LegalConsentPayload } from '../lib/legal'
+
+export type RegistrationConsentPayload = {
+  legal_consent: LegalConsentPayload
+  document_consents: Array<{ type: string; version: string; accepted_at: string }>
+}
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null)
@@ -35,7 +39,8 @@ export function useAuth() {
     email: string,
     password: string,
     full_name: string,
-    legalConsent?: LegalConsentPayload
+    legalConsent?: LegalConsentPayload,
+    consent?: RegistrationConsentPayload
   ) =>
     supabase.auth.signUp({
       email,
@@ -44,8 +49,9 @@ export function useAuth() {
         data: {
           full_name,
           // Hüquqi razılıq (Feature 3) — handle_new_user trigger-i bunu
-          // user_legal_consents cədvəlinə yazır
+          // user_legal_consents + document_consents cədvəllərinə yazır
           ...(legalConsent ? { legal_consent: legalConsent } : {}),
+          ...(consent ? { document_consents: consent.document_consents } : {}),
         },
       },
     })

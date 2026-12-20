@@ -8,6 +8,8 @@ import LessonMaterials from '../components/LessonMaterials'
 import CrowAvatar from '../components/CrowAvatar'
 import { formatDayMonthYear, formatTimeHM, formatTimeRange } from '../lib/azDate'
 import { downloadIcs, openGoogleCalendar } from '../lib/calendarExport'
+import SingleDateFilter from '../components/SingleDateFilter'
+import { dayRange } from '../lib/dateFilter'
 
 /**
  * Seanslarım — planlaşdırılan və tamamlanan dərs SEANSLARI.
@@ -156,6 +158,13 @@ function fetchHistory(userId: string) {
     .order('created_at', { ascending: false })
 }
 
+// Tək tarix filtri üçün GG.AA.İİİİ formatı (Feature 7)
+function formatFilterDate(d: Date): string {
+  const dd = String(d.getDate()).padStart(2, '0')
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  return `${dd}.${mm}.${d.getFullYear()}`
+}
+
 function Sessions() {
   const { user } = useAuth()
   const { t, i18n } = useTranslation()
@@ -179,6 +188,9 @@ function Sessions() {
   // İştirak təsdiqi — dərs ID → təsdiq siyahısı
   const [attendance, setAttendance] = useState<Map<number, AttendanceConf[]>>(new Map())
   const [confirmingId, setConfirmingId] = useState<number | null>(null)
+
+  // Tək tarix filtri (Feature 7) — GG.AA.İİİİ, hər iki tabda görünür
+  const [dateFilter, setDateFilter] = useState<Date | null>(null)
 
   // Tarixçə
   const [historyRows, setHistoryRows] = useState<HistoryRow[] | null>(null)
@@ -357,14 +369,16 @@ function Sessions() {
   }, [copiedId])
 
   const upcoming = sessions
-    .filter(session => session.status === 'pending' || session.status === 'accepted')
+    .filter(session => (session.status === 'pending' || session.status === 'accepted') && matchesDateFilter(session))
     .sort((a, b) => {
       if (!a.scheduled_at) return 1
       if (!b.scheduled_at) return -1
       return a.scheduled_at.localeCompare(b.scheduled_at)
     })
 
-  const past = sessions.filter(session => session.status === 'completed')
+  const past = sessions.filter(
+    session => session.status === 'completed' && matchesDateFilter(session)
+  )
 
   // Növbəti seans — sidebar üçün
   const nextSession = useMemo(() => {
@@ -380,6 +394,16 @@ function Sessions() {
         .sort((a, b) => (a.scheduled_at ?? '').localeCompare(b.scheduled_at ?? ''))[0] ?? null
     )
   }, [sessions, nowTs])
+
+  /* Tək tarix filtrinə uyğunluq — LOKAL gün aralığı ilə (saat qurşağı düzgün) */
+  function matchesDateFilter(row: { scheduled_at: string | null; completed_at: string | null }) {
+    if (!dateFilter) return true
+    const ts = row.scheduled_at ?? row.completed_at
+    if (!ts) return false
+    const { start, end } = dayRange(dateFilter)
+    const d = new Date(ts)
+    return d >= start && d < end
+  }
 
   // "Bu ay" statistikası — tamamlanan seanslar üzrə
   const monthStats = useMemo(() => {
@@ -409,6 +433,7 @@ function Sessions() {
     if (historyStatusFilter !== 'all' && row.status !== historyStatusFilter) return false
     if (historyRoleFilter === 'teacher' && row.teacher_id !== user?.id) return false
     if (historyRoleFilter === 'student' && row.requester_id !== user?.id) return false
+    if (!matchesDateFilter(row)) return false
     return true
   })
 
@@ -1173,6 +1198,14 @@ function Sessions() {
           </button>
         </div>
 
+        {/* Tək tarix filtri (Feature 7) — hər iki tabda görünür */}
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <label htmlFor="single-date-filter" className="text-sm font-medium text-[var(--text-secondary)]">
+            {t('sessions.history.filterDate')}:
+          </label>
+          <SingleDateFilter value={dateFilter} onChange={setDateFilter} />
+        </div>
+
         {noticeMessage && (
           <div
             role="status"
@@ -1215,19 +1248,27 @@ function Sessions() {
 
                   {upcoming.length === 0 ? (
                     <div className="of-soft mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-10 text-center">
-                      <p className="text-sm text-[var(--text-secondary)]">
-                        {t('sessions.emptyScheduledPre')}{' '}
-                        <Link
-                          to="/skills"
-                          className="font-semibold text-[var(--primary)] underline"
-                        >
-                          {t('nav.skills')}
-                        </Link>{' '}
-                        {t('sessions.emptyScheduledPost')}
-                      </p>
-                      <Link to="/skills" className="of-btn of-btn-primary h-10 px-5 text-sm">
-                        {t('requests.emptyAction')}
-                      </Link>
+                      {dateFilter ? (
+                        <p className="text-sm text-[var(--text-secondary)]">
+                          {t('sessions.noDateMatch', { date: formatFilterDate(dateFilter) })}
+                        </p>
+                      ) : (
+                        <>
+                          <p className="text-sm text-[var(--text-secondary)]">
+                            {t('sessions.emptyScheduledPre')}{' '}
+                            <Link
+                              to="/skills"
+                              className="font-semibold text-[var(--primary)] underline"
+                            >
+                              {t('nav.skills')}
+                            </Link>{' '}
+                            {t('sessions.emptyScheduledPost')}
+                          </p>
+                          <Link to="/skills" className="of-btn of-btn-primary h-10 px-5 text-sm">
+                            {t('requests.emptyAction')}
+                          </Link>
+                        </>
+                      )}
                     </div>
                   ) : (
                     <div className="mt-4 flex flex-col gap-4">

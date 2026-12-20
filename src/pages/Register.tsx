@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
@@ -8,7 +7,7 @@ import { authErrorKey } from '../lib/authErrors'
 import { logEvent } from '../lib/analytics'
 import Turnstile from '../components/Turnstile'
 import LegalConsentModal from '../components/LegalConsentModal'
-import { TERMS_VERSION, PRIVACY_VERSION, buildConsentPayload } from '../lib/legal'
+import { buildConsentPayload } from '../lib/legal'
 
 function Register() {
   const { signUp } = useAuth()
@@ -33,11 +32,13 @@ function Register() {
 
     try {
       // Razılıq metadata ilə göndərilir → trigger DB-yə yazır (audit qeydi)
+      const consent = buildConsentPayload(i18n.resolvedLanguage ?? 'az')
       const result = await signUp(
         email.trim(),
         password,
         fullName.trim(),
-        buildConsentPayload(i18n.resolvedLanguage ?? 'az')
+        consent.legal_consent,
+        consent
       )
 
       if (result.error) {
@@ -50,9 +51,7 @@ function Register() {
         setError(t('errors.alreadyRegistered'))
       } else {
         // Uğurlu qeydiyyat + razılığın qeydə alındığı kiçik təsdiq (Feature 3.2)
-        setMessage(
-          `${t('register.success')} ${t('legal.consent.recordedNotice')}`
-        )
+        setMessage(`${t('register.success')} ${t('legal.consent.recordedNotice')}`)
         // Analitika: sign_up (İnkişaf Planı IX)
         void logEvent('sign_up')
       }
@@ -177,16 +176,20 @@ function Register() {
               />
             </div>
 
-            {/* Hüquqi razılıq — İstifadə şərtləri və Məxfilik siyasəti.
-                Qeydiyyat düyməsi basılanda LegalConsentModal açılır (Feature 3). */}
+            {/* Hüquqi razılıq — İstifadə şərtləri, Məxfilik siyasəti və
+                İcma Qaydaları. Qeydiyyat düyməsi basılanda LegalConsentModal açılır. */}
             <p className="text-[11px] leading-4 text-[#4a3a6b]">
               {t('register.termsRequired')}{' '}
               <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#9225d8] hover:underline">
                 {t('legal.termsTitle')}
-              </a>{' '}
-              və{' '}
+              </a>
+              {', '}
               <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#9225d8] hover:underline">
                 {t('legal.privacyTitle')}
+              </a>
+              {' və '}
+              <a href="/community-guidelines" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#9225d8] hover:underline">
+                {t('legal.communityTitle')}
               </a>
             </p>
 
@@ -252,8 +255,6 @@ function Register() {
       {showConsent && (
         <LegalConsentModal
           mode="register"
-          termsVersion={TERMS_VERSION}
-          privacyVersion={PRIVACY_VERSION}
           onAgree={() => {
             setShowConsent(false)
             void doRegister()
@@ -261,6 +262,7 @@ function Register() {
           onDecline={() => setShowConsent(false)}
         />
       )}
+
     </main>
   )
 }

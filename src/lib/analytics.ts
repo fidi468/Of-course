@@ -10,6 +10,7 @@
  */
 
 import { supabase } from './supabaseClient'
+import { hasConsent } from './consent'
 
 export type AnalyticsEvent =
   | 'sign_up'
@@ -20,6 +21,11 @@ export type AnalyticsEvent =
   | 'calendar_add'
 
 export async function logEvent(event: AnalyticsEvent, metadata?: Record<string, unknown>) {
+  // ANALİTİK KATEQORİYA QAPISI (Feature 4): razılıq verilməyibsə heç bir
+  // hadisə yazılmır — qeyri-zəruri kukilər/analitika razılıqdan əvvəl
+  // aktivləşmir.
+  if (!hasConsent('analytics')) return
+
   try {
     await supabase.rpc('log_app_event', {
       p_event_name: event,
