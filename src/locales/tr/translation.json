@@ -671,7 +671,15 @@
       "skill_proposal_approved": "Beceri önerin onaylandı — artık listede",
       "skill_proposal_rejected": "Beceri önerin reddedildi",
       "achievement_earned": "Yeni bir başarı kazandın — profilinde gör"
-    }
+    },
+    "pageTitle": "Bildirimler",
+    "allRead": "Tüm bildirimler okundu",
+    "tabAll": "Tümü",
+    "tabUnread": "Okunmamış",
+    "noUnread": "Okunmamış bildirim yok",
+    "refresh": "Yenile",
+    "viewAll": "Tüm bildirimler",
+    "clickHint": "Bildirime tıkla — ilgili sayfaya gidilir"
   },
   "calendar": {
     "title": "Takvim",
@@ -922,5 +930,22 @@
     "portfolioTitle": "Portfolyo",
     "reviewsTitle": "Yorumlar",
     "noReviews": "Henüz yorum yok."
+  },
+  "cookie": {
+    "title": "Çerez izni",
+    "message": "Site yalnızca zorunlu çerezleri kullanır; tema ve dil gibi tercihler yalnızca onayınla kaydedilir. Ayrıntılar:",
+    "necessaryNote": "Dikkat: «Yalnızca gerekli» seçtiğinde tema ve dil seçimlerin KALICI olarak saklanmaz — her yeni ziyarette site standart açık temada, Azerbaycan dilinde açılır. Seçimin yalnızca bu oturum için saklanır.",
+    "acceptAll": "Tümünü kabul et",
+    "necessaryOnly": "Yalnızca gerekli"
+  },
+  "video": {
+    "daily": {
+      "connecting": "Daily odasına bağlanılıyor...",
+      "videoError": "Video oda hatası",
+      "error": "Video oturumu başlatılamadı — kısa süre sonra tekrar dene",
+      "notConfigured": "Daily henüz yapılandırılmadı (DAILY_API_KEY tanımlı değil). Jitsi ana sağlayıcı olarak çalışıyor — yöneticiyle iletişime geç.",
+      "denied": "Bu ders odasına erişimin yok",
+      "roomTitle": "Daily ders odası"
+    }
   }
 }

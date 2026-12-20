@@ -671,7 +671,15 @@
       "skill_proposal_approved": "Bacarıq təklifin təsdiqləndi — artıq siyahıdadır",
       "skill_proposal_rejected": "Bacarıq təklifin rədd edildi",
       "achievement_earned": "Yeni nailiyyət qazandın — profildə bax"
-    }
+    },
+    "pageTitle": "Bildirişlər",
+    "allRead": "Bütün bildirişlər oxunub",
+    "tabAll": "Hamısı",
+    "tabUnread": "Oxunmamış",
+    "noUnread": "Oxunmamış bildiriş yoxdur",
+    "refresh": "Yenilə",
+    "viewAll": "Bütün bildirişlər",
+    "clickHint": "Bildirişə kliklə — bağlı səhifəyə keçid ediləcək"
   },
   "calendar": {
     "title": "Təqvim",
@@ -923,5 +931,22 @@
     "portfolioTitle": "Portfolio",
     "reviewsTitle": "Rəylər",
     "noReviews": "Hələ rəy yoxdur."
+  },
+  "cookie": {
+    "title": "Cookie razılığı",
+    "message": "Sayt zəruri cookie-lərdən istifadə edir; tema və dil seçimi kimi üstünlüklər yalnız sənin razılığınla qeydə alınır. Ətraflı:",
+    "necessaryNote": "Diqqət: “Yalnız zəruri” seçəndə tema və dil seçimlərin DAVAMLI yadda saxlanmayacaq — hər yeni girişdə sayt standart aydın rejimdə, Azərbaycan dilində açılır. Seçimin yalnız bu sessiya üçün saxlanılır.",
+    "acceptAll": "Hamısını qəbul et",
+    "necessaryOnly": "Yalnız zəruri"
+  },
+  "video": {
+    "daily": {
+      "connecting": "Daily otağına qoşulur...",
+      "videoError": "Video otaq xətası",
+      "error": "Video sessiya alınmadı — bir azdan yenidən cəhd et",
+      "notConfigured": "Daily hələ konfiqurasiya edilməyib (DAILY_API_KEY təyin olunmayıb). Jitsi əsas provayder kimi işləyir — admin ilə əlaqə saxla.",
+      "denied": "Bu dərs otağına icazən yoxdur",
+      "roomTitle": "Daily dərs otağı"
+    }
   }
 }

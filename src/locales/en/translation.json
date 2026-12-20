@@ -671,7 +671,15 @@
       "skill_proposal_approved": "Your skill proposal was approved — it is now in the list",
       "skill_proposal_rejected": "Your skill proposal was rejected",
       "achievement_earned": "You earned a new achievement — see your profile"
-    }
+    },
+    "pageTitle": "Notifications",
+    "allRead": "All notifications read",
+    "tabAll": "All",
+    "tabUnread": "Unread",
+    "noUnread": "No unread notifications",
+    "refresh": "Refresh",
+    "viewAll": "All notifications",
+    "clickHint": "Click a notification to go to the related page"
   },
   "calendar": {
     "title": "Calendar",
@@ -922,5 +930,22 @@
     "portfolioTitle": "Portfolio",
     "reviewsTitle": "Reviews",
     "noReviews": "No reviews yet."
+  },
+  "cookie": {
+    "title": "Cookie consent",
+    "message": "The site uses strictly necessary cookies; preferences such as theme and language are stored only with your consent. Details:",
+    "necessaryNote": "Please note: choosing “Only necessary” means your theme and language selections are NOT stored permanently — on every new visit the site opens in the default light theme and Azerbaijani language. Your selection is kept for this session only.",
+    "acceptAll": "Accept all",
+    "necessaryOnly": "Only necessary"
+  },
+  "video": {
+    "daily": {
+      "connecting": "Connecting to Daily room...",
+      "videoError": "Video room error",
+      "error": "Could not start the video session — please try again shortly",
+      "notConfigured": "Daily is not configured yet (DAILY_API_KEY missing). Jitsi remains the primary provider — please contact the admin.",
+      "denied": "You do not have access to this lesson room",
+      "roomTitle": "Daily lesson room"
+    }
   }
 }
