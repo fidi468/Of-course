@@ -143,6 +143,15 @@ td {
   background: var(--bg-soft);
 }
 
+/* 50% uğur fonu — "Tamamlandı" dərs bloklarında (təqvim) */
+.bg-success-50 {
+  background: color-mix(in srgb, var(--success-bg) 50%, transparent);
+}
+
+[data-theme="dark"] .bg-success-50 {
+  background: color-mix(in srgb, var(--success-bg) 50%, transparent);
+}
+
 /* Düymələr */
 .of-btn {
   display: inline-flex;

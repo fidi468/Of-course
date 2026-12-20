@@ -32,6 +32,17 @@ export const AZ_WEEKDAYS_SHORT = [
   'Baz',
 ] as const
 
+/** Bazar ertəsindən başlayan tam həftə günü adları */
+export const AZ_WEEKDAYS_LONG = [
+  'Bazar ertəsi',
+  'Çərşənbə axşamı',
+  'Çərşənbə',
+  'Cümə axşamı',
+  'Cümə',
+  'Şənbə',
+  'Bazar',
+] as const
+
 export const DATE_LOCALES: Record<string, string> = {
   az: 'az-AZ',
   en: 'en-GB',
