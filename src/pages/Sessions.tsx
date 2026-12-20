@@ -1176,7 +1176,7 @@ function Sessions() {
         {noticeMessage && (
           <div
             role="status"
-            className="of-chip of-chip-warning mt-5 w-full justify-start !rounded-xl !text-sm"
+            className="of-banner of-banner-warning mt-5"
           >
             {noticeMessage}
           </div>
@@ -1189,7 +1189,7 @@ function Sessions() {
         ) : view === 'sessions' ? (
           <>
             {pageError && (
-              <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
+              <div role="alert" className="of-banner of-banner-danger mt-5">
                 {pageError}
               </div>
             )}
@@ -1332,7 +1332,7 @@ function Sessions() {
           /* TARİXÇƏ (Feature 1.4) — tamamlanan + ləğv edilmiş seanslar */
           <>
             {historyError && (
-              <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
+              <div role="alert" className="of-banner of-banner-danger mt-5">
                 {historyError}
               </div>
             )}
@@ -1343,21 +1343,21 @@ function Sessions() {
                 <button
                   onClick={() => setHistoryStatusFilter('all')}
                   aria-pressed={historyStatusFilter === 'all'}
-                  className={`of-tab !text-[13px] ${historyStatusFilter === 'all' ? 'of-tab-active' : ''}`}
+                  className={`of-tab of-tab-sm ${historyStatusFilter === 'all' ? 'of-tab-active' : ''}`}
                 >
                   {t('sessions.history.filterAll')}
                 </button>
                 <button
                   onClick={() => setHistoryStatusFilter('completed')}
                   aria-pressed={historyStatusFilter === 'completed'}
-                  className={`of-tab !text-[13px] ${historyStatusFilter === 'completed' ? 'of-tab-active' : ''}`}
+                  className={`of-tab of-tab-sm ${historyStatusFilter === 'completed' ? 'of-tab-active' : ''}`}
                 >
                   {t('requests.statusCompleted')}
                 </button>
                 <button
                   onClick={() => setHistoryStatusFilter('cancelled')}
                   aria-pressed={historyStatusFilter === 'cancelled'}
-                  className={`of-tab !text-[13px] ${historyStatusFilter === 'cancelled' ? 'of-tab-active' : ''}`}
+                  className={`of-tab of-tab-sm ${historyStatusFilter === 'cancelled' ? 'of-tab-active' : ''}`}
                 >
                   {t('requests.statusCancelled')}
                 </button>
@@ -1368,21 +1368,21 @@ function Sessions() {
                 <button
                   onClick={() => setHistoryRoleFilter('all')}
                   aria-pressed={historyRoleFilter === 'all'}
-                  className={`of-tab !text-[13px] ${historyRoleFilter === 'all' ? 'of-tab-active' : ''}`}
+                  className={`of-tab of-tab-sm ${historyRoleFilter === 'all' ? 'of-tab-active' : ''}`}
                 >
                   {t('sessions.history.filterAll')}
                 </button>
                 <button
                   onClick={() => setHistoryRoleFilter('teacher')}
                   aria-pressed={historyRoleFilter === 'teacher'}
-                  className={`of-tab !text-[13px] ${historyRoleFilter === 'teacher' ? 'of-tab-active' : ''}`}
+                  className={`of-tab of-tab-sm ${historyRoleFilter === 'teacher' ? 'of-tab-active' : ''}`}
                 >
                   {t('sessions.roleTeacher')}
                 </button>
                 <button
                   onClick={() => setHistoryRoleFilter('student')}
                   aria-pressed={historyRoleFilter === 'student'}
-                  className={`of-tab !text-[13px] ${historyRoleFilter === 'student' ? 'of-tab-active' : ''}`}
+                  className={`of-tab of-tab-sm ${historyRoleFilter === 'student' ? 'of-tab-active' : ''}`}
                 >
                   {t('sessions.roleStudent')}
                 </button>

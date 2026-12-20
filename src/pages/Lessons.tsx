@@ -361,7 +361,7 @@ function Lessons() {
         </header>
 
         {pageError && (
-          <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
+          <div role="alert" className="of-banner of-banner-danger mt-5">
             {pageError}
           </div>
         )}

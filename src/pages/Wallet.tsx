@@ -325,7 +325,7 @@ function Wallet() {
         <aside className="space-y-4">
 
           {/* Cari balans */}
-          <div className="rounded-2xl bg-gradient-to-br from-[#321078] via-[#6214b6] to-[#9225d5] p-6 text-white shadow-lg sm:p-7">
+          <div className="of-grad-card p-6 shadow-lg sm:p-7">
             <p className="text-sm text-purple-100">
               {t('wallet.balanceLabel')}
             </p>

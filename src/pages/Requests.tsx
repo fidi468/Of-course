@@ -286,7 +286,7 @@ function Requests() {
 
         {/* Header — sola hizalı */}
         <header>
-          <span className="of-chip of-chip-info !py-2 !px-4 !text-[13px]">
+          <span className="of-chip of-chip-info">
             {t('requests.eyebrow')}
           </span>
 
@@ -358,13 +358,13 @@ function Requests() {
 
         {/* Mesajlar */}
         {successMessage && (
-          <div className="of-chip of-chip-success mt-5 w-full justify-start !rounded-xl !text-sm">
+          <div role="status" className="of-banner of-banner-success mt-5">
             ✓ {successMessage}
           </div>
         )}
 
         {actionError && (
-          <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
+          <div role="alert" className="of-banner of-banner-danger mt-5">
             {actionError}
           </div>
         )}
@@ -376,7 +376,7 @@ function Requests() {
               {t('requests.loading')}
             </div>
           ) : pageError ? (
-            <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
+            <div role="alert" className="of-banner of-banner-danger mt-5">
               {t('requests.loadFailed', { message: pageError })}
             </div>
           ) : visibleRequests.length === 0 ? (
