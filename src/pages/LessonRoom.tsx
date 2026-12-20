@@ -23,7 +23,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useLessonRoom } from '../hooks/useLessonRoom'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
-import JitsiMeet from '../components/JitsiMeet'
+import VideoRoom from '../components/VideoRoom'
 import LessonMaterials from '../components/LessonMaterials'
 
 function formatTime(seconds: number): string {
@@ -444,9 +444,11 @@ export default function LessonRoom() {
         </div>
       </header>
 
-      {/* Video area — JitsiMeet tam ekran */}
+      {/* Video area — VideoRoom (provayder seçici): default JitsiMeet,
+          test rejimində DailyRoom (UX #5) */}
       <div className="flex-1 overflow-hidden p-2">
-        <JitsiMeet
+        <VideoRoom
+          requestId={lessonRequest.id}
           roomName={roomName}
           displayName={displayName}
           avatarUrl={avatarUrl}

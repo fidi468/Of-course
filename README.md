@@ -14,7 +14,7 @@ Gənclərin bilik və bacarıqlarını paylaşmasını asanlaşdıran, kredit ə
 | Frontend | React 19 + TypeScript + Vite |
 | Dizayn | Tailwind CSS 4 |
 | Backend | Supabase (PostgreSQL, Auth, RLS, RPC, pg_cron) |
-| Video dərslər | Jitsi Meet |
+| Video dərslər | Jitsi Meet (əsas) + Daily.co (test provayderi) |
 | İnsan yoxlanışı | Cloudflare Turnstile |
 | Hosting | Render (statik, SPA fallback) |
 
@@ -30,7 +30,9 @@ Gənclərin bilik və bacarıqlarını paylaşmasını asanlaşdıran, kredit ə
 - **Abunəlik paketləri** — Freemium (0₺, 1 bacarıq), Premium (12₺, +6 saat/ay, 2 bacarıq), Premium Plus (20₺, +12 saat/ay, 5 bacarıq); limitdən artıq bacarıqlar passivləşdirilir
 - **Rəylər** — tamamlanmış dərslərdən sonra 5 ulduz + rəy, müəllim profilində orta bal
 - **Portfolio və sertifikatlar** — sertifikat, diplom, GitHub layihəsi, şəxsi portfolio və iş nümunələri (6 növ, istəyə bağlı, istifadəçi başına maks. 12 element)
-- **Bildirişlər** — 14 tip, Realtime, brauzer bildirişləri, avtomatik xatırlatmalar (24h / 1h / 10min)
+- **Bildirişlər** — 14 tip, Realtime, brauzer bildirişləri, avtomatik xatırlatmalar (24h / 1h / 10min), tam `/notifications` səhifəsi (Hamısı/Oxunmamış tabları, hamısını oxunmuş et, kliklə bağlı səhifəyə keçid)
+- **Cookie razılığı** — versiyalı banner (v1.0): "Yalnız zəruri" seçimində tema və dil seçimləri davamlı yadda saxlanmır (yalnız sessionStorage); "Hamısını qəbul et" — localStorage. Ardıcıl modal prioriteti: hüquqi razılıq → cookie banner → onboarding turu
+- **Dil aşkarlanması** — ilk ziyarətdə brauzer dili (az/en/ru/tr, fallback az); manual seçim brauzer dilindən üstün və razılığa bağlı yadda saxlanılır
 - **Admin paneli** — platforma statistikası, pending_review dərslər, bacarıq təklifləri, şikayətlər, istifadəçi idarəsi
 - **Analitika** — hadisə izləmə (`sign_up`, `skill_search`, `lesson_request`, `lesson_complete`, `subscription_purchase`, `calendar_add`), şəxsi məlumat ötürülmür
 - **Hüquqi sənədlər** — İstifadə şərtləri (`/terms`), Məxfilik siyasəti (`/privacy`), qeydiyyatda razılıq
@@ -52,6 +54,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<anon key>
 # İxtiyari:
 VITE_JITSI_DOMAIN=meet.jit.si           # xüsusi Jitsi serveri (default: meet.jit.si)
 VITE_TURNSTILE_SITE_KEY=                # Cloudflare Turnstile (yazmasan CAPTCHA gizlənir)
+VITE_VIDEO_PROVIDER=                    # 'jitsi' (default) | 'daily' — yalnız TEST üçün
 ```
 
 ## Verilənlər bazası
@@ -77,6 +80,25 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **27** | **27_lesson_experience.sql** | **Dərs təcrübəsi / üst-üstə düşmə qorunması (YENİ)** |
 | **28** | **28_attendance_confirmation_split.sql** | **İki tərəfli davamiyyət təsdiqi (YENİ)** |
 | **29** | **29_calendar_and_profile.sql** | **Canlı teqvim: Realtime yayımı + açıq profil RPC-ləri (YENİ)** |
+
+### Daily.co test provayderi (SQL tələb etmir — Edge Function)
+
+Mövcud Jitsi inteqrasiyası saxlanılır; Daily.co AYRI provayder kimi əlavə olundu
+(`src/lib/video/`, `src/components/DailyRoom.tsx`). Aktivləşdirmə addımları:
+
+1. **Daily.co hesabı** → daily.co → API açarı yarat (server-side secret!)
+2. **Edge Function deploy:** `supabase/functions/daily-video-session/` faylı:
+   ```bash
+   supabase functions deploy daily-video-session --project-ref zahacxbgfvvljaapapmw
+   # yaxud Dashboard → Edge Functions → New function → fayl məzmununu köçür
+   ```
+3. **Secret təyini:** Dashboard → Edge Functions → Secrets:
+   `DAILY_API_KEY=<daily.co açarı>` (SUPABASE_URL / SERVICE_ROLE avtomatik)
+4. **Test rejimi:** brauzer konsolunda
+   `sessionStorage.setItem('ofcourse-video-provider', 'daily')` → dərs otağı Daily ilə açılır
+5. Müqayisəli test keçəndən sonra production-a keçid: `.env` → `VITE_VIDEO_PROVIDER=daily`
+
+Açar frontend bundle-a və GitHub-a yerləşdirilmir — yalnız server secret-i kimi.
 
 ## Deploy
 
