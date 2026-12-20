@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +20,7 @@ type ProfileRow = {
   avatar_url: string | null
   university: string | null
   credit_balance: number
+  is_admin: boolean | null
 }
 
 type SkillType = 'teach' | 'learn'
@@ -94,7 +95,7 @@ const DATE_LOCALES: Record<string, string> = {
 function fetchProfile(userId: string) {
   return supabase
     .from('profiles')
-    .select('full_name, bio, avatar_url, university, credit_balance')
+    .select('full_name, bio, avatar_url, university, credit_balance, is_admin')
     .eq('id', userId)
     .single()
 }
@@ -965,6 +966,14 @@ function Profile() {
             </div>
 
             <div className="flex flex-col items-center gap-2 md:items-end">
+              {profile?.is_admin && (
+                <Link
+                  to="/admin"
+                  className="rounded-xl bg-[#861bd2] px-5 py-3 text-center font-semibold text-white shadow-sm transition hover:bg-[#7015b5] dark:bg-[#8b5cf6] dark:hover:bg-[#7c4aec]"
+                >
+                  🛡 {t('profile.adminPanel')}
+                </Link>
+              )}
               <button
                 onClick={openEditProfileModal}
                 className="rounded-xl bg-purple-100 px-5 py-3 font-semibold text-purple-700 transition hover:bg-purple-200"

@@ -215,6 +215,7 @@
     "noReviewsYet": "Henüz değerlendirme yok",
     "reviewsCount": "{{count}} değerlendirme",
     "editProfile": "Profili düzenle",
+    "adminPanel": "Yönetim paneli",
     "changePassword": "Şifreyi değiştir",
     "signOut": "Çıkış yap",
     "statTeachingHours": "Öğrettiğim saatlar",

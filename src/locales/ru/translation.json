@@ -215,6 +215,7 @@
     "noReviewsYet": "Отзывов пока нет",
     "reviewsCount": "{{count}} отзывов",
     "editProfile": "Редактировать профиль",
+    "adminPanel": "Админ-панель",
     "changePassword": "Изменить пароль",
     "signOut": "Выйти",
     "statTeachingHours": "Часы преподавания",

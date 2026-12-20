@@ -215,6 +215,7 @@
     "noReviewsYet": "No reviews yet",
     "reviewsCount": "{{count}} reviews",
     "editProfile": "Edit profile",
+    "adminPanel": "Admin panel",
     "changePassword": "Change password",
     "signOut": "Sign out",
     "statTeachingHours": "Teaching hours",
