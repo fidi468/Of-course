@@ -28,6 +28,7 @@ export default function Navbar() {
     { path: '/lessons', label: t('nav.calendar') },
     { path: '/requests', label: t('nav.requests') },
     { path: '/sessions', label: t('nav.sessions') },
+    { path: '/reviews', label: t('nav.reviews') },
     { path: '/wallet', label: t('nav.wallet') },
   ]
 

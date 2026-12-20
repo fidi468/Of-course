@@ -16,6 +16,7 @@ const ITEMS = [
   { path: '/lessons', labelKey: 'nav.calendar', icon: 'calendar' },
   { path: '/requests', labelKey: 'nav.requests', icon: 'requests' },
   { path: '/sessions', labelKey: 'nav.sessions', icon: 'sessions' },
+  { path: '/reviews', labelKey: 'nav.reviews', icon: 'reviews' },
   { path: '/wallet', labelKey: 'nav.wallet', icon: 'wallet' },
 ] as const
 
@@ -60,6 +61,12 @@ function ItemIcon({ icon }: { icon: string }) {
           <path d="M15 10.5l6-3.5v10l-6-3.5" />
         </svg>
       )
+    case 'reviews':
+      return (
+        <svg {...common}>
+          <path d="M12 3l2.5 5.4 5.9.7-4.4 4 1.2 5.9L12 16l-5.2 3 1.2-5.9-4.4-4 5.9-.7L12 3z" />
+        </svg>
+      )
     default: /* wallet */
       return (
         <svg {...common}>
@@ -86,7 +93,7 @@ export default function MobileNav() {
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label={t('nav.mainMenu')}
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5 px-1">
+      <div className="mx-auto grid max-w-lg grid-cols-6 px-1">
         {ITEMS.map(item => {
           const active =
             location.pathname === item.path ||
