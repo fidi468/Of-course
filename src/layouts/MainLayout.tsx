@@ -1,17 +1,41 @@
 
 import { Outlet, Link } from 'react-router-dom'
+import { useSyncExternalStore } from 'react'
 import Navbar from '../components/Navbar'
 import MobileNav from '../components/MobileNav'
 import Bilo from '../components/Bilo'
 import BiloTour from '../components/BiloTour'
+import CookieConsent from '../components/CookieConsent'
 import LegalConsentModal from '../components/LegalConsentModal'
 import { useLegalGate } from '../hooks/useLegalGate'
 import { useTranslation } from 'react-i18next'
 import { TERMS_VERSION, PRIVACY_VERSION } from '../lib/legal'
+import {
+  consentDecisionNeeded,
+  getConsentSnapshot,
+  subscribeConsent,
+} from '../lib/consent'
+import { useOpenOverlayCount } from '../lib/overlayBus'
 
 export default function MainLayout() {
   const { t } = useTranslation()
   const { needsConsent, submitting, error, accept, decline } = useLegalGate()
+
+  // Cookie razılıq vəziyyəti — reaktiv (saveConsent → notify → yenidən render)
+  useSyncExternalStore(subscribeConsent, getConsentSnapshot)
+  const cookieNeeded = consentDecisionNeeded()
+
+  // Hazırda açıq həqiqi modalların sayı (hüquqi razılıq, tur və s.)
+  const openOverlays = useOpenOverlayCount()
+
+  /* Prioritet sırası — pəncərələr ARDICIL göstərilir, eyni anda yox (UX #2):
+   * 1) Hüquqi razılıq modalları (bloklayıcı, ən yüksək prioritet)
+   * 2) Cookie razılığı banneri — yalnız heç bir modal açıq deyilsə
+   * 3) Onboarding turu — yalnız hər iki razılıq həll olunduqdan sonra
+   */
+  const legalOpen = needsConsent
+  const tourEnabled = !legalOpen && !cookieNeeded && openOverlays === 0
+  const teaserSuppressed = legalOpen || cookieNeeded || openOverlays > 0
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -38,11 +62,17 @@ export default function MainLayout() {
       <div className="h-16 md:hidden" />
       <MobileNav />
 
-      {/* Bilo — interaktiv öyrənmə köməkçisi (Feature 2) */}
-      <Bilo />
+      {/* Bilo — interaktiv öyrənmə köməkçisi (Feature 2); salam qabarcığı
+          yuxarı prioritetli pəncərə açıq olanda gizlədilir (UX #2) */}
+      <Bilo suppressTeaser={teaserSuppressed} />
 
-      {/* Yeni ziyarətçi üçün addım-addım səyahət (bir dəfə, saxlanılan irəliləyiş) */}
-      <BiloTour />
+      {/* Yeni ziyarətçi üçün addım-addım səyahət — prioritetdəki pəncərələr
+          həll olunmadıkça avtomatik başlamır (UX #2) */}
+      <BiloTour enabled={tourEnabled} />
+
+      {/* Cookie razılığı banneri — öz içində açıq modal sayına görə
+          gizlənir; buradakı ardıcıllıq: hüquqi razılıq → cookie → tur */}
+      <CookieConsent />
 
       {/* Versiya şüurlu hüquqi razılıq qapısı (Feature 3.5) */}
       {needsConsent && (

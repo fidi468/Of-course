@@ -7,8 +7,11 @@
  * - Giriş etmiş yeni istifadəçi: Bacarıqlar → Təqvim → Sorğular →
  *   Pulqabı → Profil → Bilo
  * - Hədəf element yoxdursa (mobil/ekran ölçüsü) kart mərkəzə keçir
- * - İrəliləyiş localStorage-da: bir dəfə göstərilir, Bilo panelindən
- *   yenidən başlatmaq olar (CustomEvent: ofcourse:start-tour)
+ * - İrəliləyiş SESSİYA yaddaşında (sessionStorage): eyni sessiyada tur
+ *   təkrar açılmır (UX #1 — davamlı saxlanc istəmir);
+ *   Bilo panelindən yenidən başlatmaq olar (CustomEvent: ofcourse:start-tour)
+ * - `enabled` prop: yuxarı prioritetli modal (hüquqi razılıq, cookie banner)
+ *   açıq olanda tur avtomatik başlamır — modallar ARDICIL göstərilir (UX #2)
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -16,6 +19,7 @@ import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { BiloFace } from './Bilo'
+import { setOverlayOpen } from '../lib/overlayBus'
 
 const DONE_KEY = 'ofcourse-tour-done'
 const START_EVENT = 'ofcourse:start-tour'
@@ -50,7 +54,9 @@ const USER_STEPS: TourStep[] = [
 
 function tourAlreadyDone(): boolean {
   try {
-    return localStorage.getItem(DONE_KEY) === '1'
+    // SESSİYA yaddaşı — eyni sessiyada təkrar açılmır, brauzer bağlananda
+    // sıfırlanır (UX #1)
+    return sessionStorage.getItem(DONE_KEY) === '1'
   } catch {
     return false
   }
@@ -58,7 +64,7 @@ function tourAlreadyDone(): boolean {
 
 function markTourDone() {
   try {
-    localStorage.setItem(DONE_KEY, '1')
+    sessionStorage.setItem(DONE_KEY, '1')
   } catch {
     // ignore
   }
@@ -79,13 +85,21 @@ function firstVisibleRect(targets?: string[]): DOMRect | null {
   return null
 }
 
-export default function BiloTour() {
+type BiloTourProps = {
+  /** false olanda avtomatik başlamır — yuxarı prioritetli modal açıqdır (UX #2) */
+  enabled?: boolean
+}
+
+export default function BiloTour({ enabled = true }: BiloTourProps) {
   const { t } = useTranslation()
   const { user, loading: authLoading } = useAuth()
 
   const [active, setActive] = useState(false)
   const [stepIndex, setStepIndex] = useState(0)
   const [rect, setRect] = useState<DOMRect | null>(null)
+  // Kart ölçüsü — render zamanı ref oxunmur, rAF içində ölçülüb state-ə
+  // yazılır (react-hooks/refs qaydasına uyğun)
+  const [cardSize, setCardSize] = useState({ width: 0, height: 0 })
 
   const cardRef = useRef<HTMLDivElement | null>(null)
 
@@ -102,9 +116,11 @@ export default function BiloTour() {
     markTourDone()
   }, [])
 
-  // Avtomatik başlanğıc: birinci açılış, 1.2s sonra (auth yüklənibsə)
+  // Avtomatik başlanğıc: birinci açılış, 1.2s sonra (auth yüklənibsə).
+  // `enabled` = yalnız heç bir yuxarı prioritetli modal (hüquqi razılıq /
+  // cookie banner) açıq deyilsə — modallar ardıcıl göstərilir (UX #2).
   useEffect(() => {
-    if (authLoading) return
+    if (authLoading || !enabled) return
     if (tourAlreadyDone()) return
 
     const timer = window.setTimeout(() => {
@@ -112,7 +128,7 @@ export default function BiloTour() {
     }, 1200)
 
     return () => window.clearTimeout(timer)
-  }, [authLoading, start])
+  }, [authLoading, enabled, start])
 
   // Bilo panelindən yenidən başlatma
   useEffect(() => {
@@ -121,7 +137,8 @@ export default function BiloTour() {
     return () => window.removeEventListener(START_EVENT, onStart)
   }, [start])
 
-  // Hədəfi ekranın ortasına gətir və ölç
+  // Hədəfi ekranın ortasına gətir və ölç (kart ölçüsü də rAF içində —
+  // render zamanı ref oxunmur, ölç state-də saxlanılır)
   useLayoutEffect(() => {
     if (!active) return
 
@@ -133,6 +150,10 @@ export default function BiloTour() {
     // scrollIntoView-dan SONRA ölç
     const raf = requestAnimationFrame(() => {
       setRect(firstVisibleRect(step.targets))
+      const card = cardRef.current
+      if (card) {
+        setCardSize({ width: card.offsetWidth, height: card.offsetHeight })
+      }
     })
 
     return () => cancelAnimationFrame(raf)
@@ -142,7 +163,13 @@ export default function BiloTour() {
   useEffect(() => {
     if (!active) return
 
-    const onResize = () => setRect(firstVisibleRect(step.targets))
+    const onResize = () => {
+      setRect(firstVisibleRect(step.targets))
+      const card = cardRef.current
+      if (card) {
+        setCardSize({ width: card.offsetWidth, height: card.offsetHeight })
+      }
+    }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [active, step])
@@ -158,6 +185,13 @@ export default function BiloTour() {
     }
   }, [active])
 
+  // Turu overlayBus-a qeyd et — başqa modallar eyni anda açılmasın (UX #2)
+  useEffect(() => {
+    if (!active) return
+    setOverlayOpen('bilo-tour', true)
+    return () => setOverlayOpen('bilo-tour', false)
+  }, [active])
+
   if (!active) return null
 
   const pad = 6
@@ -170,11 +204,12 @@ export default function BiloTour() {
       }
     : null
 
-  // Kartın mövqeyi — hədəfin altı (yoxdursa üstü), viewport daxilində
+  // Kartın mövqeyi — hədəfin altı (yoxdursa üstü), viewport daxilində.
+  // Ölçü state-dən (cardSize) oxunur — ref render zamanı oxunmur
   let cardStyle: CSSProperties = {}
-  if (cardRef.current && spot) {
-    const cardH = cardRef.current.offsetHeight
-    const cardW = cardRef.current.offsetWidth
+  if (spot && cardSize.height > 0) {
+    const cardH = cardSize.height
+    const cardW = cardSize.width
     const spaceBelow = window.innerHeight - spot.top - spot.height
     const placeBelow = spaceBelow > cardH + 24
 

@@ -5,10 +5,13 @@
  * - "Razıyam" — vizual olaraq vurğulanır (ağ fon üzərində bənövşəyi düymə)
  * - "Razı deyiləm" — eyni dərəcədə anlaşılan və əlçatan ikinci düymə
  * - Sənədlər YENİ tab-da açılır → qeydiyyat formasının məlumatları itmir
+ * - Modal overlayBus-a qeyd olunur → başqa pəncərələr (cookie banner, tur)
+ *   eyni anda üst-üstə düşmür (UX #2 — ardıcıl modallar)
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { setOverlayOpen } from '../lib/overlayBus'
 
 type Props = {
   /** Razılıq verildikdə çağırılır */
@@ -31,6 +34,13 @@ export default function LegalConsentModal({
 }: Props) {
   const { t, i18n } = useTranslation()
   const [declined, setDeclined] = useState(false)
+
+  // Modal açıq olduğu müddətə overlayBus-da qeydli — cookie banner kimi
+  // digər pəncərələr bu müddətdə gizlədilir (UX #2)
+  useEffect(() => {
+    setOverlayOpen('legal-consent', true)
+    return () => setOverlayOpen('legal-consent', false)
+  }, [])
 
   return (
     <div

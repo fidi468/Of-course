@@ -182,7 +182,13 @@ function contextKeyForPath(pathname: string, hasUser: boolean): string {
 
 type Suggestion = { id: string; textKey: string; to: string; labelKey: string }
 
-export default function Bilo() {
+type BiloProps = {
+  /** true olanda salam qabarcığı gizlədilir — yuxarı prioritetli pəncərə
+   *  (hüquqi razılıq / cookie banner / tur) açıq olanda üst-üstə düşmür (UX #2) */
+  suppressTeaser?: boolean
+}
+
+export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const location = useLocation()
@@ -194,9 +200,10 @@ export default function Bilo() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [showTeaser, setShowTeaser] = useState(false)
 
-  // Salam qabarcığı — ilk ziyarətdə Bilo özü salamlayır (bir dəfə)
+  // Salam qabarcığı — ilk ziyarətdə Bilo özü salamlayır (bir dəfə).
+  // Yuxarı prioritetli pəncərə açıq olanda gizlədilir (UX #2)
   useEffect(() => {
-    if (open) return
+    if (open || suppressTeaser) return
     if (readFlag(TEASER_KEY, false)) return
 
     const showTimer = window.setTimeout(() => setShowTeaser(true), 3200)
@@ -209,7 +216,7 @@ export default function Bilo() {
       window.clearTimeout(showTimer)
       window.clearTimeout(hideTimer)
     }
-  }, [open, location.pathname])
+  }, [open, location.pathname, suppressTeaser])
 
   // İstifadəçi vəziyyəti — tövsiyələr üçün (yüngül sorğular, route dəyişəndə)
   const [stateData, setStateData] = useState<{
