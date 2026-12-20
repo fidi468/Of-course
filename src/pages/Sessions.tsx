@@ -1,18 +1,21 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import LessonMaterials from '../components/LessonMaterials'
+import CrowAvatar from '../components/CrowAvatar'
+import { formatDayMonthYear, formatTimeHM, formatTimeRange } from '../lib/azDate'
+import { downloadIcs, openGoogleCalendar } from '../lib/calendarExport'
 
 /**
- * Sessiyalar — planlaşdırılan və tamamlanan dərslər.
+ * Seanslarım — planlaşdırılan və tamamlanan dərs SEANSLARI.
  * İnkişaf Planı II.4: tamamlanmış dərslərdən sonra 5 ulduzlu qiymətləndirmə + rəy.
  * İnkişaf Planı V.4: təhlükəsiz ünsiyyət — şikayət göndərmək imkanı.
  *
  * Ağıllı dərs idarəetməsi (Feature 1) əlavələri:
- *  - Tarixçə tabı: bütün statuslar + filtrlər (status, fənn, tarix aralığı)
+ *  - Tarixçə tabı: tamamlanan + ləğv edilmiş seanslar, status/rol pil filtrləri
  *    + dərsə bağlı kredit əməliyyatları + rəy göstəricisi
  *  - Materiallar modalı (dərs qeydləri, linklər, ev tapşırıqları, xülasə)
  *  - İştirak təsdiqi (hər iki tərəf öz iştirakını təsdiqləyir)
@@ -25,7 +28,7 @@ type SessionRow = {
   duration_hours: number
   scheduled_at: string | null
   completed_at: string | null
-  status: 'accepted' | 'completed'
+  status: 'pending' | 'accepted' | 'completed' | 'cancelled'
   requester: {
     id: string
     full_name: string
@@ -116,7 +119,7 @@ function fetchSessions(userId: string) {
       )
     `)
     .or(`requester_id.eq.${userId},teacher_id.eq.${userId}`)
-    .in('status', ['accepted', 'completed'])
+    .in('status', ['pending', 'accepted', 'completed', 'cancelled'])
     .order('created_at', { ascending: false })
 }
 
@@ -153,29 +156,12 @@ function fetchHistory(userId: string) {
     .order('created_at', { ascending: false })
 }
 
-// Dil kodu → toLocaleString locale kodu
-const DATE_LOCALES: Record<string, string> = {
-  az: 'az-AZ',
-  en: 'en-GB',
-  ru: 'ru-RU',
-  tr: 'tr-TR',
-}
-
-const HISTORY_STATUS_STYLES: Record<HistoryStatus, string> = {
-  pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  accepted: 'bg-[#dcfce7] text-green-700 border-green-200',
-  rejected: 'bg-red-50 text-red-600 border-red-200',
-  completed: 'bg-purple-50 text-purple-700 border-purple-200',
-  cancelled: 'bg-gray-100 text-gray-600 border-gray-200',
-  pending_review: 'bg-orange-50 text-orange-700 border-orange-200',
-}
-
 function Sessions() {
   const { user } = useAuth()
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
 
-  const dateLocale = DATE_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
+  const lang = i18n.resolvedLanguage ?? 'az'
 
   const [view, setView] = useState<'sessions' | 'history'>('sessions')
 
@@ -183,6 +169,12 @@ function Sessions() {
   const [myReviews, setMyReviews] = useState<Map<number, MyReview>>(new Map())
   const [loading, setLoading] = useState(true)
   const [pageError, setPageError] = useState('')
+  const [noticeMessage, setNoticeMessage] = useState('')
+
+  // "Kalendara əlavə et" menyusu — hansı kartda açıqdır
+  const [calendarMenuId, setCalendarMenuId] = useState<number | null>(null)
+  // "Linki kopyala" — 2 saniyə "Kopyalandı ✓" göstərilən kart
+  const [copiedId, setCopiedId] = useState<number | null>(null)
 
   // İştirak təsdiqi — dərs ID → təsdiq siyahısı
   const [attendance, setAttendance] = useState<Map<number, AttendanceConf[]>>(new Map())
@@ -192,10 +184,8 @@ function Sessions() {
   const [historyRows, setHistoryRows] = useState<HistoryRow[] | null>(null)
   const [historyLoading, setHistoryLoading] = useState(false)
   const [creditTx, setCreditTx] = useState<Map<number, CreditTx[]>>(new Map())
-  const [statusFilter, setStatusFilter] = useState<string>('all')
-  const [subjectFilter, setSubjectFilter] = useState<string>('all')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
+  const [historyStatusFilter, setHistoryStatusFilter] = useState<'all' | 'completed' | 'cancelled'>('all')
+  const [historyRoleFilter, setHistoryRoleFilter] = useState<'all' | 'teacher' | 'student'>('all')
   const [historyError, setHistoryError] = useState('')
 
   // Materiallar modalı — dərs sətri (SessionRow və ya HistoryRow)
@@ -222,6 +212,22 @@ function Sessions() {
   const [reportError, setReportError] = useState('')
   const [reportOk, setReportOk] = useState(false)
 
+  // Əməliyyat gedən kart (kilidləmə üçün)
+  const [processingId, setProcessingId] = useState<number | null>(null)
+
+  // "İndi" vaxtı — render daxilində Date.now() çağırılmaması üçün effect-də yazılır
+  // (React Compiler purity qaydası) və 60 san.-də bir yenilənir
+  const [nowTs, setNowTs] = useState(0)
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setNowTs(Date.now()))
+    const timer = setInterval(() => setNowTs(Date.now()), 60_000)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearInterval(timer)
+    }
+  }, [])
+
   // react.dev tövsiyəsi: fetch funksiyası effect daxilində,
   // bütün setState çağırışları await-dən SONRA olur
   useEffect(() => {
@@ -244,7 +250,7 @@ function Sessions() {
       const rows = ((data ?? []) as unknown) as SessionRow[]
       setSessions(rows)
 
-      // Öz yazdığım rəylər (tamamlanmış dərslər üçün "Rəy yaz" düyməsinin vəziyyəti)
+      // Öz yazdığım rəylər (tamamlanmış dərslər üçün "Qiymətləndir" düyməsinin vəziyyəti)
       const completedIds = rows
         .filter(r => r.status === 'completed')
         .map(r => r.id)
@@ -343,31 +349,75 @@ function Sessions() {
     }
   }, [user, view, historyRows])
 
+  // "Kopyalandı ✓" 2 saniyə sonra yox olsun
+  useEffect(() => {
+    if (copiedId === null) return
+    const timer = window.setTimeout(() => setCopiedId(null), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copiedId])
+
   const upcoming = sessions
-    .filter(session => session.status === 'accepted')
+    .filter(session => session.status === 'pending' || session.status === 'accepted')
     .sort((a, b) => {
       if (!a.scheduled_at) return 1
       if (!b.scheduled_at) return -1
-
       return a.scheduled_at.localeCompare(b.scheduled_at)
     })
 
   const past = sessions.filter(session => session.status === 'completed')
 
-  // Tarixçə filtrləri
+  // Növbəti seans — sidebar üçün
+  const nextSession = useMemo(() => {
+    const now = nowTs || 0
+    return (
+      sessions
+        .filter(
+          s =>
+            s.status === 'accepted' &&
+            s.scheduled_at &&
+            new Date(s.scheduled_at).getTime() >= now - 60 * 60 * 1000
+        )
+        .sort((a, b) => (a.scheduled_at ?? '').localeCompare(b.scheduled_at ?? ''))[0] ?? null
+    )
+  }, [sessions, nowTs])
+
+  // "Bu ay" statistikası — tamamlanan seanslar üzrə
+  const monthStats = useMemo(() => {
+    const now = new Date()
+    let completedCount = 0
+    let taughtHours = 0
+    let learnedHours = 0
+
+    for (const s of sessions) {
+      if (s.status !== 'completed') continue
+      const ref = s.completed_at ?? s.scheduled_at
+      if (!ref) continue
+      const d = new Date(ref)
+      if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) continue
+
+      completedCount += 1
+      if (s.teacher_id === user?.id) taughtHours += s.duration_hours
+      if (s.requester_id === user?.id) learnedHours += s.duration_hours
+    }
+
+    return { completedCount, taughtHours, learnedHours }
+  }, [sessions, user])
+
+  // Tarixçə filtrləri: yalnız tamamlanan + ləğv edilmiş sətirlər göstərilir
   const filteredHistory = (historyRows ?? []).filter(row => {
-    if (statusFilter !== 'all' && row.status !== statusFilter) return false
-    if (subjectFilter !== 'all' && String(row.skill?.id ?? '') !== subjectFilter) return false
-    if (dateFrom && row.scheduled_at && row.scheduled_at.slice(0, 10) < dateFrom) return false
-    if (dateTo && row.scheduled_at && row.scheduled_at.slice(0, 10) > dateTo) return false
+    if (row.status !== 'completed' && row.status !== 'cancelled') return false
+    if (historyStatusFilter !== 'all' && row.status !== historyStatusFilter) return false
+    if (historyRoleFilter === 'teacher' && row.teacher_id !== user?.id) return false
+    if (historyRoleFilter === 'student' && row.requester_id !== user?.id) return false
     return true
   })
 
-  const historySubjects = (historyRows ?? [])
-    .map(r => r.skill)
-    .filter((s): s is NonNullable<typeof s> => Boolean(s))
-
-  function getOtherPerson(session: { teacher_id: string; requester_id: string; requester: { full_name: string } | null; teacher: { full_name: string } | null }) {
+  function getOtherPerson(session: {
+    teacher_id: string
+    requester_id: string
+    requester: { full_name: string; avatar_url: string | null } | null
+    teacher: { full_name: string; avatar_url: string | null } | null
+  }) {
     return session.teacher_id === user?.id
       ? session.requester
       : session.teacher
@@ -375,18 +425,6 @@ function Sessions() {
 
   function isUserTeacher(session: { teacher_id: string }) {
     return session.teacher_id === user?.id
-  }
-
-  function formatDateTime(value: string | null) {
-    if (!value) return t('sessions.dateNotSet')
-
-    return new Date(value).toLocaleString(dateLocale, {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
   }
 
   async function refreshAttendance(requestId: number) {
@@ -419,6 +457,72 @@ function Sessions() {
     }
 
     void refreshAttendance(requestId)
+  }
+
+  /* Gözləyir statusda cavab (müəllim) — Requests səhifəsi ilə eyni RPC */
+  async function respondToSession(requestId: number, accept: boolean) {
+    if (processingId !== null) return
+
+    setProcessingId(requestId)
+    setPageError('')
+
+    try {
+      const { error } = await supabase.rpc('respond_to_request', {
+        p_request_id: requestId,
+        p_accept: accept,
+      })
+
+      if (error) {
+        setPageError(error.message)
+      } else {
+        await reloadSessions()
+      }
+    } finally {
+      setProcessingId(null)
+    }
+  }
+
+  /* Seansın ləğvi — Requests səhifəsi ilə eyni RPC */
+  async function cancelSession(requestId: number) {
+    if (processingId !== null) return
+
+    const confirmed = window.confirm(t('requests.confirmCancel'))
+    if (!confirmed) return
+
+    setProcessingId(requestId)
+    setPageError('')
+
+    try {
+      const { error } = await supabase.rpc('cancel_request', {
+        p_request_id: requestId,
+      })
+
+      if (error) {
+        setPageError(error.message)
+      } else {
+        await reloadSessions()
+      }
+    } finally {
+      setProcessingId(null)
+    }
+  }
+
+  async function reloadSessions() {
+    if (!user) return
+    const { data } = await fetchSessions(user.id)
+    setSessions(((data ?? []) as unknown) as SessionRow[])
+  }
+
+  /**
+   * "Seansı tamamla" — server avtomatik köçürməni yoxlayır:
+   * kreditlər YALNIZ server tərəfindən (pg_cron) keçirilir, manual
+   * köçürmə API-si təhlükəsizlik səbəbi ilə bağlıdır (SECURITY-AUDIT).
+   * Düymə siyahını yeniləyir və istifadəçiyə izahat göstərir.
+   */
+  function handleCompleteCheck() {
+    void reloadSessions()
+    setNoticeMessage(t('liveLesson.waitingForServer'))
+    window.setTimeout(() => setNoticeMessage(''), 6000)
   }
 
   async function submitReview() {
@@ -500,7 +604,7 @@ function Sessions() {
             onClick={() => interactive && setReviewRating(star)}
             className={`text-xl leading-none transition ${
               interactive ? 'hover:scale-110 cursor-pointer' : 'cursor-default'
-            } ${star <= rating ? 'text-amber-400' : 'text-[#e2d5ee]'}`}
+            } ${star <= rating ? 'text-[var(--warning-text)]' : 'text-[var(--border)]'}`}
             aria-label={`${star} ★`}
           >
             ★
@@ -510,21 +614,52 @@ function Sessions() {
     )
   }
 
+  /* Görüş linki — dərs otağının tam URL-i */
+  function roomUrl(id: number) {
+    return `${window.location.origin}/lessons/${id}/room`
+  }
+
+  function copyRoomLink(id: number) {
+    const url = roomUrl(id)
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(url).then(() => setCopiedId(id))
+    } else {
+      setCopiedId(id)
+    }
+  }
+
+  /* Təqvimə əlavə (Google / .ics) — Təqvim səhifəsi ilə ortaq helper */
+  function exportSession(event: SessionRow, way: 'google' | 'ics') {
+    const other = getOtherPerson(event)
+    const title = `${event.skill?.name ?? t('sessions.session')}`
+    const withWhom = t('calendar.exportWith', {
+      role: isUserTeacher(event)
+        ? t('sessions.roleStudent')
+        : t('sessions.roleTeacher'),
+      name: other?.full_name || t('sessions.user'),
+    })
+
+    if (way === 'google') openGoogleCalendar(event, title, withWhom)
+    else downloadIcs(event, title, withWhom)
+
+    setCalendarMenuId(null)
+  }
+
   function renderAttendanceSection(session: SessionRow) {
     const confs = attendance.get(session.id) ?? []
     const myConfirmed = confs.some(c => c.user_id === user?.id)
     const otherConfirmed = confs.some(c => c.user_id !== user?.id)
 
     return (
-      <div className="mt-3 rounded-xl bg-[#faf4fd] px-3 py-2.5 dark:bg-[#2a2048]">
-        <p className="text-[10px] font-bold text-[#8065a8] dark:text-[#a795cd]">
+      <div className="of-soft rounded-xl px-3 py-2.5">
+        <p className="text-[13px] font-semibold text-[var(--text-secondary)]">
           {t('sessions.attendance.title')}
         </p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px]">
-          <span className={myConfirmed ? 'font-semibold text-green-700' : 'text-[#8065a8] dark:text-[#a795cd]'}>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--text-secondary)]">
+          <span className={myConfirmed ? 'font-semibold text-[var(--success-text)]' : ''}>
             {myConfirmed ? `✓ ${t('sessions.attendance.youConfirmed')}` : `— ${t('sessions.attendance.youNotConfirmed')}`}
           </span>
-          <span className={otherConfirmed ? 'font-semibold text-green-700' : 'text-[#8065a8] dark:text-[#a795cd]'}>
+          <span className={otherConfirmed ? 'font-semibold text-[var(--success-text)]' : ''}>
             {otherConfirmed
               ? `✓ ${t('sessions.attendance.otherConfirmed')}`
               : `— ${t('sessions.attendance.otherNotConfirmed')}`}
@@ -534,7 +669,7 @@ function Sessions() {
           <button
             onClick={() => void confirmAttendance(session.id)}
             disabled={confirmingId !== null}
-            className="mt-2 rounded-full border border-[#edc4fa] px-3 py-1.5 text-[10px] font-semibold text-[#8b20d5] transition hover:bg-white disabled:opacity-60 dark:hover:bg-[#221840]"
+            className="of-btn of-btn-outline-primary mt-2 h-8 px-3 text-[13px]"
           >
             {confirmingId === session.id ? t('common.loading') : t('sessions.attendance.confirmBtn')}
           </button>
@@ -543,423 +678,729 @@ function Sessions() {
     )
   }
 
-  function renderSessionCard(session: SessionRow, isPast: boolean) {
+  /* Seans kartı — Seanslar tabı (gözləyir / təsdiqlənib / tamamlandı) */
+  function renderSessionCard(session: SessionRow) {
     const other = getOtherPerson(session)
-    const role = isUserTeacher(session)
-      ? t('sessions.roleTeacher')
-      : t('sessions.roleStudent')
-    const otherRole = isUserTeacher(session)
-      ? t('sessions.roleStudent')
-      : t('sessions.roleTeacher')
+    const isTeacher = isUserTeacher(session)
+    const role = isTeacher ? t('sessions.roleTeacher') : t('sessions.roleStudent')
+    const otherRole = isTeacher ? t('sessions.roleStudent') : t('sessions.roleTeacher')
 
     const myReview = myReviews.get(session.id)
     // Rəy yalnız tələbə (sifarişçi) tərəfindən müəllimə yazılır (plan II.4)
-    const canReview = isPast && !isUserTeacher(session)
+    const canReview = session.status === 'completed' && !isTeacher
+
+    const statusChip =
+      session.status === 'pending'
+        ? 'of-chip of-chip-warning'
+        : session.status === 'accepted'
+          ? 'of-chip of-chip-info'
+          : 'of-chip of-chip-success'
+
+    const statusKey =
+      session.status === 'pending'
+        ? 'requests.statusPending'
+        : session.status === 'accepted'
+          ? 'requests.statusAccepted'
+          : 'requests.statusCompleted'
+
+    /* Kredit təsiri — müəllim qazanır (↑), şagird xərcləyir (↓) */
+    const creditText = isTeacher
+      ? t('requests.creditEarned', { count: session.duration_hours })
+      : t('requests.creditSpent', { count: session.duration_hours })
+    const creditClass = isTeacher
+      ? 'text-[var(--success-text)]'
+      : 'text-[var(--text-primary)]'
+
+    const schedule = session.scheduled_at
+      ? {
+          date: formatDayMonthYear(lang, new Date(session.scheduled_at)),
+          time: formatTimeRange(new Date(session.scheduled_at), session.duration_hours),
+        }
+      : null
+
+    /* "Görüşə qoşul" — başlanmağa 10 dəqiqə qalmış aktivləşir */
+    const startMs = session.scheduled_at ? new Date(session.scheduled_at).getTime() : 0
+    const joinEnabled = Boolean(session.scheduled_at) && nowTs >= startMs - 10 * 60 * 1000
+
+    /* "Seansı tamamla" — seans bitmə vaxtı keçəndə aktivləşir */
+    const endMs = session.scheduled_at
+      ? startMs + session.duration_hours * 60 * 60 * 1000
+      : 0
+    const completeEnabled = Boolean(session.scheduled_at) && nowTs >= endMs
 
     return (
-      <article
-        key={session.id}
-        className="rounded-2xl border border-[#ecd1f6] bg-white px-5 py-4"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                  isPast
-                    ? 'bg-purple-50 text-purple-700'
-                    : 'bg-[#dcfce7] text-green-700'
-                }`}
-              >
-                {isPast ? t('sessions.badgeCompleted') : t('sessions.badgeScheduled')}
-              </span>
-              <span className="rounded-full bg-[#f4e1fb] px-2.5 py-1 text-[10px] font-semibold text-[#8b20d5]">
-                {role}
-              </span>
-            </div>
+      <article key={session.id} className="of-card flex flex-col gap-4 p-6">
+        {/* Üst sətir: status + rol çipləri | kredit təsiri */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={statusChip}>{t(statusKey)}</span>
+            <span className="of-chip of-chip-outline">{role}</span>
+          </div>
 
-            <h3 className="mt-2 text-sm font-bold text-[#24105c]">
-              {session.skill?.name ?? t('sessions.session')}
-            </h3>
+          <span className={`text-sm font-medium ${creditClass}`}>{creditText}</span>
+        </div>
 
-            <p className="mt-1 text-[11px] text-[#8065a8]">
+        {/* Başlıq */}
+        <h3 className="text-[22px] font-bold leading-tight text-[var(--text-primary)]">
+          {session.skill?.name ?? t('sessions.session')}
+        </h3>
+
+        {/* Məlumat sətri */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--text-secondary)]">
+          <span className="flex items-center gap-2">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--primary)] text-xs font-bold text-[var(--primary-contrast)]">
+              {other?.avatar_url ? (
+                <img src={other.avatar_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                (other?.full_name || '?').charAt(0).toUpperCase()
+              )}
+            </span>
+            <span className="font-medium text-[var(--text-primary)]">
               {t('sessions.personRole', {
                 role: otherRole,
                 name: other?.full_name || t('sessions.user'),
               })}
-              {' · '}
-              {t('sessions.durationOf', { count: session.duration_hours })}
-            </p>
+            </span>
+          </span>
 
-            <p className="mt-1 text-[11px] text-[#604c85]">
-              {isPast
-                ? t('sessions.completedAt', {
-                    date: formatDateTime(session.completed_at),
-                  })
-                : t('sessions.scheduledAt', {
-                    date: formatDateTime(session.scheduled_at),
-                  })}
-            </p>
-
-            {/* Yazılmış rəy — bal (plan II.4) */}
-            {myReview && (
-              <p className="mt-2 flex items-center gap-1.5 text-[11px] text-amber-600">
-                {renderStars(myReview.rating, false)}
-                <span className="text-[#8065a8]">{t('sessions.review.given')}</span>
-              </p>
-            )}
-          </div>
-
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            {/* "Join Video Lesson" düyməsi — yalnız accepted (scheduled) sessiyalar üçün */}
-            {!isPast && (
-              <button
-                onClick={() => navigate(`/lessons/${session.id}/room`)}
-                className="rounded-full bg-gradient-to-r from-[#7900c8] to-[#9217d8] px-4 py-2 text-[11px] font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
-              >
-                {t('liveLesson.join')}
-              </button>
-            )}
-
-            {/* Materiallar (Feature 1.3) */}
-            <button
-              onClick={() =>
-                setMaterialsTarget({
-                  id: session.id,
-                  teacher_id: session.teacher_id,
-                  requester_id: session.requester_id,
-                  skillName: session.skill?.name ?? t('sessions.session'),
-                })
-              }
-              className="rounded-full border border-[#edc4fa] px-4 py-2 text-[11px] font-semibold text-[#8b20d5] transition hover:bg-[#faf4fd] whitespace-nowrap"
-            >
-              {t('sessions.materials')}
-            </button>
-
-            {/* Rəy yaz (yalnız tələbə, tamamlanmış dərs, hələ yazılmayıb) */}
-            {canReview && !myReview && (
-              <button
-                onClick={() => {
-                  setReviewTarget(session)
-                  setReviewRating(0)
-                  setReviewComment('')
-                  setReviewDone(false)
-                  setReviewError('')
-                }}
-                className="rounded-full border border-[#edc4fa] px-4 py-2 text-[11px] font-semibold text-[#8b20d5] transition hover:bg-[#faf4fd] whitespace-nowrap"
-              >
-                {t('sessions.review.write')}
-              </button>
-            )}
-
-            {/* Şikayət et (plan V.4 — təhlükəsiz ünsiyyət) */}
-            <button
-              onClick={() => {
-                setReportTarget(session)
-                setReportReason('other')
-                setReportText('')
-                setReportOk(false)
-                setReportError('')
-              }}
-              title={t('sessions.report.title')}
-              className="text-[10px] font-medium text-[#c0a8d6] transition hover:text-red-500"
-            >
-              {t('sessions.report.title')}
-            </button>
-          </div>
+          {schedule && <span>{schedule.date}</span>}
+          {schedule && <span>{schedule.time}</span>}
+          <span>{t('sessions.durationOf', { count: session.duration_hours })}</span>
         </div>
 
+        {/* Görüş linki sətri — yalnız təsdiqlənmiş seanslarda */}
+        {session.status === 'accepted' && session.scheduled_at && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-soft)] px-4 py-3">
+            <span className="min-w-0 flex items-baseline gap-2">
+              <span className="text-[13px] text-[var(--text-secondary)]">
+                {t('sessions.meetingLink')}:
+              </span>
+              <span className="truncate text-sm font-medium text-[var(--primary)]">
+                {roomUrl(session.id)}
+              </span>
+            </span>
+
+            <button
+              onClick={() => copyRoomLink(session.id)}
+              className="of-btn of-btn-outline-primary h-9 shrink-0 px-3 text-[13px]"
+            >
+              {copiedId === session.id ? t('sessions.copied') : t('sessions.copyLink')}
+            </button>
+          </div>
+        )}
+
         {/* İştirak təsdiqi — yalnız planlaşdırılan dərslər üçün (Feature 1.5) */}
-        {!isPast && renderAttendanceSection(session)}
+        {session.status === 'accepted' && renderAttendanceSection(session)}
+
+        {/* Ayrıcı */}
+        <div className="border-t border-[var(--border)]" />
+
+        {/* Qeyd sətri — tamamlanmış + qiymətləndirilmiş: ulduzlar burada */}
+        <p className="text-sm text-[var(--text-secondary)]">
+          {session.status === 'completed'
+            ? t('sessions.completedAt', {
+                date: session.completed_at
+                  ? formatDayMonthYear(lang, new Date(session.completed_at))
+                  : t('sessions.dateNotSet'),
+              })
+            : t('sessions.scheduledAt', {
+                date: session.scheduled_at
+                  ? `${formatDayMonthYear(lang, new Date(session.scheduled_at))}, ${formatTimeHM(new Date(session.scheduled_at))}`
+                  : t('sessions.dateNotSet'),
+              })}
+          {myReview && (
+            <span className="ml-3 inline-flex items-center gap-1.5">
+              {renderStars(myReview.rating, false)}
+              <span className="text-[var(--text-secondary)]">{t('sessions.review.given')}</span>
+            </span>
+          )}
+        </p>
+
+        {/* Hərəkət düymələri — statusa və rolа görə */}
+        <div className="flex flex-wrap justify-end gap-3">
+          {session.status === 'pending' && !isTeacher && (
+            <button
+              onClick={() => void cancelSession(session.id)}
+              disabled={processingId !== null}
+              className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+            >
+              {t('requests.cancelRequest')}
+            </button>
+          )}
+
+          {session.status === 'pending' && isTeacher && (
+            <>
+              <button
+                onClick={() => void respondToSession(session.id, false)}
+                disabled={processingId !== null}
+                className="of-btn of-btn-outline-danger h-10 px-5 text-sm"
+              >
+                {t('requests.reject')}
+              </button>
+              <button
+                onClick={() => void respondToSession(session.id, true)}
+                disabled={processingId !== null}
+                className="of-btn of-btn-primary h-10 px-5 text-sm"
+              >
+                {t('requests.confirm')}
+              </button>
+            </>
+          )}
+
+          {session.status === 'accepted' && (
+            <>
+              {/* Kalendara əlavə — Google / .ics menyusu */}
+              <div className="relative">
+                <button
+                  onClick={() =>
+                    setCalendarMenuId(calendarMenuId === session.id ? null : session.id)
+                  }
+                  className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+                >
+                  {t('sessions.addToCalendar')} ▾
+                </button>
+
+                {calendarMenuId === session.id && (
+                  <>
+                    <button
+                      aria-hidden
+                      tabIndex={-1}
+                      className="fixed inset-0 z-40 cursor-default"
+                      onClick={() => setCalendarMenuId(null)}
+                    />
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-full z-50 mt-2 w-44 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-card)] p-1 shadow-[var(--shadow-popover)]"
+                    >
+                      <button
+                        role="menuitem"
+                        onClick={() => exportSession(session, 'google')}
+                        className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-[var(--text-primary)] transition hover:bg-[var(--bg-soft)]"
+                      >
+                        {t('calendar.addToGoogle')}
+                      </button>
+                      <button
+                        role="menuitem"
+                        onClick={() => exportSession(session, 'ics')}
+                        className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-[var(--text-primary)] transition hover:bg-[var(--bg-soft)]"
+                      >
+                        {t('calendar.downloadIcs')}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <button
+                onClick={() => void cancelSession(session.id)}
+                disabled={processingId !== null}
+                className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+              >
+                {t('requests.cancelBtn')}
+              </button>
+
+              {/* Seansı tamamla — müddət bitənədək deaktiv */}
+              <button
+                onClick={handleCompleteCheck}
+                disabled={!completeEnabled}
+                title={!completeEnabled ? t('sessions.joinWhenReady') : undefined}
+                className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+              >
+                {t('sessions.completeSession')}
+              </button>
+
+              {/* Görüşə qoşul — başlamaya 10 dəqiqə qalmış aktiv */}
+              <button
+                onClick={() => navigate(`/lessons/${session.id}/room`)}
+                disabled={!joinEnabled}
+                title={!joinEnabled ? t('sessions.joinWhenReady') : undefined}
+                className="of-btn of-btn-primary h-10 px-5 text-sm"
+              >
+                {t('liveLesson.joinShort')}
+              </button>
+            </>
+          )}
+
+          {/* Materiallar (Feature 1.3) */}
+          <button
+            onClick={() =>
+              setMaterialsTarget({
+                id: session.id,
+                teacher_id: session.teacher_id,
+                requester_id: session.requester_id,
+                skillName: session.skill?.name ?? t('sessions.session'),
+              })
+            }
+            className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+          >
+            {t('sessions.materials')}
+          </button>
+
+          {/* Qiymətləndir — yalnız tələbə, tamamlanmış, hələ yazılmayıb */}
+          {canReview && !myReview && (
+            <button
+              onClick={() => {
+                setReviewTarget(session)
+                setReviewRating(0)
+                setReviewComment('')
+                setReviewDone(false)
+                setReviewError('')
+              }}
+              className="of-btn of-btn-primary h-10 px-5 text-sm"
+            >
+              {t('sessions.rate')}
+            </button>
+          )}
+
+          {/* Şikayət et (plan V.4 — təhlükəsiz ünsiyyət) */}
+          <button
+            onClick={() => {
+              setReportTarget(session)
+              setReportReason('other')
+              setReportText('')
+              setReportOk(false)
+              setReportError('')
+            }}
+            title={t('sessions.report.title')}
+            className="text-[13px] font-medium text-[var(--text-secondary)] underline transition hover:text-[var(--danger-text)]"
+          >
+            {t('sessions.report.title')}
+          </button>
+        </div>
       </article>
     )
   }
 
+  /* Tarixçə sətri — tamamlanan / ləğv edilmiş seanslar */
   function renderHistoryRow(row: HistoryRow) {
     const other = getOtherPerson(row)
-    const role = isUserTeacher(row)
-      ? t('sessions.roleTeacher')
-      : t('sessions.roleStudent')
-    const otherRole = isUserTeacher(row)
-      ? t('sessions.roleStudent')
-      : t('sessions.roleTeacher')
+    const isTeacher = isUserTeacher(row)
+    const role = isTeacher ? t('sessions.roleTeacher') : t('sessions.roleStudent')
+    const otherRole = isTeacher ? t('sessions.roleStudent') : t('sessions.roleTeacher')
 
     const txs = creditTx.get(row.id) ?? []
     const total = txs.reduce((sum, tx) => sum + tx.amount, 0)
     const reviewed = myReviews.get(row.id)
+    const isCancelled = row.status === 'cancelled'
+
+    const statusChip = isCancelled ? 'of-chip of-chip-danger' : 'of-chip of-chip-success'
+    const statusKey = isCancelled ? 'requests.statusCancelled' : 'requests.statusCompleted'
+
+    /* Kreditlər — minus YOXDUR: ↑ qazanıldı / ↓ xərcləndi */
+    const creditNode =
+      txs.length === 0 || total === 0 ? (
+        <span className="text-sm text-[var(--text-secondary)]">—</span>
+      ) : total > 0 ? (
+        <span className="text-sm font-medium text-[var(--success-text)]">
+          {t('requests.creditEarned', { count: total })}
+        </span>
+      ) : (
+        <span className="text-sm font-medium text-[var(--text-primary)]">
+          {t('requests.creditSpent', { count: Math.abs(total) })}
+        </span>
+      )
+
+    const schedule = row.scheduled_at
+      ? {
+          date: formatDayMonthYear(lang, new Date(row.scheduled_at)),
+          time: formatTimeRange(new Date(row.scheduled_at), row.duration_hours),
+        }
+      : null
 
     return (
       <article
         key={row.id}
-        className="rounded-2xl border border-[#ecd1f6] bg-white px-5 py-4"
+        className={`of-card flex flex-col gap-4 p-6 ${isCancelled ? 'opacity-85' : ''}`}
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${HISTORY_STATUS_STYLES[row.status]}`}
-              >
-                {t(`requests.status${row.status.charAt(0).toUpperCase()}${row.status.slice(1)}`)}
-              </span>
-              <span className="rounded-full bg-[#f4e1fb] px-2.5 py-1 text-[10px] font-semibold text-[#8b20d5]">
-                {role}
-              </span>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={statusChip}>{t(statusKey)}</span>
+            <span className="of-chip of-chip-outline">{role}</span>
+          </div>
 
-            <h3 className="mt-2 text-sm font-bold text-[#24105c]">
-              {row.skill?.name ?? t('sessions.session')}
-            </h3>
+          {creditNode}
+        </div>
 
-            <p className="mt-1 text-[11px] text-[#8065a8]">
+        <h3 className="text-[22px] font-bold leading-tight text-[var(--text-primary)]">
+          {row.skill?.name ?? t('sessions.session')}
+        </h3>
+
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--text-secondary)]">
+          <span className="flex items-center gap-2">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--primary)] text-xs font-bold text-[var(--primary-contrast)]">
+              {other?.avatar_url ? (
+                <img src={other.avatar_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                (other?.full_name || '?').charAt(0).toUpperCase()
+              )}
+            </span>
+            <span className="font-medium text-[var(--text-primary)]">
               {t('sessions.personRole', {
                 role: otherRole,
                 name: other?.full_name || t('sessions.user'),
               })}
-              {' · '}
-              {t('sessions.durationOf', { count: row.duration_hours })}
-            </p>
+            </span>
+          </span>
 
-            <p className="mt-1 text-[11px] text-[#604c85]">
-              {t('sessions.history.created')}
-              {' '}
-              {formatDateTime(row.scheduled_at ?? row.completed_at ?? row.created_at)}
-            </p>
+          {schedule && <span>{schedule.date}</span>}
+          {schedule && <span>{schedule.time}</span>}
+          <span>{t('sessions.durationOf', { count: row.duration_hours })}</span>
+        </div>
 
-            {/* Rəy göstəricisi — yalnız tamamlanmış dərs + tələbə */}
-            {row.status === 'completed' && !isUserTeacher(row) && (
-              <p className="mt-1 text-[10px] font-medium">
-                {reviewed ? (
-                  <span className="text-green-700">
-                    ✓ {t('sessions.history.reviewed')}
-                  </span>
-                ) : (
-                  <span className="text-[#c0a8d6]">
-                    — {t('sessions.history.notReviewed')}
-                  </span>
-                )}
-              </p>
-            )}
-          </div>
+        <div className="border-t border-[var(--border)]" />
 
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            {/* Kredit əməliyyatları */}
-            <div className="text-right">
-              {txs.length > 0 ? (
-                <>
-                  <p
-                    className={`text-sm font-bold ${
-                      total > 0 ? 'text-green-700' : total < 0 ? 'text-red-600' : 'text-[#8065a8]'
-                    }`}
-                  >
-                    {total > 0 ? '+' : ''}{total} {t('common.hours')}
-                  </p>
-                  <p className="text-[9px] text-[#a18bb8]">
-                    {txs.map(tx => t(`txTypes.${tx.type}`)).join(', ')}
-                  </p>
-                </>
-              ) : (
-                <p className="text-[10px] text-[#c0a8d6]">
-                  {t('sessions.history.noCredits')}
-                </p>
-              )}
-            </div>
+        <p className="text-sm text-[var(--text-secondary)]">
+          {t('sessions.history.created')}{' '}
+          {formatDayMonthYear(lang, new Date(row.scheduled_at ?? row.completed_at ?? row.created_at))}
+          {row.status === 'completed' && !isTeacher && (
+            <span className="ml-2 font-medium">
+              {reviewed
+                ? `✓ ${t('sessions.history.reviewed')}`
+                : `— ${t('sessions.history.notReviewed')}`}
+            </span>
+          )}
+        </p>
 
-            <button
-              onClick={() =>
-                setMaterialsTarget({
-                  id: row.id,
-                  teacher_id: row.teacher_id,
-                  requester_id: row.requester_id,
-                  skillName: row.skill?.name ?? t('sessions.session'),
-                })
-              }
-              className="rounded-full border border-[#edc4fa] px-4 py-2 text-[11px] font-semibold text-[#8b20d5] transition hover:bg-[#faf4fd] whitespace-nowrap"
-            >
-              {t('sessions.materials')}
-            </button>
-          </div>
+        <div className="flex flex-wrap justify-end gap-3">
+          <button
+            onClick={() =>
+              setMaterialsTarget({
+                id: row.id,
+                teacher_id: row.teacher_id,
+                requester_id: row.requester_id,
+                skillName: row.skill?.name ?? t('sessions.session'),
+              })
+            }
+            className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+          >
+            {t('sessions.materials')}
+          </button>
         </div>
       </article>
     )
   }
 
-  return (
-    <main className="min-h-screen bg-white px-4 py-8 text-[#291078] sm:py-12">
-      <div className="mx-auto max-w-[1000px]">
-
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold sm:text-3xl">{t('sessions.title')}</h1>
-          <p className="mx-auto mt-2 max-w-lg text-xs leading-6 text-[#796b9e] sm:text-sm">
-            {t('sessions.subtitle')}
+  /* Sidebar: "Növbəti seans" qradiyent kartı */
+  function renderNextSessionCard() {
+    if (!nextSession) {
+      return (
+        <div className="of-soft of-card flex flex-col items-center gap-3 p-6 text-center">
+          <CrowAvatar size={56} />
+          <p className="text-sm font-medium text-[var(--text-secondary)]">
+            {t('sessions.nextNone')}
           </p>
+          <Link to="/skills" className="of-btn of-btn-primary h-10 px-5 text-sm">
+            {t('requests.emptyAction')}
+          </Link>
+        </div>
+      )
+    }
+
+    const other = getOtherPerson(nextSession)
+    const start = new Date(nextSession.scheduled_at ?? '')
+    // nowTs effect-də yazılır (purity qaydası) — ilk frame-də 0-dırsa "tezliklə"
+    const daysLeft = nowTs
+      ? Math.ceil((start.getTime() - nowTs) / 86400000)
+      : 1
+
+    return (
+      <div className="of-grad-card flex flex-col gap-3 p-6">
+        <p className="text-sm font-medium text-white/80">{t('sessions.nextSession')}</p>
+
+        <h3 className="text-[24px] font-bold leading-tight text-white">
+          {nextSession.skill?.name ?? t('sessions.session')}
+        </h3>
+
+        <p className="text-sm text-white/90">
+          {isUserTeacher(nextSession) ? t('sessions.roleTeacher') : t('sessions.roleStudent')} ·{' '}
+          {other?.full_name || t('sessions.user')} · {formatDayMonthYear(lang, start)},{' '}
+          {formatTimeHM(start)}
+        </p>
+
+        {/* Başlamağa N gün qalıb — uğur rəngli çip (ağ fonda) */}
+        <span className="of-chip of-chip-success w-fit">
+          {daysLeft > 1
+            ? t('sessions.startsInDays', { count: daysLeft })
+            : t('sessions.startsSoon')}
+        </span>
+
+        <button
+          onClick={() => exportSession(nextSession, 'google')}
+          className="of-btn mt-1 h-10 w-full bg-white text-sm text-[var(--primary)] transition hover:brightness-95"
+        >
+          {t('sessions.addToCalendar')}
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <main className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
+      <div className="mx-auto max-w-[1200px]">
+
+        {/* Başlıq — sol, "Yeni bacarıq tap" — sağ */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <header>
+            <h1 className="text-[40px] font-bold leading-tight">{t('sessions.title')}</h1>
+            <p className="mt-2 max-w-2xl text-lg text-[var(--text-secondary)]">
+              {t('sessions.subtitle')}
+            </p>
+          </header>
+
+          <Link
+            to="/skills"
+            className="of-btn of-btn-outline-primary h-11 px-6 text-sm"
+          >
+            {t('sessions.findSkill')}
+          </Link>
         </div>
 
-        {/* Tab seçicisi: Sessiyalar / Tarixçə */}
-        <div className="mx-auto mb-8 flex max-w-md gap-2 rounded-xl bg-[#f8effd] p-1.5">
+        {/* Tab seçicisi: Seanslar / Tarixçə */}
+        <div className="of-tabs mt-8">
           <button
             onClick={() => setView('sessions')}
-            className={`flex-1 rounded-lg px-3 py-2.5 text-xs font-semibold transition ${
-              view === 'sessions'
-                ? 'bg-white text-[#861bd2] shadow-sm'
-                : 'text-[#8065a8] hover:text-[#861bd2]'
-            }`}
+            aria-pressed={view === 'sessions'}
+            className={`of-tab ${view === 'sessions' ? 'of-tab-active' : ''}`}
           >
             {t('sessions.tabSessions')}
           </button>
           <button
             onClick={() => setView('history')}
-            className={`flex-1 rounded-lg px-3 py-2.5 text-xs font-semibold transition ${
-              view === 'history'
-                ? 'bg-white text-[#861bd2] shadow-sm'
-                : 'text-[#8065a8] hover:text-[#861bd2]'
-            }`}
+            aria-pressed={view === 'history'}
+            className={`of-tab ${view === 'history' ? 'of-tab-active' : ''}`}
           >
             {t('sessions.tabHistory')}
           </button>
         </div>
 
+        {noticeMessage && (
+          <div
+            role="status"
+            className="of-chip of-chip-warning mt-5 w-full justify-start !rounded-xl !text-sm"
+          >
+            {noticeMessage}
+          </div>
+        )}
+
         {loading ? (
-          <p className="text-center text-sm text-[#8065a8]">{t('sessions.loading')}</p>
+          <div className="of-soft mt-8 rounded-2xl border-2 border-[var(--border)] py-16 text-center text-sm text-[var(--text-secondary)]">
+            {t('sessions.loading')}
+          </div>
         ) : view === 'sessions' ? (
           <>
             {pageError && (
-              <div className="mx-auto mb-6 max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-xs text-red-600">
+              <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
                 {pageError}
               </div>
             )}
 
-            {/* PLANLAŞDIRILAN */}
-            <section>
-              <h2 className="mb-4 text-lg font-bold">
-                {t('sessions.scheduledTitle')} ({upcoming.length})
-              </h2>
+            {/* İki sütun: 760px seanslar + 416px sidebar (1100px altında bir sütun) */}
+            <div className="mt-8 grid grid-cols-1 gap-6 min-[1100px]:grid-cols-[760px_416px]">
 
-              {upcoming.length === 0 ? (
-                <div className="rounded-2xl border border-[#ecd1f6] bg-[#fbf0fd] px-6 py-8 text-center">
-                  <p className="text-sm text-[#8065a8]">
-                    {t('sessions.emptyScheduledPre')}{' '}
-                    <Link to="/skills" className="font-semibold text-[#8b20d5] underline">
-                      {t('nav.skills')}
-                    </Link>{' '}
-                    {t('sessions.emptyScheduledPost')}
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {upcoming.map(session => renderSessionCard(session, false))}
-                </div>
-              )}
-            </section>
+              {/* SOL — seans kartları */}
+              <div className="flex flex-col gap-6">
+                {/* PLANLAŞDIRILAN */}
+                <section>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-[24px] font-bold">
+                      {t('sessions.scheduledTitle')} ({upcoming.length})
+                    </h2>
+                    <Link
+                      to="/lessons"
+                      className="text-sm font-semibold text-[var(--primary)] transition hover:brightness-110"
+                    >
+                      {t('sessions.viewInCalendar')} →
+                    </Link>
+                  </div>
 
-            {/* TAMAMLANAN */}
-            <section className="mt-10">
-              <h2 className="mb-4 text-lg font-bold">
-                {t('sessions.completedTitle')} ({past.length})
-              </h2>
+                  {upcoming.length === 0 ? (
+                    <div className="of-soft mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-10 text-center">
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        {t('sessions.emptyScheduledPre')}{' '}
+                        <Link
+                          to="/skills"
+                          className="font-semibold text-[var(--primary)] underline"
+                        >
+                          {t('nav.skills')}
+                        </Link>{' '}
+                        {t('sessions.emptyScheduledPost')}
+                      </p>
+                      <Link to="/skills" className="of-btn of-btn-primary h-10 px-5 text-sm">
+                        {t('requests.emptyAction')}
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="mt-4 flex flex-col gap-4">
+                      {upcoming.map(session => renderSessionCard(session))}
+                    </div>
+                  )}
+                </section>
 
-              {past.length === 0 ? (
-                <div className="rounded-2xl border border-[#ecd1f6] bg-[#fbf0fd] px-6 py-8 text-center">
-                  <p className="text-sm text-[#8065a8]">
-                    {t('sessions.emptyCompleted')}
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {past.map(session => renderSessionCard(session, true))}
-                </div>
-              )}
-            </section>
+                {/* TAMAMLANAN */}
+                <section>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-[24px] font-bold">
+                      {t('sessions.completedTitle')} ({past.length})
+                    </h2>
+                    <Link
+                      to="/lessons"
+                      className="text-sm font-semibold text-[var(--primary)] transition hover:brightness-110"
+                    >
+                      {t('sessions.viewInCalendar')} →
+                    </Link>
+                  </div>
 
-            <p className="mt-10 text-center text-xs text-[#8065a8]">
-              {t('sessions.footerPre')}{' '}
-              <Link to="/requests" className="font-semibold text-[#8b20d5] underline">
-                {t('nav.requests')}
-              </Link>{' '}
-              {t('sessions.footerPost')}
-            </p>
+                  {past.length === 0 ? (
+                    <div className="of-soft mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-10 text-center">
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        {t('sessions.emptyCompleted')}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="mt-4 flex flex-col gap-4">
+                      {past.map(session => renderSessionCard(session))}
+                    </div>
+                  )}
+                </section>
+              </div>
+
+              {/* SAĞ — sidebar */}
+              <aside className="flex w-full flex-col gap-5 min-[1100px]:w-[416px]">
+                {renderNextSessionCard()}
+
+                {/* Bu ay */}
+                <div className="of-card p-6">
+                  <h3 className="text-lg font-bold text-[var(--text-primary)]">
+                    {t('sessions.thisMonth')}
+                  </h3>
+                  <dl className="mt-3 flex flex-col divide-y divide-[var(--border)]">
+                    <div className="flex items-center justify-between py-3">
+                      <dt className="text-sm text-[var(--text-secondary)]">
+                        {t('sessions.monthCompleted')}
+                      </dt>
+                      <dd className="text-lg font-bold text-[var(--primary)]">
+                        {monthStats.completedCount}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between py-3">
+                      <dt className="text-sm text-[var(--text-secondary)]">
+                        {t('sessions.monthTaught')}
+                      </dt>
+                      <dd className="text-lg font-bold text-[var(--primary)]">
+                        {monthStats.taughtHours}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between py-3">
+                      <dt className="text-sm text-[var(--text-secondary)]">
+                        {t('sessions.monthLearned')}
+                      </dt>
+                      <dd className="text-lg font-bold text-[var(--primary)]">
+                        {monthStats.learnedHours}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* Seans qaydaları */}
+                <div className="of-soft rounded-2xl border-2 border-[var(--border)] p-6">
+                  <h3 className="text-lg font-bold text-[var(--text-primary)]">
+                    {t('sessions.rulesTitle')}
+                  </h3>
+                  <ul className="mt-3 flex flex-col gap-2.5 text-sm leading-5 text-[var(--text-secondary)]">
+                    <li className="flex gap-2">
+                      <span aria-hidden className="mt-0.5 text-[var(--primary)]">●</span>
+                      {t('sessions.rule1')}
+                    </li>
+                    <li className="flex gap-2">
+                      <span aria-hidden className="mt-0.5 text-[var(--primary)]">●</span>
+                      {t('sessions.rule2')}
+                    </li>
+                    <li className="flex gap-2">
+                      <span aria-hidden className="mt-0.5 text-[var(--primary)]">●</span>
+                      {t('sessions.rule3')}
+                    </li>
+                    <li className="flex gap-2">
+                      <span aria-hidden className="mt-0.5 text-[var(--primary)]">●</span>
+                      {t('sessions.rule4')}
+                    </li>
+                  </ul>
+                </div>
+              </aside>
+            </div>
           </>
         ) : (
-          /* TARİXÇƏ (Feature 1.4) */
+          /* TARİXÇƏ (Feature 1.4) — tamamlanan + ləğv edilmiş seanslar */
           <>
             {historyError && (
-              <div className="mx-auto mb-6 max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-xs text-red-600">
+              <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
                 {historyError}
               </div>
             )}
 
-            {/* Filtrlər */}
-            <div className="mb-6 rounded-2xl border border-[#ecd1f6] bg-[#faf4fd] p-4">
-              <p className="text-xs font-bold text-[#24105c]">{t('sessions.history.filters')}</p>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-[10px] text-[#8065a8]">
-                    {t('sessions.history.filterStatus')}
-                  </label>
-                  <select
-                    value={statusFilter}
-                    onChange={e => setStatusFilter(e.target.value)}
-                    className="w-full rounded-lg border border-[#e8b9f7] bg-white px-2 py-2 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
-                  >
-                    <option value="all">{t('sessions.history.filterAll')}</option>
-                    <option value="completed">{t('requests.statusCompleted')}</option>
-                    <option value="accepted">{t('requests.statusAccepted')}</option>
-                    <option value="pending">{t('requests.statusPending')}</option>
-                    <option value="pending_review">{t('requests.statusPending_review')}</option>
-                    <option value="cancelled">{t('requests.statusCancelled')}</option>
-                    <option value="rejected">{t('requests.statusRejected')}</option>
-                  </select>
-                </div>
+            {/* Status filtri — seqmentli pillər */}
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="of-tabs">
+                <button
+                  onClick={() => setHistoryStatusFilter('all')}
+                  aria-pressed={historyStatusFilter === 'all'}
+                  className={`of-tab !text-[13px] ${historyStatusFilter === 'all' ? 'of-tab-active' : ''}`}
+                >
+                  {t('sessions.history.filterAll')}
+                </button>
+                <button
+                  onClick={() => setHistoryStatusFilter('completed')}
+                  aria-pressed={historyStatusFilter === 'completed'}
+                  className={`of-tab !text-[13px] ${historyStatusFilter === 'completed' ? 'of-tab-active' : ''}`}
+                >
+                  {t('requests.statusCompleted')}
+                </button>
+                <button
+                  onClick={() => setHistoryStatusFilter('cancelled')}
+                  aria-pressed={historyStatusFilter === 'cancelled'}
+                  className={`of-tab !text-[13px] ${historyStatusFilter === 'cancelled' ? 'of-tab-active' : ''}`}
+                >
+                  {t('requests.statusCancelled')}
+                </button>
+              </div>
 
-                <div>
-                  <label className="mb-1 block text-[10px] text-[#8065a8]">
-                    {t('sessions.history.filterSubject')}
-                  </label>
-                  <select
-                    value={subjectFilter}
-                    onChange={e => setSubjectFilter(e.target.value)}
-                    className="w-full rounded-lg border border-[#e8b9f7] bg-white px-2 py-2 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
-                  >
-                    <option value="all">{t('sessions.history.filterAll')}</option>
-                    {historySubjects.map(s => (
-                      <option key={s.id} value={String(s.id)}>{s.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[10px] text-[#8065a8]">
-                    {t('sessions.history.filterFrom')}
-                  </label>
-                  <input
-                    type="date"
-                    value={dateFrom}
-                    onChange={e => setDateFrom(e.target.value)}
-                    className="w-full rounded-lg border border-[#e8b9f7] bg-white px-2 py-2 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[10px] text-[#8065a8]">
-                    {t('sessions.history.filterTo')}
-                  </label>
-                  <input
-                    type="date"
-                    value={dateTo}
-                    onChange={e => setDateTo(e.target.value)}
-                    className="w-full rounded-lg border border-[#e8b9f7] bg-white px-2 py-2 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
-                  />
-                </div>
+              {/* Rol filtri */}
+              <div className="of-tabs">
+                <button
+                  onClick={() => setHistoryRoleFilter('all')}
+                  aria-pressed={historyRoleFilter === 'all'}
+                  className={`of-tab !text-[13px] ${historyRoleFilter === 'all' ? 'of-tab-active' : ''}`}
+                >
+                  {t('sessions.history.filterAll')}
+                </button>
+                <button
+                  onClick={() => setHistoryRoleFilter('teacher')}
+                  aria-pressed={historyRoleFilter === 'teacher'}
+                  className={`of-tab !text-[13px] ${historyRoleFilter === 'teacher' ? 'of-tab-active' : ''}`}
+                >
+                  {t('sessions.roleTeacher')}
+                </button>
+                <button
+                  onClick={() => setHistoryRoleFilter('student')}
+                  aria-pressed={historyRoleFilter === 'student'}
+                  className={`of-tab !text-[13px] ${historyRoleFilter === 'student' ? 'of-tab-active' : ''}`}
+                >
+                  {t('sessions.roleStudent')}
+                </button>
               </div>
             </div>
 
             {historyLoading ? (
-              <p className="text-center text-sm text-[#8065a8]">{t('common.loading')}</p>
+              <p className="mt-8 text-center text-sm text-[var(--text-secondary)]">
+                {t('common.loading')}
+              </p>
             ) : filteredHistory.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#e6c8f2] bg-[#fcf8fe] px-6 py-12 text-center">
-                <p className="text-sm text-[#8065a8]">{t('sessions.history.empty')}</p>
+              <div className="of-soft mt-8 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-12 text-center">
+                <p className="text-sm text-[var(--text-secondary)]">
+                  {t('sessions.history.empty')}
+                </p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="mt-8 flex flex-col gap-4">
                 {filteredHistory.map(row => renderHistoryRow(row))}
               </div>
             )}
@@ -973,17 +1414,21 @@ function Sessions() {
             onClick={() => setMaterialsTarget(null)}
           >
             <div
-              className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+              className="of-card w-full max-w-lg rounded-[24px] p-6 shadow-[var(--shadow-modal)]"
               onClick={e => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-bold">{t('materials.modalTitle')}</h3>
-                  <p className="mt-1 text-xs text-[#8065a8]">{materialsTarget.skillName}</p>
+                  <h3 className="text-xl font-bold text-[var(--text-primary)]">
+                    {t('materials.modalTitle')}
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    {materialsTarget.skillName}
+                  </p>
                 </div>
                 <button
                   onClick={() => setMaterialsTarget(null)}
-                  className="rounded-full px-2 text-xl leading-none text-[#9b8ab5] hover:text-[#6b1fb0]"
+                  className="rounded-full px-2 text-xl leading-none text-[var(--text-secondary)] hover:text-[var(--primary)]"
                   aria-label={t('common.close')}
                 >
                   ×
@@ -1008,25 +1453,31 @@ function Sessions() {
             onClick={() => setReviewTarget(null)}
           >
             <div
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+              className="of-card w-full max-w-md rounded-[24px] p-6 shadow-[var(--shadow-modal)]"
               onClick={e => e.stopPropagation()}
             >
               {reviewDone ? (
                 <div className="py-4 text-center">
-                  <p className="text-3xl">🎉</p>
-                  <h3 className="mt-3 text-lg font-bold">{t('sessions.review.thanks')}</h3>
-                  <p className="mt-2 text-sm text-[#8065a8]">{t('sessions.review.thanksText')}</p>
+                  <CrowAvatar size={64} className="mx-auto" />
+                  <h3 className="mt-3 text-xl font-bold text-[var(--text-primary)]">
+                    {t('sessions.review.thanks')}
+                  </h3>
+                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                    {t('sessions.review.thanksText')}
+                  </p>
                   <button
                     onClick={() => setReviewTarget(null)}
-                    className="mt-5 w-full rounded-xl bg-gradient-to-r from-[#7900c8] to-[#9217d8] px-4 py-2.5 text-sm font-semibold text-white"
+                    className="of-btn of-btn-primary mt-5 h-11 w-full text-sm"
                   >
                     {t('common.close')}
                   </button>
                 </div>
               ) : (
                 <>
-                  <h3 className="text-lg font-bold">{t('sessions.review.title')}</h3>
-                  <p className="mt-1 text-xs text-[#8065a8]">
+                  <h3 className="text-xl font-bold text-[var(--text-primary)]">
+                    {t('sessions.review.title')}
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {reviewTarget.skill?.name ?? t('sessions.session')} ·{' '}
                     {getOtherPerson(reviewTarget)?.full_name}
                   </p>
@@ -1039,20 +1490,22 @@ function Sessions() {
                     placeholder={t('sessions.review.placeholder')}
                     rows={4}
                     maxLength={500}
-                    className="mt-4 w-full rounded-xl border-2 border-[#edc4fa] px-4 py-3 text-sm focus:border-[#9225d8] focus:outline-none"
+                    className="of-input mt-4 w-full px-4 py-3 text-sm"
                   />
-                  <p className="mt-1 text-right text-[10px] text-[#c0a8d6]">
+                  <p className="mt-1 text-right text-[13px] text-[var(--text-secondary)]">
                     {reviewComment.length}/500
                   </p>
 
                   {reviewError && (
-                    <p role="alert" className="mt-2 text-xs text-red-600">{reviewError}</p>
+                    <p role="alert" className="mt-2 text-sm text-[var(--danger-text)]">
+                      {reviewError}
+                    </p>
                   )}
 
                   <button
                     onClick={submitReview}
                     disabled={reviewLoading}
-                    className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#7900c8] to-[#9217d8] px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
+                    className="of-btn of-btn-primary mt-4 h-11 w-full text-sm"
                   >
                     {reviewLoading ? t('common.loading') : t('sessions.review.submit')}
                   </button>
@@ -1069,32 +1522,38 @@ function Sessions() {
             onClick={() => setReportTarget(null)}
           >
             <div
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+              className="of-card w-full max-w-md rounded-[24px] p-6 shadow-[var(--shadow-modal)]"
               onClick={e => e.stopPropagation()}
             >
               {reportOk ? (
                 <div className="py-4 text-center">
-                  <p className="text-3xl">✅</p>
-                  <h3 className="mt-3 text-lg font-bold">{t('sessions.report.sent')}</h3>
-                  <p className="mt-2 text-sm text-[#8065a8]">{t('sessions.report.sentText')}</p>
+                  <p className="text-3xl" aria-hidden>✅</p>
+                  <h3 className="mt-3 text-xl font-bold text-[var(--text-primary)]">
+                    {t('sessions.report.sent')}
+                  </h3>
+                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                    {t('sessions.report.sentText')}
+                  </p>
                   <button
                     onClick={() => setReportTarget(null)}
-                    className="mt-5 w-full rounded-xl bg-gradient-to-r from-[#7900c8] to-[#9217d8] px-4 py-2.5 text-sm font-semibold text-white"
+                    className="of-btn of-btn-primary mt-5 h-11 w-full text-sm"
                   >
                     {t('common.close')}
                   </button>
                 </div>
               ) : (
                 <>
-                  <h3 className="text-lg font-bold">{t('sessions.report.title')}</h3>
-                  <p className="mt-1 text-xs text-[#8065a8]">
+                  <h3 className="text-xl font-bold text-[var(--text-primary)]">
+                    {t('sessions.report.title')}
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {getOtherPerson(reportTarget)?.full_name}
                   </p>
 
                   <select
                     value={reportReason}
                     onChange={e => setReportReason(e.target.value)}
-                    className="mt-4 w-full rounded-xl border-2 border-[#edc4fa] bg-white px-4 py-2.5 text-sm focus:border-[#9225d8] focus:outline-none"
+                    className="of-input mt-4 w-full px-4 py-2.5 text-sm"
                   >
                     {REPORT_REASONS.map(reason => (
                       <option key={reason} value={reason}>
@@ -1109,17 +1568,19 @@ function Sessions() {
                     placeholder={t('sessions.report.placeholder')}
                     rows={3}
                     maxLength={500}
-                    className="mt-3 w-full rounded-xl border-2 border-[#edc4fa] px-4 py-3 text-sm focus:border-[#9225d8] focus:outline-none"
+                    className="of-input mt-3 w-full px-4 py-3 text-sm"
                   />
 
                   {reportError && (
-                    <p role="alert" className="mt-2 text-xs text-red-600">{reportError}</p>
+                    <p role="alert" className="mt-2 text-sm text-[var(--danger-text)]">
+                      {reportError}
+                    </p>
                   )}
 
                   <button
                     onClick={submitReport}
                     disabled={reportLoading}
-                    className="mt-4 w-full rounded-xl bg-red-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-600 disabled:opacity-60"
+                    className="of-btn of-btn-primary mt-4 h-11 w-full bg-[var(--danger-text)] text-sm shadow-none hover:brightness-110"
                   >
                     {reportLoading ? t('common.loading') : t('sessions.report.submit')}
                   </button>
