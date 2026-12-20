@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
 import { useTranslation } from 'react-i18next'
+import { setManualLanguage } from '../i18n'
 import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
 
@@ -16,7 +17,8 @@ export default function Navbar() {
   function handleLanguageChange(
     event: React.ChangeEvent<HTMLSelectElement>
   ) {
-    void i18n.changeLanguage(event.target.value)
+    // Manual seçim — consent qaydalarına görə yadda yazılır (UX #3)
+    void setManualLanguage(event.target.value)
   }
 
   const userInitial = user?.email
