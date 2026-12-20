@@ -15,6 +15,7 @@ import Wallet from './pages/Wallet'
 import Skills from './pages/Skills'
 import Requests from './pages/Requests'
 import Sessions from './pages/Sessions'
+import Notifications from './pages/Notifications'
 import Profile from './pages/Profile'
 import PublicProfile from './pages/PublicProfile'
 import NotFound from './pages/NotFound'
@@ -54,6 +55,8 @@ function App() {
           {/* Yalnız giriş etmiş istifadəçilər */}
           <Route element={<ProtectedRoute />}>
             <Route path="/lessons" element={<Lessons />} />
+            {/* Bütün bildirişlər səhifəsi (UX #4) */}
+            <Route path="/notifications" element={<Notifications />} />
             <Route path="/wallet" element={<Wallet />} />
             {/* Köhnə /credits ünvanı — uyğunluq üçün Pulqabı səhifəsinə yönləndirilir */}
             <Route path="/credits" element={<Navigate to="/wallet" replace />} />
