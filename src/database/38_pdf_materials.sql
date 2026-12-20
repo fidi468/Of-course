@@ -62,6 +62,8 @@ end
 $block$;
 
 alter table public.lesson_materials
+  drop constraint if exists lesson_materials_kind_check;
+alter table public.lesson_materials
   add constraint lesson_materials_kind_check
   check (kind in ('note', 'link', 'homework', 'summary', 'pdf'));
 
@@ -69,6 +71,8 @@ alter table public.lesson_materials
 --  - fayl sahələri dolu olmalı, MIME application/pdf olmalı
 --  - ölçü: 1 bayt .. 25MB (DB sərt limiti; frontend konfiqurasiyası 10MB)
 --  - file_name: yol ayrıcları və ".." YOXDUR, maks 200 simvol (safe display)
+alter table public.lesson_materials
+  drop constraint if exists lesson_materials_pdf_consistency;
 alter table public.lesson_materials
   add constraint lesson_materials_pdf_consistency
   check (
@@ -112,7 +116,7 @@ begin
 
   if v_has_mime then
     insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-    values ('lesson-files', 'lesson-files', false, 10485760, '["application/pdf"]'::jsonb)
+    values ('lesson-files', 'lesson-files', false, 10485760, array['application/pdf'])
     on conflict (id) do update
       set public            = false,
           file_size_limit   = excluded.file_size_limit,
@@ -152,7 +156,9 @@ create policy "lesson_files_insert_author" on storage.objects
   for insert to authenticated
   with check (
     bucket_id = 'lesson-files'
-    and name ~ '^[0-9]+/[0-9]+\.pdf$'
+    -- yol: {lessonId}/{uuid}.pdf — klient tərəfli uuid (app axını ilə uyğun);
+    -- yalnız təhlükəsiz simvollar, nöqtə YOX → traversal mümkün deyil
+    and name ~ '^[0-9]+/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.pdf$'
     and exists (
       select 1
         from public.lesson_materials m

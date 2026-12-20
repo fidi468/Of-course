@@ -80,9 +80,12 @@ begin
     from public.profiles p where p.id = auth.uid();
 
   if not coalesce(v_admin, false) then
+    -- Qeyd RAISE-dən əvvəl yazılır: PL/pgSQL-də raise bütün function işini
+    -- ROLLBACK edir — audit insert-i itirirdi. Buna görə non-admin yolunda
+    -- xəta YOX, NULL qaytarırıq: cəhd jurnalda QALIR, nömrə AÇILMIR.
     insert into public.security_events (event_type, user_id, resource_type, resource_id, severity)
     values ('unauthorized_phone_access', auth.uid(), 'user_phone', p_target_user_id::text, 'critical');
-    raise exception 'Yalnız admin';
+    return null;
   end if;
 
   if p_reason not in ('security_incident', 'complaint_investigation', 'contact_need') then

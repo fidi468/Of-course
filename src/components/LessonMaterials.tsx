@@ -153,7 +153,16 @@ export default function LessonMaterials({ requestId, isTeacher, isStudent }: Pro
       return
     }
 
-    // 1) DB sətri
+    // 1) Fayl yolu (klient tərəfində): {requestId}/{uuid}.pdf
+    //    Miqrasiya 38-in CHECK-i pdf sətirlərində file_path-i INSERT zamanı
+    //    tələb edir — ona görə yol dərhal, sətirlə birlikdə yazılır.
+    const randSuffix =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+    const path = `${requestId}/${randSuffix}.pdf`
+
+    // 2) DB sətri (file_path ilə — CHECK-ə uyğun)
     const { data: row, error: insertError } = await supabase
       .from('lesson_materials')
       .insert({
@@ -164,6 +173,7 @@ export default function LessonMaterials({ requestId, isTeacher, isStudent }: Pro
         file_name: check.safeName,
         file_size: check.size,
         file_mime: 'application/pdf',
+        file_path: path,
       })
       .select('id')
       .single()
@@ -175,20 +185,6 @@ export default function LessonMaterials({ requestId, isTeacher, isStudent }: Pro
       } else {
         setAddError(insertError?.message ?? t('materials.pdfErrors.uploadFailed'))
       }
-      return
-    }
-
-    // 2) Fayl yolu: server sxemi {requestId}/{materialId}.pdf
-    const path = `${requestId}/${row.id}.pdf`
-    const { error: pathError } = await supabase
-      .from('lesson_materials')
-      .update({ file_path: path })
-      .eq('id', row.id)
-
-    if (pathError) {
-      await supabase.from('lesson_materials').delete().eq('id', row.id)
-      setAdding(false)
-      setAddError(pathError.message)
       return
     }
 
