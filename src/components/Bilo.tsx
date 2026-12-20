@@ -19,8 +19,12 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
+import { gatedGetItem, gatedSetItem } from '../lib/consent'
 
-/* ---------------- localStorage helpers ---------------- */
+/* ---------------- localStorage helpers ----------------
+ * Bilo irəliləyişi FUNKSIONAL kateqoriyadır (Cookie Siyasəti): razılıq
+ * yoxdursa diskə yazılmır — sessiya-yaddaşı ilə əvəz olunur.
+ */
 
 const TIPS_KEY = 'ofcourse-bilo-tips'
 const ONBOARDING_KEY = 'ofcourse-onboarding'
@@ -29,7 +33,7 @@ const TEASER_KEY = 'ofcourse-bilo-teaser'
 
 function readFlag(key: string, fallback: boolean): boolean {
   try {
-    const v = localStorage.getItem(key)
+    const v = gatedGetItem('functional', key)
     if (v === null) return fallback
     return v !== '0'
   } catch {
@@ -39,7 +43,7 @@ function readFlag(key: string, fallback: boolean): boolean {
 
 function writeFlag(key: string, value: boolean) {
   try {
-    localStorage.setItem(key, value ? '1' : '0')
+    gatedSetItem('functional', key, value ? '1' : '0')
   } catch {
     // ignore
   }
@@ -49,7 +53,7 @@ type OnboardingState = { done: string[]; completed: boolean }
 
 function readOnboarding(): OnboardingState {
   try {
-    const raw = localStorage.getItem(ONBOARDING_KEY)
+    const raw = gatedGetItem('functional', ONBOARDING_KEY)
     if (!raw) return { done: [], completed: false }
     const parsed = JSON.parse(raw) as Partial<OnboardingState>
     return {
@@ -63,7 +67,7 @@ function readOnboarding(): OnboardingState {
 
 function writeOnboarding(state: OnboardingState) {
   try {
-    localStorage.setItem(ONBOARDING_KEY, JSON.stringify(state))
+    gatedSetItem('functional', ONBOARDING_KEY, JSON.stringify(state))
   } catch {
     // ignore
   }
@@ -71,7 +75,7 @@ function writeOnboarding(state: OnboardingState) {
 
 function readDismissed(): string[] {
   try {
-    const raw = localStorage.getItem(DISMISSED_KEY)
+    const raw = gatedGetItem('functional', DISMISSED_KEY)
     return raw ? (JSON.parse(raw) as string[]) : []
   } catch {
     return []
@@ -80,7 +84,7 @@ function readDismissed(): string[] {
 
 function writeDismissed(ids: string[]) {
   try {
-    localStorage.setItem(DISMISSED_KEY, JSON.stringify(ids))
+    gatedSetItem('functional', DISMISSED_KEY, JSON.stringify(ids))
   } catch {
     // ignore
   }

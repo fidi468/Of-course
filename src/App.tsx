@@ -23,6 +23,12 @@ import Admin from './pages/Admin'
 import AdminAnalytics from './pages/AdminAnalytics'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
+import CookiePolicy from './pages/legal/CookiePolicy'
+import CommunityGuidelines from './pages/legal/CommunityGuidelines'
+import ReportingSafety from './pages/legal/ReportingSafety'
+import Copyright from './pages/legal/Copyright'
+import CookieSettings from './pages/CookieSettings'
+import Reviews from './pages/Reviews'
 import RecoveryRedirect from './components/RecoveryRedirect'
 
 function App() {
@@ -48,9 +54,17 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
 
-          {/* Hüquqi sənədlər — hamı üçün açıq (İnkişaf Planı X.1) */}
+          {/* Hüquqi sənədlər — hamı üçün açıq (Feature 4: 6 sənəd) */}
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/cookies" element={<CookiePolicy />} />
+          <Route path="/community-guidelines" element={<CommunityGuidelines />} />
+          <Route path="/safety" element={<ReportingSafety />} />
+          <Route path="/copyright" element={<Copyright />} />
+          <Route path="/cookie-settings" element={<CookieSettings />} />
+
+          {/* İstifadəçi rəyləri — hamı üçün açıq (Feature 8) */}
+          <Route path="/reviews" element={<Reviews />} />
 
           {/* Yalnız giriş etmiş istifadəçilər */}
           <Route element={<ProtectedRoute />}>

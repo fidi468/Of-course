@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import LessonMaterials from '../components/LessonMaterials'
+import SingleDateFilter from '../components/SingleDateFilter'
+import { dayRange } from '../lib/dateFilter'
 
 /**
  * Sessiyalar — planlaşdırılan və tamamlanan dərslər.
@@ -161,6 +163,13 @@ const DATE_LOCALES: Record<string, string> = {
   tr: 'tr-TR',
 }
 
+// Tək tarix filtri üçün GG.AA.İİİİ formatı (Feature 7)
+function formatFilterDate(d: Date): string {
+  const dd = String(d.getDate()).padStart(2, '0')
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  return `${dd}.${mm}.${d.getFullYear()}`
+}
+
 const HISTORY_STATUS_STYLES: Record<HistoryStatus, string> = {
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
   accepted: 'bg-[#dcfce7] text-green-700 border-green-200',
@@ -194,8 +203,8 @@ function Sessions() {
   const [creditTx, setCreditTx] = useState<Map<number, CreditTx[]>>(new Map())
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [subjectFilter, setSubjectFilter] = useState<string>('all')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
+  // Tək tarix filtri (Feature 7) — GG.AA.İİİİ, başlanğıc/bitiş sahəsi YOXDUR
+  const [dateFilter, setDateFilter] = useState<Date | null>(null)
   const [historyError, setHistoryError] = useState('')
 
   // Materiallar modalı — dərs sətri (SessionRow və ya HistoryRow)
@@ -343,8 +352,20 @@ function Sessions() {
     }
   }, [user, view, historyRows])
 
+  // Tək tarix filtrinə uyğunluq — LOKAL gün aralığı ilə (saat qurşağı düzgün):
+  // UTC-də saxlanan scheduled_at, istifadəçinin brauzer qurşağındakı
+  // seçilmiş günün [00:00, 24:00) aralığına düşürmü? (Date obyekti müqayisəsi)
+  function matchesDateFilter(row: { scheduled_at: string | null; completed_at: string | null }) {
+    if (!dateFilter) return true
+    const ts = row.scheduled_at ?? row.completed_at
+    if (!ts) return false
+    const { start, end } = dayRange(dateFilter)
+    const d = new Date(ts)
+    return d >= start && d < end
+  }
+
   const upcoming = sessions
-    .filter(session => session.status === 'accepted')
+    .filter(session => session.status === 'accepted' && matchesDateFilter(session))
     .sort((a, b) => {
       if (!a.scheduled_at) return 1
       if (!b.scheduled_at) return -1
@@ -352,14 +373,15 @@ function Sessions() {
       return a.scheduled_at.localeCompare(b.scheduled_at)
     })
 
-  const past = sessions.filter(session => session.status === 'completed')
+  const past = sessions.filter(
+    session => session.status === 'completed' && matchesDateFilter(session)
+  )
 
-  // Tarixçə filtrləri
+  // Tarixçə filtrləri — status + fənn + TƏK TARİX (Feature 7)
   const filteredHistory = (historyRows ?? []).filter(row => {
     if (statusFilter !== 'all' && row.status !== statusFilter) return false
     if (subjectFilter !== 'all' && String(row.skill?.id ?? '') !== subjectFilter) return false
-    if (dateFrom && row.scheduled_at && row.scheduled_at.slice(0, 10) < dateFrom) return false
-    if (dateTo && row.scheduled_at && row.scheduled_at.slice(0, 10) > dateTo) return false
+    if (!matchesDateFilter(row)) return false
     return true
   })
 
@@ -822,6 +844,14 @@ function Sessions() {
           <p className="text-center text-sm text-[#8065a8]">{t('sessions.loading')}</p>
         ) : view === 'sessions' ? (
           <>
+            {/* Tək tarix filtri (Feature 7) — hər iki tabda görünür */}
+            <div className="mx-auto mb-6 max-w-md">
+              <label className="mb-1 block text-[10px] font-semibold text-[#8065a8]">
+                {t('sessions.history.filterDate')}
+              </label>
+              <SingleDateFilter value={dateFilter} onChange={setDateFilter} />
+            </div>
+
             {pageError && (
               <div className="mx-auto mb-6 max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-xs text-red-600">
                 {pageError}
@@ -837,11 +867,17 @@ function Sessions() {
               {upcoming.length === 0 ? (
                 <div className="rounded-2xl border border-[#ecd1f6] bg-[#fbf0fd] px-6 py-8 text-center">
                   <p className="text-sm text-[#8065a8]">
-                    {t('sessions.emptyScheduledPre')}{' '}
-                    <Link to="/skills" className="font-semibold text-[#8b20d5] underline">
-                      {t('nav.skills')}
-                    </Link>{' '}
-                    {t('sessions.emptyScheduledPost')}
+                    {dateFilter
+                      ? t('sessions.noDateMatch', { date: formatFilterDate(dateFilter) })
+                      : (
+                        <>
+                          {t('sessions.emptyScheduledPre')}{' '}
+                          <Link to="/skills" className="font-semibold text-[#8b20d5] underline">
+                            {t('nav.skills')}
+                          </Link>{' '}
+                          {t('sessions.emptyScheduledPost')}
+                        </>
+                      )}
                   </p>
                 </div>
               ) : (
@@ -860,7 +896,9 @@ function Sessions() {
               {past.length === 0 ? (
                 <div className="rounded-2xl border border-[#ecd1f6] bg-[#fbf0fd] px-6 py-8 text-center">
                   <p className="text-sm text-[#8065a8]">
-                    {t('sessions.emptyCompleted')}
+                    {dateFilter
+                      ? t('sessions.noDateMatch', { date: formatFilterDate(dateFilter) })
+                      : t('sessions.emptyCompleted')}
                   </p>
                 </div>
               ) : (
@@ -887,10 +925,10 @@ function Sessions() {
               </div>
             )}
 
-            {/* Filtrlər */}
+            {/* Filtrlər — status + fənn + TƏK TARİX (Feature 7) */}
             <div className="mb-6 rounded-2xl border border-[#ecd1f6] bg-[#faf4fd] p-4">
               <p className="text-xs font-bold text-[#24105c]">{t('sessions.history.filters')}</p>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-[10px] text-[#8065a8]">
                     {t('sessions.history.filterStatus')}
@@ -928,26 +966,9 @@ function Sessions() {
 
                 <div>
                   <label className="mb-1 block text-[10px] text-[#8065a8]">
-                    {t('sessions.history.filterFrom')}
+                    {t('sessions.history.filterDate')}
                   </label>
-                  <input
-                    type="date"
-                    value={dateFrom}
-                    onChange={e => setDateFrom(e.target.value)}
-                    className="w-full rounded-lg border border-[#e8b9f7] bg-white px-2 py-2 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[10px] text-[#8065a8]">
-                    {t('sessions.history.filterTo')}
-                  </label>
-                  <input
-                    type="date"
-                    value={dateTo}
-                    onChange={e => setDateTo(e.target.value)}
-                    className="w-full rounded-lg border border-[#e8b9f7] bg-white px-2 py-2 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
-                  />
+                  <SingleDateFilter value={dateFilter} onChange={setDateFilter} />
                 </div>
               </div>
             </div>
@@ -956,7 +977,11 @@ function Sessions() {
               <p className="text-center text-sm text-[#8065a8]">{t('common.loading')}</p>
             ) : filteredHistory.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#e6c8f2] bg-[#fcf8fe] px-6 py-12 text-center">
-                <p className="text-sm text-[#8065a8]">{t('sessions.history.empty')}</p>
+                <p className="text-sm text-[#8065a8]">
+                  {dateFilter
+                    ? t('sessions.noDateMatch', { date: formatFilterDate(dateFilter) })
+                    : t('sessions.history.empty')}
+                </p>
               </div>
             ) : (
               <div className="space-y-4">

@@ -7,8 +7,32 @@ import en from '../locales/en/translation.json'
 import ru from '../locales/ru/translation.json'
 import tr from '../locales/tr/translation.json'
 
+import { gatedGetItem, gatedSetItem } from '../lib/consent'
+
+/**
+ * Dil seçimi FUNKSIONAL kateqoriyadır (Cookie Siyasəti, maddə 2):
+ * razılıq vermədən diskə yazılmır və köhnə disk yazısı oxunmur —
+ * yalnız sessiya-yaddaşı istifadə olunur (lib/consent qapısı).
+ * Detector v8 "customStorage cache" seçimini dəstəkləmədiyindən
+ * öz "gatedStorage" detektorumuzu qeyd edirik.
+ */
+const LNG_KEY = 'i18nextLng'
+const gatedStorageDetector = {
+  name: 'gatedStorage',
+  lookup() {
+    const value = gatedGetItem('functional', LNG_KEY)
+    return value || undefined
+  },
+  cacheUserLanguage(lng: string) {
+    gatedSetItem('functional', LNG_KEY, lng)
+  },
+}
+
+const languageDetector = new LanguageDetector()
+languageDetector.addDetector(gatedStorageDetector)
+
 void i18n
-  .use(LanguageDetector)
+  .use(languageDetector)
   .use(initReactI18next)
   .init({
     resources: {
@@ -20,8 +44,8 @@ void i18n
     fallbackLng: 'az',
     supportedLngs: ['az', 'en', 'ru', 'tr'],
     detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
+      order: ['gatedStorage', 'navigator'],
+      caches: ['gatedStorage'],
     },
     interpolation: {
       escapeValue: false,

@@ -499,8 +499,10 @@
       "created": "Zaman:",
       "reviewed": "Yorum yazıldı",
       "notReviewed": "Yorum yazılmadı",
-      "noCredits": "Kredi işlemi yok"
-    }
+      "noCredits": "Kredi işlemi yok",
+      "filterDate": "Tarih (GG.AA.YYYY)"
+    },
+    "noDateMatch": "{{date}} tarihinde ders yok."
   },
   "skillModals": {
     "addButton": "+ Beceri ekle",
@@ -666,6 +668,48 @@
       "reviewing": "İnceleniyor",
       "resolved": "Çözüldü",
       "dismissed": "Reddedildi"
+    },
+    "feedbackTitle": "Kullanıcı yorumları (moderasyon)",
+    "feedback": {
+      "filterAll": "Tümü",
+      "filterPublished": "Yayında",
+      "filterHidden": "Gizli",
+      "empty": "Yorum yok.",
+      "hide": "Gizle",
+      "publish": "Yayınla",
+      "hideReasonPrompt": "Yorumu gizlemek için bir sebep girin (yazara gösterilir):",
+      "hiddenReason": "Gizli",
+      "reportReasons": {
+        "spam": "Spam",
+        "fake": "Sahte",
+        "harassment": "Rahatsızlık",
+        "inappropriate": "Uygunsuz",
+        "off_topic": "Konu dışı",
+        "other": "Diğer"
+      },
+      "reportResolved": "Çözüldü",
+      "reportDismissed": "Reddedildi"
+    },
+    "phone": {
+      "viewButton": "Telefon",
+      "modalTitle": "Telefon numarasına erişim",
+      "reasonHint": "Erişim yalnızca belirli bir sebeple izinlidir. Seçim ve notunuz denetim günlüğüne yazılır.",
+      "reasons": {
+        "security_incident": "Güvenlik olayı",
+        "complaint_investigation": "Şikayet incelemesi",
+        "contact_need": "Gerekçeli iletişim ihtiyacı"
+      },
+      "notePlaceholder": "Not (isteğe bağlı, maks. 500 karakter)",
+      "viewConfirm": "Numarayı gör",
+      "noPhone": "Bu kullanıcının doğrulanmış numarası yok.",
+      "loggedNotice": "Bu erişim 'sensitive_access_log' günlüğüne yazıldı — yöneticilere görünür.",
+      "logTitle": "Telefon erişim denetim günlüğü",
+      "emptyLog": "Henüz erişim kaydı yok.",
+      "colAdmin": "Yönetici",
+      "colTarget": "Kullanıcı",
+      "colReason": "Sebep",
+      "colWhen": "Tarih",
+      "attempt": "deneme (numara yok)"
     }
   },
   "notifications": {
@@ -749,8 +793,21 @@
       "declinedMessage": "Platformamızı kullanmak için Kullanım Koşulları ve Gizlilik Politikasını kabul etmeniz gerekir. Kabul etmezseniz kaydı tamamlayamazsınız.",
       "backToRegister": "Kayda dön",
       "logout": "Hesaptan çık",
-      "recordedNotice": "Onayınız kaydedildi ✓"
-    }
+      "recordedNotice": "Onayınız kaydedildi ✓",
+      "reconfirmTitle": "Belgeler güncellendi",
+      "reconfirmMessage": "Bazı yasal belgeler güncellendi. Devam etmek için yeni sürümleri kabul etmelisiniz.",
+      "updatedBadge": "yeni"
+    },
+    "cookiePolicyTitle": "Çerez Politikası",
+    "cookieUpdated": "Son güncelleme: 20.12.2026",
+    "communityTitle": "Topluluk Kuralları",
+    "communityUpdated": "Son güncelleme: 20.12.2026",
+    "safetyTitle": "Şikayet ve Güvenlik Politikası",
+    "safetyUpdated": "Son güncelleme: 20.12.2026",
+    "copyrightTitle": "Telif Hakkı Politikası",
+    "copyrightUpdated": "Son güncelleme: 20.12.2026",
+    "needsReviewBadge": "hukuki inceleme",
+    "needsReviewHint": "Bu madde Azerbaycan mevzuatına göre hukuki inceleme gerektirir (docs/legal-review-checklist.md)"
   },
   "theme": {
     "toDark": "Koyu mod",
@@ -765,7 +822,8 @@
       "note": "Not",
       "link": "Bağlantı",
       "homework": "Ödev",
-      "summary": "Özet"
+      "summary": "Özet",
+      "pdf": "PDF"
     },
     "done": "Tamamlandı",
     "markDone": "Tamamlandı olarak işaretle",
@@ -778,7 +836,21 @@
     "defaultTitle": "Materyal",
     "titlePlaceholder": "Başlık (örn. 1. ders notları)",
     "contentPlaceholder": "İçerik — not, görev veya kısa özet yazın",
-    "schemaMissing": "Materyaller için veritabanı geçişi henüz uygulanmadı."
+    "schemaMissing": "Materyaller için veritabanı geçişi henüz uygulanmadı.",
+    "pdfErrors": {
+      "notPdfMime": "Yalnızca PDF dosyaları kabul edilir.",
+      "badSignature": "Dosya içeriği geçerli bir PDF değil.",
+      "tooLarge": "Dosya limiti aşıyor (maks. {{size}}).",
+      "empty": "Dosya boş.",
+      "uploadFailed": "Yükleme başarısız — tekrar deneyin.",
+      "urlFailed": "Dosya bağlantısı oluşturulamadı.",
+      "noFile": "PDF dosyası seçin."
+    },
+    "pdfHint": "Yalnızca PDF · maks. {{size}} · yalnızca ders katılımcılarına görünür",
+    "previewPdf": "Görüntüle",
+    "downloadPdf": "İndir",
+    "replacePdf": "Değiştir",
+    "openInTab": "Yeni sekmede aç"
   },
   "availability": {
     "empty": "Uygunluk henüz eklenmemiş. Öğrencilerin seni doğru zamanda bulması için hafta günlerini ekle.",
@@ -1065,5 +1137,129 @@
       "creditEconomy": "Kredi ekonomisi",
       "popularSkills": "Popüler beceriler"
     }
+  },
+  "phone": {
+    "title": "Telefon doğrulama",
+    "intro": "Hesabınızı tamamen etkinleştirmek için Azerbaycan (+994) cep numaranızı SMS koduyla doğrulayın. Numaranız profilde gösterilmez.",
+    "numberLabel": "Cep numarası",
+    "sendCode": "SMS kodu gönder",
+    "codeLabel": "6 haneli SMS kodu",
+    "verify": "Doğrula",
+    "changeNumber": "Numarayı değiştir",
+    "resend": "Kodu tekrar gönder",
+    "resendIn": "Yeniden gönderme: {{seconds}}sn",
+    "codeSent": "{{phone}} numarasına 6 haneli kod gönderildi.",
+    "doneTitle": "Numara doğrulandı",
+    "doneText": "Hesabınız tamamen etkin. Ders ve kredi işlemlerini kullanabilirsiniz.",
+    "privacyNote": "Numaranız yalnızca doğrulama ve güvenlik için saklanır; yalnızca yetkili yönetici görebilir ve her görüntüleme kaydedilir (Gizlilik Politikası).",
+    "gateBanner": "Telefon numaranız henüz doğrulanmadı — ders ve kredi işlemleri için doğrulayın.",
+    "gateButton": "Numarayı doğrula",
+    "postRegisterNotice": "Bir sonraki girişte numaranızı doğrulayabilirsiniz.",
+    "verifiedNotice": "Telefon numaranız doğrulandı.",
+    "errors": {
+      "providerMissing": "SMS sağlayıcısı henüz yapılandırılmadı. Lütfen sonra tekrar deneyin veya desteğe yazın.",
+      "inUse": "Bu numara başka bir hesaba bağlı.",
+      "rateLimited": "Çok fazla deneme — birazdan tekrar deneyin.",
+      "badCode": "Kod hatalı. Yeniden girin veya tekrar gönderin.",
+      "expired": "Kodun süresi doldu — yeni kod gönderin.",
+      "network": "Ağ hatası. Bağlantınızı kontrol edin.",
+      "unknown": "Beklenmeyen hata. Tekrar deneyin."
+    },
+    "inputErrors": {
+      "empty": "Numara girin.",
+      "too_short": "Numara çok kısa — 9 hane gerekli (örn. 50 123 45 67).",
+      "too_long": "Numara çok uzun — 9 hane gerekli.",
+      "bad_prefix": "Yalnızca Azerbaycan operatörleri kabul edilir: 50, 51, 55, 70, 77, 99.",
+      "invalid_chars": "Numara yalnızca rakamlardan oluşmalıdır."
+    }
+  },
+  "cookies": {
+    "bannerTitle": "Çerez onayı",
+    "bannerText": "Siteyi çalıştırmak için zorunlu, tercihlerinizi hatırlamak için işlevsel, kullanımı ölçmek için analitik çerezler kullanıyoruz. Zorunlu olmayanlar yalnızca onayınızla etkinleşir.",
+    "policyLink": "Çerez Politikası",
+    "changeLater": "Seçimi değiştir",
+    "acceptAll": "Tüm çerezleri kabul et",
+    "essentialOnly": "Yalnızca zorunlu çerezler",
+    "customize": "Seçimlerimi yönet",
+    "saveChoices": "Seçimlerimi kaydet",
+    "settingsTitle": "Çerez ayarları",
+    "settingsIntro": "Hangi kategorilerin etkin olduğunu seçin. Zorunlu çerezler kapatılamaz — oturum ve güvenlik için gerekli.",
+    "settingsFooter": "Her kategorinin ne için kullanıldığını okumak için:",
+    "alwaysOn": "her zaman açık",
+    "versionNote": "Onay sürümü: v{{version}}",
+    "lastUpdated": "Son güncelleme: {{date}}",
+    "footerSettings": "Çerez ayarları",
+    "categories": {
+      "essential": "Zorunlu",
+      "functional": "İşlevsel",
+      "analytics": "Analitik"
+    },
+    "categoriesDesc": {
+      "essential": "Oturum, güvenlik kontrolleri ve onay kaydının kendisi — kapatılamaz.",
+      "functional": "Dil, tema, Bilo ilerlemesi, bildirim tercihleri.",
+      "analytics": "Hangi bölümlerin kullanıldığının anonim ölçümü — kişisel veri yok."
+    }
+  },
+  "classroomWarning": {
+    "title": "Ders odası bildirimi",
+    "text": "Of Course platforması, kullanıcılar arasında yürütülen derslerin ve ders odalarındaki konuşmaların tüm içeriğini denetlemez. Kullanıcılar kendi davranışlarından, paylaştıkları bilgilerden ve telif haklarına uymaktan sorumludur. Platformanın güvenlik, şikayet incelemesi ve yasal yükümlülükleri yürürlükte kalır.",
+    "confirmNote": "Bildirimi onaylamadan odaya giremezsiniz. Onay tarihi kaydedilir.",
+    "agree": "Bildirimi okudum, kabul ediyorum",
+    "leave": "Odayı terk et"
+  },
+  "dateFilter": {
+    "any": "Tüm tarihler",
+    "clear": "Temizle",
+    "today": "Bugün",
+    "prevMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "dow": {
+      "0": "Pzt",
+      "1": "Sal",
+      "2": "Çar",
+      "3": "Per",
+      "4": "Cum",
+      "5": "Cmt",
+      "6": "Paz"
+    }
+  },
+  "reviews": {
+    "title": "Kullanıcı yorumları",
+    "subtitle": "Platforma hakkında insanlar ne diyor? Deneyimini paylaş!",
+    "homeTitle": "Kullanıcılar ne diyor",
+    "homeSubtitle": "ortalama puan",
+    "seeAll": "Tüm yorumlar",
+    "totalCount": "{{count}} yorum",
+    "sort": {
+      "new": "Önce yeniler",
+      "old": "Önce eskiler"
+    },
+    "write": "Yorum yaz",
+    "formTitle": "Platform yorumu yaz",
+    "editTitle": "Yorumunu düzenle",
+    "editMine": "Düzenle",
+    "deleteMine": "Sil",
+    "needRating": "Lütfen 1-5 yıldız seçin.",
+    "placeholder": "Deneyimini kısaca yaz... (isteğe bağlı)",
+    "toConfirm": "Devam et",
+    "confirmTitle": "Yorumunu kontrol et ve onayla",
+    "confirm": "Yorumu gönder",
+    "loginToWrite": "Yorum yazmak için giriş yap:",
+    "empty": "Henüz yorum yok. İlk yorumu sen yaz!",
+    "report": "Şikayet et",
+    "reportTitle": "Yorumu şikayet et",
+    "reportPlaceholder": "Ek açıklama (isteğe bağlı)",
+    "reportSubmit": "Gönder",
+    "reportDoneTitle": "Şikayet gönderildi",
+    "reportDoneText": "Moderatörler en kısa sürede inceleyecek. Teşekkürler!",
+    "reportReasons": {
+      "spam": "Spam / reklam",
+      "fake": "Sahte yorum",
+      "harassment": "Rahatsız edici içerik",
+      "inappropriate": "Uygunsuz içerik",
+      "off_topic": "Konu dışı",
+      "other": "Diğer"
+    },
+    "hiddenNotice": "Yorumunuz bir moderatör tarafından gizlendi"
   }
 }

@@ -9,6 +9,7 @@
  */
 
 import { supabase } from './supabaseClient'
+import { gatedGetItem, gatedSetItem } from './consent'
 
 export type NotificationType =
   | 'lesson_request'
@@ -131,7 +132,8 @@ export function browserNotificationsSupported(): boolean {
 
 export function getBrowserNotificationPref(): boolean {
   try {
-    return localStorage.getItem(BROWSER_PREF_KEY) === '1'
+    // Funksional kateqoriya (Cookie Siyasəti): razılıq yoxdursa disk oxunmur
+    return gatedGetItem('functional', BROWSER_PREF_KEY) === '1'
   } catch {
     return false
   }
@@ -139,7 +141,8 @@ export function getBrowserNotificationPref(): boolean {
 
 export function setBrowserNotificationPref(enabled: boolean): void {
   try {
-    localStorage.setItem(BROWSER_PREF_KEY, enabled ? '1' : '0')
+    // Razılıq yoxdursa yalnız sessiya-yaddaşına yazılır
+    gatedSetItem('functional', BROWSER_PREF_KEY, enabled ? '1' : '0')
   } catch {
     // localStorage əlçatmazdır (private mode) — sessiz davam
   }

@@ -1,6 +1,7 @@
 
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import ReviewsSection from '../components/ReviewsSection'
 
 function BookIcon() {
   return (
@@ -149,8 +150,11 @@ function Home() {
         </div>
       </section>
 
+      {/* İSTİFADƏÇİ RƏYLƏRİ (Feature 8) — rəy olduqda görünür */}
+      <ReviewsSection />
+
       {/* CALL TO ACTION */}
-      <section className="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:px-10">
+      <section className="mx-auto max-w-7xl px-6 pb-10 pt-2 lg:px-10">
         <div className="flex flex-col items-start justify-between gap-6 rounded-[30px] bg-gradient-to-r from-[#51208c] via-[#7523b9] to-[#6321a4] px-8 py-9 text-white shadow-lg sm:flex-row sm:items-center sm:px-14">
 
           <div>

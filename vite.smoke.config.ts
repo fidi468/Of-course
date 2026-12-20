@@ -15,7 +15,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /.*\/lib\/supabaseClient(\.ts)?$/,
+        // BÜTÜN specifier-i əhatə edən pattern: həm "../lib/supabaseClient",
+        // həm eyni qovluqdan "./supabaseClient" (lib/consent.ts) importunu
+        // mock ilə əvəz edir (rolldown alias yalnız uyğun hissəni əvəz edir)
+        find: /^(.*\/)?supabaseClient(\.ts)?$/,
         replacement: path.resolve(import.meta.dirname ?? '', 'src/__smoke__/supabaseMock.ts'),
       },
     ],

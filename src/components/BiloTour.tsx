@@ -15,6 +15,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
+import { gatedGetItem, gatedSetItem } from '../lib/consent'
 import { BiloFace } from './Bilo'
 
 const DONE_KEY = 'ofcourse-tour-done'
@@ -50,7 +51,8 @@ const USER_STEPS: TourStep[] = [
 
 function tourAlreadyDone(): boolean {
   try {
-    return localStorage.getItem(DONE_KEY) === '1'
+    // Funksional kateqoriya (Cookie Siyasəti): razılıq yoxdursa disk oxunmur
+    return gatedGetItem('functional', DONE_KEY) === '1'
   } catch {
     return false
   }
@@ -58,7 +60,8 @@ function tourAlreadyDone(): boolean {
 
 function markTourDone() {
   try {
-    localStorage.setItem(DONE_KEY, '1')
+    // Razılıq yoxdursa yalnız sessiya-yaddaşına yazılır
+    gatedSetItem('functional', DONE_KEY, '1')
   } catch {
     // ignore
   }

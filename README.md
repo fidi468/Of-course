@@ -20,7 +20,13 @@ Gənclərin bilik və bacarıqlarını paylaşmasını asanlaşdıran, kredit ə
 
 ## Əsas funksiyalar
 
-- **Qeydiyyat & təhlükəsizlik** — e-poçt təsdiqi, CAPTCHA (Turnstile), rate limit, RLS, trust səviyyələri, şübhəli hadisə jurnalı
+- **Qeydiyyat & təhlükəsizlik** — e-poçt təsdiqi, **MƏCBURİ telefon OTP təsdiqi (SMS, +994, E.164)**, CAPTCHA (Turnstile), rate limit, RLS, trust səviyyələri, şübhəli hadisə jurnalı
+- **Admin təhlükəsizliyi** — telefon nömrəsinə yalnız səbəb göstərilməklə, audit jurnalı ilə çıxış (`sensitive_access_log`)
+- **Cookie razılığı** — 3 seçimli banner (hamısı / yalnız zərurilər / tənzimləmə), 3 kateqoriya, versiyalı qeyd (brauzer + DB), `/cookie-settings`
+- **Hüquqi sənədlər** — İstifadə Şərtləri, Məxfilik, Cookie Siyasəti, İcma Qaydaları, Şikayət & Təhlükəsizlik, Müəllif Hüququ (`/terms`, `/privacy`, `/cookies`, `/community-guidelines`, `/safety`, `/copyright`); sənəd başına versiyalı razılıq (`document_consents`)
+- **Dərs otağı xəbərdarlığı** — otağa hər girişdə versiyalı məlumatlandırma + təsdiq qeydi
+- **Materiallar** — qeydlər, keçidlər, ev tapşırıqları, xülasə + **PDF yükləmə (magic-bytes yoxlaması, private bucket, imzalı URL ilə baxış/endirmə)**
+- **Seanslarım** — status/fənn filtrləri + **tək tarix filtri (GG.AA.İİİİ, saat qurşağı-düzgün)**
 - **Bacarıq kataloqu** — axtarış + kateqoriya filtri, top müəllimlər, admin təsdiqli yeni bacarıq təklifləri
 - **Dərs sorğuları** — 1–4 saatlıq seanslar, balans yoxlanışı, qəbul/rədd/ləğv
 - **Təqvim** — həftəlik görünüş, status rəngləri, Google Calendar + .ics eksportu
@@ -29,10 +35,11 @@ Gənclərin bilik və bacarıqlarını paylaşmasını asanlaşdıran, kredit ə
 - **Pulqabı** — balans, tam tarixçə, filtrlər, həftəlik qazanc/xərc qrafiki, bonus kreditlər
 - **Abunəlik paketləri** — Freemium (0₺, 1 bacarıq), Premium (12₺, +6 saat/ay, 2 bacarıq), Premium Plus (20₺, +12 saat/ay, 5 bacarıq); limitdən artıq bacarıqlar passivləşdirilir
 - **Rəylər** — tamamlanmış dərslərdən sonra 5 ulduz + rəy, müəllim profilində orta bal
+- **Platforma rəyləri** — `user_feedback` (1 istifadəçi = 1 rəy), ictimai statistika, admin moderasiyası (səbəb + audit), şikayət axını
 - **Portfolio və sertifikatlar** — sertifikat, diplom, GitHub layihəsi, şəxsi portfolio və iş nümunələri (6 növ, istəyə bağlı, istifadəçi başına maks. 12 element)
 - **Bildirişlər** — 14 tip, Realtime, brauzer bildirişləri, avtomatik xatırlatmalar (24h / 1h / 10min)
-- **Admin paneli** — platforma statistikası, pending_review dərslər, bacarıq təklifləri, şikayətlər, istifadəçi idarəsi
-- **Analitika** — hadisə izləmə (`sign_up`, `skill_search`, `lesson_request`, `lesson_complete`, `subscription_purchase`, `calendar_add`), şəxsi məlumat ötürülmür
+- **Admin paneli** — platforma statistikası, pending_review dərslər, bacarıq təklifləri, şikayətlər, istifadəçi idarəsi, **telefon baxış jurnalı**, **rəy moderasiyası**
+- **Analitika** — hadisə izləmə (`sign_up`, `skill_search`, `lesson_request`, `lesson_complete`, `subscription_purchase`, `calendar_add`), şəxsi məlumat ötürülmür; **yalnız cookie razılığı ilə aktivləşir**
 - **Hüquqi sənədlər** — İstifadə şərtləri (`/terms`), Məxfilik siyasəti (`/privacy`), qeydiyyatda razılıq
 
 ## Quraşdırma
@@ -82,12 +89,25 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **32** | **32_reports_upgrade.sql** | **Şikayətlər: daxili admin qeydləri, filtrlər, status keçidləri + audit (FINAL DEFENSE)** |
 | **33** | **33_admin_analytics.sql** | **Admin analitikası: KPI + 4 qrafik datası, tarix aralığı (FINAL DEFENSE)** |
 | **34** | **34_report_admin_fixes.sql** | **E2E testlə aşkarlanan PL/pgSQL ad qeyri-müəyyənliklərinin düzəlişi: submit_report (06) + get_reports_admin (32) (PRODUCTION TESDİQLİ)** |
+| **35** | **35_phone_verification.sql** | **Məcburi telefon OTP təsdiqi: user_phones (E.164, +994), save_verified_phone RPC, kredit/dərs qapısı, security_events super-seti (YENİ)** |
+| **36** | **36_admin_phone_access.sql** | **Admin telefon çıxışı: səbəb məcburi, sensitive_access_log audit jurnalı, server-side admin yoxlaması (YENİ)** |
+| **37** | **37_consent_documents.sql** | **Sənəd başına versiyalı razılıqlar + dərs otağı təsdiqi + cookie razılıq qeydləri + qeydiyyat trigger-i (YENİ)** |
+| **38** | **38_pdf_materials.sql** | **PDF materiallar: kind='pdf', fayl sütunları + CHECK-lər, private lesson-files bucket + storage RLS (YENİ)** |
+| **39** | **39_user_feedback.sql** | **Platforma rəyləri: user_feedback (1 istifadəçi=1 rəy), feedback_reports, admin moderasiyası + audit, anon üçün profiles icazəsi (YENİ)** |
 
 ## Deploy
 
 Render statik hostingdən istifadə edir (`npm run build` → `dist/`). SPA deep-link fallback üçün `public/_redirects` və `public/404.html` hazırdır — `/admin`, `/login` kimi birbaşa ünvanlar işləyir. `main` branch-ə push Render-də avtomatik deploy edir.
 
+**MİQRASİYA 35 XƏBƏRDARLIĞI:** `35_phone_verification.sql` tətbiq edildikdən sonra
+telefon təsdiqi olmayan istifadəçilər (mövcud istifadəçilər də daxil) dərs sorğusu
+yarada/qəbul edə və kredit/abunəlik əməliyyatı apara bilmir. Deploy-dan ƏVVƏL
+SMS provayderi konfiqurasiya edin: `docs/configuration-guide.md`.
+
 ## Layihə sənədləri
 
 - Ətraflı inkişaf planı: `Of_Course_Inkişaf_Plani.pdf`
+- Konfiqurasiya təlimatı (SMS OTP, cookie, backup): `docs/configuration-guide.md`
+- Hüquqi yoxlama siyahısı (⚖ işarəli maddələr): `docs/legal-review-checklist.md`
 - Miqrasiya siyahısı və test ssenariləri: `src/database/` başlıq şərhləri
+- Production E2E testi (token tələb edir): `scripts/e2e_security_legal.py`
