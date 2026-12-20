@@ -23,6 +23,7 @@ export type NotificationType =
   | 'skill_proposal_new'
   | 'skill_proposal_approved'
   | 'skill_proposal_rejected'
+  | 'achievement_earned'
 
 export type AppNotification = {
   id: number
@@ -91,6 +92,8 @@ export function notificationLink(
   if (type === 'skill_proposal_new') return '/admin'
   if (type === 'skill_proposal_approved' || type === 'skill_proposal_rejected')
     return '/skills'
+  // Nailiyyət bildirişi → profil səhifəsindəki nailiyyətlər bölməsi
+  if (type === 'achievement_earned') return '/profile'
 
   if (lessonRequestId === null) return null
 

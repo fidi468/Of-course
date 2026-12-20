@@ -669,7 +669,8 @@
       "lesson_reminder_10min": "Dərs 10 dəqiqəyə başlayır",
       "skill_proposal_new": "{{name}} yeni bacarıq təklifi göndərdi",
       "skill_proposal_approved": "Bacarıq təklifin təsdiqləndi — artıq siyahıdadır",
-      "skill_proposal_rejected": "Bacarıq təklifin rədd edildi"
+      "skill_proposal_rejected": "Bacarıq təklifin rədd edildi",
+      "achievement_earned": "Yeni nailiyyət qazandın — profildə bax"
     }
   },
   "calendar": {

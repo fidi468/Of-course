@@ -669,7 +669,8 @@
       "lesson_reminder_10min": "Ders 10 dakika içinde başlıyor",
       "skill_proposal_new": "{{name}} yeni bir beceri önerdi",
       "skill_proposal_approved": "Beceri önerin onaylandı — artık listede",
-      "skill_proposal_rejected": "Beceri önerin reddedildi"
+      "skill_proposal_rejected": "Beceri önerin reddedildi",
+      "achievement_earned": "Yeni bir başarı kazandın — profilinde gör"
     }
   },
   "calendar": {

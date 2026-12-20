@@ -669,7 +669,8 @@
       "lesson_reminder_10min": "Занятие начнется через 10 минут",
       "skill_proposal_new": "{{name}} предложил(а) новый навык",
       "skill_proposal_approved": "Ваше предложение навыка одобрено — навык добавлен в список",
-      "skill_proposal_rejected": "Ваше предложение навыка отклонено"
+      "skill_proposal_rejected": "Ваше предложение навыка отклонено",
+      "achievement_earned": "Вы получили новое достижение — смотрите профиль"
     }
   },
   "calendar": {
