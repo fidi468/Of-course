@@ -3,7 +3,7 @@
  *
  * - Aydın rejimdə AY işarəsi göstərilir → klikləyəndə QARANLIQ rejim yaranır
  * - Qaranlıq rejimdə simvol GÜNƏŞƏ çevrilir → klikləyəndə AYDIN rejim
- * - Dil seçicisinin yanında (Navbar) yerləşir
+ * - 40×40 dairə, token rəngləri; seçim localStorage('theme')-də saxlanılır
  */
 
 import { useTheme } from '../hooks/useTheme'
@@ -23,7 +23,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       title={label}
       aria-label={label}
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-purple-100 bg-white text-[#3b3155] transition hover:bg-purple-50 hover:text-[#9333ea] dark:border-[#3d2f66] dark:bg-[#2a2048] dark:text-[#d3aefc] dark:hover:bg-[#31265a]"
+      className="of-btn h-10 w-10 shrink-0 rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
     >
       {isDark ? (
         /* GÜNƏŞ — qaranlıq rejimdə (klik → aydın) */
@@ -35,7 +35,7 @@ export default function ThemeToggle() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4"
+          className="h-5 w-5"
           aria-hidden="true"
         >
           <circle cx="12" cy="12" r="4" />
@@ -51,7 +51,7 @@ export default function ThemeToggle() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4"
+          className="h-5 w-5"
           aria-hidden="true"
         >
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />

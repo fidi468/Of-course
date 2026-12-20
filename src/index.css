@@ -1,185 +1,675 @@
 
 @import "tailwindcss";
 
-/* Sinf əsaslı qaranlıq rejim (Tailwind v4) — <html class="dark"> */
-@custom-variant dark (&:where(.dark, .dark *));
+/* =====================================================================
+   DİZAYN TOKENLƏRİ — Of Course (light / dark)
+   Qaranlıq rejim: <html data-theme="dark"> atributu ilə (index.html skripti
+   render-dən əvvəl tətbiq edir — FOUC yoxdur).
+   BÜTÜN komponent rəngləri CSS dəyişənləridir — heşərtl rəng yazılmır.
+   ===================================================================== */
+
+:root {
+  --bg-page: #ffffff;
+  --bg-card: #ffffff;
+  --bg-soft: rgba(239, 201, 248, 0.25);
+  --text-primary: #290e7a;
+  --text-secondary: rgba(41, 14, 122, 0.7);
+  --border: #efc9f8;
+  --primary: #8321d4;
+  --primary-contrast: #ffffff;
+  --success-bg: #a7f9ac;
+  --success-text: #0b5d1e;
+  --warning-bg: #fff3c4;
+  --warning-text: #8a5a00;
+  --danger-bg: #fde4ec;
+  --danger-text: #c2255c;
+
+  /* Törəmə dəyərlər (tokenlərdən istifadə edərək) */
+  --nav-active-bg: rgba(239, 201, 248, 0.5);
+  --brand-gradient: linear-gradient(135deg, #290e7a, #8321d4);
+  --shadow-primary: 0 8px 20px rgba(131, 33, 212, 0.3);
+  --shadow-modal: 0 24px 60px rgba(41, 14, 122, 0.25);
+  --shadow-popover: 0 12px 32px rgba(41, 14, 122, 0.2);
+}
+
+[data-theme="dark"] {
+  --bg-page: #140b33;
+  --bg-card: #1f1450;
+  --bg-soft: rgba(131, 33, 212, 0.18);
+  --text-primary: #f4eeff;
+  --text-secondary: rgba(244, 238, 255, 0.7);
+  --border: #3b2a80;
+  --primary: #a855f0;
+  --primary-contrast: #ffffff;
+  --success-bg: #1e5a32;
+  --success-text: #a7f9ac;
+  --warning-bg: #4a3a10;
+  --warning-text: #ffe08a;
+  --danger-bg: #4a1830;
+  --danger-text: #ff7fa8;
+
+  --nav-active-bg: rgba(131, 33, 212, 0.18);
+  --brand-gradient: linear-gradient(135deg, #3b2a80, #a855f0);
+  --shadow-primary: 0 8px 20px rgba(131, 33, 212, 0.3);
+  --shadow-modal: 0 24px 60px rgba(41, 14, 122, 0.25);
+  --shadow-popover: 0 12px 32px rgba(41, 14, 122, 0.2);
+}
+
+/* Tailwind `dark:` variantı artıq [data-theme="dark"] atributuna baxır */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 html {
   color-scheme: light;
 }
 
-html.dark {
+html[data-theme="dark"] {
   color-scheme: dark;
 }
 
+/* ---------- Əsas səth / tipografiya ---------- */
+
 body {
-  background-color: #ffffff;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-html.dark body {
-  background-color: #171129;
-  color: #e9e3f7;
+/* Yumuşaq tema keçidi — kök elementlərdə (spesifiklik: sinif > element) */
+body,
+nav,
+main,
+footer,
+header,
+aside,
+section,
+article,
+div,
+a,
+button,
+input,
+select,
+textarea,
+span,
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+label,
+li,
+ul,
+table,
+th,
+td {
+  transition-property: background-color, color, border-color;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
 }
 
-/* Yumuşaq tema keçidi */
-html.dark body,
-html.dark body * {
-  transition-property: background-color, border-color;
-  transition-duration: 180ms;
+/* Focus görünüşü — klaviaturada hər düymədə görünür */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Loqo ağ fona malikdir — qaranlıq rejimdə oxunaqlı qalsın deyə
+   konteyneri ağ təbəqə ilə örtülür (şəffaf loqo gələnə qədər) */
+.logo-wrap {
+  display: inline-flex;
+  border-radius: 12px;
+  padding: 4px;
+  background: transparent;
+}
+
+[data-theme="dark"] .logo-wrap {
+  background: #ffffff;
 }
 
 /* =====================================================================
-   QARANLIQ REJİM — mövcud dizayn palitrasının avtomatik üzə yazılması.
-   Sayt boyu istifadə olunan açıq lavanda/ağ tonları `.dark` altında
-   tünd ekvivalentlərlə əvəz olunur. Açıq rejimdə bu blok işləmir.
+   SEMANTİK KOMPONENT SINİFLƏRİ (token əsaslı — restil edilən səhifələr)
    ===================================================================== */
 
-/* Səthlər (ağ kartlar, navbar, footer, inputlar) */
-.dark .bg-white { background-color: #221840; }
-.dark .bg-white\/50 { background-color: rgba(255, 255, 255, 0.06); }
-.dark .bg-white\/95 { background-color: rgba(34, 24, 64, 0.95); }
-.dark .bg-\[\#faf4fd\],
-.dark .bg-\[\#fdf9fe\],
-.dark .bg-\[\#f8effd\],
-.dark .bg-\[\#fbf0fd\],
-.dark .bg-\[\#fcf8fe\],
-.dark .bg-\[\#fbf9ff\] { background-color: #2a2048; }
-.dark .bg-\[\#f4e1fb\],
-.dark .bg-\[\#f0dcfa\],
-.dark .bg-\[\#efd2fc\] { background-color: #3b2b63; }
-.dark .bg-\[\#f3e8fa\] { background-color: #342a57; }
-.dark .bg-\[\#eef7ee\] { background-color: #1b3324; }
-.dark .bg-purple-50 { background-color: #2a2048; }
-.dark .bg-purple-100 { background-color: #352a57; }
+/* Kart */
+.of-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+}
+
+/* Yumşaq səth (boş hal, mesaj qutusu və s.) */
+.of-soft {
+  background: var(--bg-soft);
+}
+
+/* Düymələr */
+.of-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.of-btn-primary {
+  background: var(--primary);
+  color: var(--primary-contrast);
+  box-shadow: var(--shadow-primary);
+}
+
+.of-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.of-btn-outline-primary {
+  background: var(--bg-card);
+  border: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+.of-btn-outline-primary:hover:not(:disabled) {
+  background: var(--bg-soft);
+}
+
+.of-btn-outline-danger {
+  background: var(--bg-card);
+  border: 2px solid var(--danger-text);
+  color: var(--danger-text);
+}
+
+.of-btn-outline-danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.of-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Status çipləri — HƏMİŞƏ mətn ilə (rəng yalnız daşıyıcıdır) */
+.of-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.of-chip-warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+/* "Təsdiqlənib" — tokenlərin sabit birləşməsi (#EFC9F8 / #8321D4) */
+.of-chip-info {
+  background: #efc9f8;
+  color: #8321d4;
+}
+
+[data-theme="dark"] .of-chip-info {
+  background: var(--bg-soft);
+  color: var(--primary);
+}
+
+.of-chip-success {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.of-chip-danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+/* Rol çipi (Müəllim / Şagird) — konturlu */
+.of-chip-outline {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  color: var(--text-primary);
+}
+
+/* Giriş sahələri */
+.of-input {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-primary);
+}
+
+.of-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.of-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* Seqmentli idarə (tab pil) */
+.of-tabs {
+  background: var(--bg-soft);
+  border-radius: 999px;
+  padding: 4px;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.of-tab {
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  opacity: 0.7;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.of-tab:hover {
+  opacity: 1;
+}
+
+.of-tab-active {
+  background: var(--primary);
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* Qradiyent brend kartı (balans / "Növbəti seans") */
+.of-grad-card {
+  background: var(--brand-gradient);
+  border-radius: 24px;
+  color: #ffffff;
+}
+
+/* Bildiriş tip ikonları (lib/notificationBits ICONS) */
+.ntf-purple {
+  color: var(--primary);
+  background: var(--bg-soft);
+}
+
+.ntf-success {
+  color: var(--success-text);
+  background: var(--success-bg);
+}
+
+.ntf-danger {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+}
+
+.ntf-warning {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+}
+
+.ntf-neutral {
+  color: var(--text-secondary);
+  background: var(--bg-soft);
+}
+
+/* Qarğa maskotu — loqo başının kəsiyi (CrowAvatar) */
+.crow-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.crow-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* =====================================================================
+   QARANLIQ REJİM UYUMLUQ TƏBƏQƏSİ — köhnə səhifələrdəki Tailwind
+   siniflərinin token dəyərlərinə xəritələnməsi. Aydın rejimdə bu blok
+   işləmir (yalnız [data-theme="dark"] selektorları).
+   ===================================================================== */
+
+/* Səthlər (ağ kartlar, navbar, inputlar) */
+[data-theme="dark"] .bg-white {
+  background-color: var(--bg-card);
+}
+
+[data-theme="dark"] .bg-white\/50 {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .bg-white\/95 {
+  background-color: rgba(31, 20, 80, 0.95);
+}
+
+[data-theme="dark"] .bg-\[\#faf4fd\],
+[data-theme="dark"] .bg-\[\#fdf9fe\],
+[data-theme="dark"] .bg-\[\#f8effd\],
+[data-theme="dark"] .bg-\[\#fbf0fd\],
+[data-theme="dark"] .bg-\[\#fcf8fe\],
+[data-theme="dark"] .bg-\[\#fbf9ff\] {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .bg-\[\#f4e1fb\],
+[data-theme="dark"] .bg-\[\#f0dcfa\],
+[data-theme="dark"] .bg-\[\#efd2fc\],
+[data-theme="dark"] .bg-\[\#ead8ff\] {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .bg-\[\#f3e8fa\] {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .bg-\[\#eef7ee\] {
+  background-color: color-mix(in srgb, var(--success-bg) 50%, transparent);
+}
+
+[data-theme="dark"] .bg-\[\#dcfce7\] {
+  background-color: var(--success-bg);
+}
+
+[data-theme="dark"] .bg-\[\#fdeef7\],
+[data-theme="dark"] .bg-\[\#fbcfe8\],
+[data-theme="dark"] .bg-\[\#f9a8d4\] {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .bg-purple-50 {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .bg-purple-100 {
+  background-color: color-mix(in srgb, var(--primary) 24%, transparent);
+}
 
 /* Mətnlər */
-.dark .text-\[\#291078\],
-.dark .text-\[\#24105c\],
-.dark .text-\[\#281078\] { color: #ece5fb; }
-.dark .text-\[\#3b3155\] { color: #d4c9ec; }
-.dark .text-\[\#4a3a6b\],
-.dark .text-\[\#604c85\],
-.dark .text-\[\#60477f\] { color: #c4b5e4; }
-.dark .text-\[\#8065a8\],
-.dark .text-\[\#796b9e\] { color: #a795cd; }
-.dark .text-\[\#9b8ab5\],
-.dark .text-\[\#a18bb8\],
-.dark .text-\[\#a58ab9\],
-.dark .text-\[\#b49ac5\],
-.dark .text-\[\#c0a8d6\],
-.dark .text-\[\#c9b8dd\] { color: #8d7cb4; }
-.dark .text-\[\#5b3a8f\] { color: #c9b2ec; }
-.dark .text-\[\#6b1fb0\],
-.dark .text-\[\#861bd2\],
-.dark .text-\[\#8b20d5\],
-.dark .text-\[\#9225d8\],
-.dark .text-\[\#9333ea\] { color: #d3aefc; }
-.dark .text-purple-700,
-.dark .text-purple-600 { color: #d3aefc; }
-.dark .text-\[\#166534\] { color: #86efac; }
+[data-theme="dark"] .text-\[\#291078\],
+[data-theme="dark"] .text-\[\#24105c\],
+[data-theme="dark"] .text-\[\#281078\],
+[data-theme="dark"] .text-\[\#3b3155\] {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .text-\[\#4a3a6b\],
+[data-theme="dark"] .text-\[\#604c85\],
+[data-theme="dark"] .text-\[\#60477f\],
+[data-theme="dark"] .text-\[\#796b9e\],
+[data-theme="dark"] .text-\[\#7a6a92\],
+[data-theme="dark"] .text-\[\#8065a8\] {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .text-\[\#9b8ab5\],
+[data-theme="dark"] .text-\[\#a18bb8\],
+[data-theme="dark"] .text-\[\#a58ab9\],
+[data-theme="dark"] .text-\[\#b49ac5\],
+[data-theme="dark"] .text-\[\#c0a8d6\],
+[data-theme="dark"] .text-\[\#c9b8dd\],
+[data-theme="dark"] .text-\[\#a795cd\],
+[data-theme="dark"] .text-\[\#8d7cb4\],
+[data-theme="dark"] .text-\[\#d4c9ec\] {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .text-\[\#5b3a8f\],
+[data-theme="dark"] .text-\[\#6b1fb0\],
+[data-theme="dark"] .text-\[\#861bd2\],
+[data-theme="dark"] .text-\[\#8b20d5\],
+[data-theme="dark"] .text-\[\#9225d8\],
+[data-theme="dark"] .text-\[\#9333ea\],
+[data-theme="dark"] .text-\[\#9d16d8\],
+[data-theme="dark"] .text-\[\#7022bd\],
+[data-theme="dark"] .text-\[\#8b1fe0\],
+[data-theme="dark"] .text-\[\#7015b5\] {
+  color: var(--primary);
+}
+
+[data-theme="dark"] .text-purple-700,
+[data-theme="dark"] .text-purple-600 {
+  color: var(--primary);
+}
+
+[data-theme="dark"] .text-\[\#166534\] {
+  color: var(--success-text);
+}
+
+[data-theme="dark"] .text-\[\#2f6b34\] {
+  color: var(--success-text);
+}
 
 /* Sərhədlər */
-.dark .border-purple-100 { border-color: #3d2f66; }
-.dark .border-\[\#ead0f6\],
-.dark .border-\[\#ecd1f6\],
-.dark .border-\[\#edc4fa\],
-.dark .border-\[\#e8b9f7\],
-.dark .border-\[\#e6c8f2\],
-.dark .border-\[\#f0e2f7\],
-.dark .border-\[\#e2d5ee\] { border-color: #3d2f66; }
+[data-theme="dark"] .border-purple-100 {
+  border-color: var(--border);
+}
 
-/* Status çipləri (amber/green/red/açiq tonlar) */
-.dark .bg-amber-50 { background-color: rgba(251, 191, 36, 0.12); }
-.dark .text-amber-700, .dark .text-amber-600 { color: #fcd34d; }
-.dark .border-amber-200 { border-color: rgba(251, 191, 36, 0.3); }
-.dark .bg-green-50 { background-color: rgba(74, 222, 128, 0.12); }
-.dark .text-green-700, .dark .text-green-600 { color: #86efac; }
-.dark .border-green-200 { border-color: rgba(74, 222, 128, 0.3); }
-.dark .bg-red-50 { background-color: rgba(248, 113, 113, 0.12); }
-.dark .text-red-600, .dark .text-red-500 { color: #fca5a5; }
-.dark .border-red-200 { border-color: rgba(248, 113, 113, 0.3); }
-.dark .bg-gray-100 { background-color: #2a2048; }
-.dark .text-gray-600, .dark .text-gray-500 { color: #9c8fc0; }
-.dark .border-gray-200 { border-color: #3d2f66; }
-.dark .bg-gray-50 { background-color: #2a2048; }
-.dark .text-gray-400 { color: #7d6fa3; }
+[data-theme="dark"] .border-\[\#ead0f6\],
+[data-theme="dark"] .border-\[\#ecd1f6\],
+[data-theme="dark"] .border-\[\#edc4fa\],
+[data-theme="dark"] .border-\[\#e8b9f7\],
+[data-theme="dark"] .border-\[\#e6c8f2\],
+[data-theme="dark"] .border-\[\#ead9ff\],
+[data-theme="dark"] .border-\[\#e0d5f5\],
+[data-theme="dark"] .border-\[\#e2d5ee\],
+[data-theme="dark"] .border-\[\#f0e2f7\],
+[data-theme="dark"] .border-\[\#e6c8f2\],
+[data-theme="dark"] .border-\[\#f6effa\],
+[data-theme="dark"] .border-\[\#f9c8e8\],
+[data-theme="dark"] .border-\[\#e8d5f7\],
+[data-theme="dark"] .border-\[\#ead9f6\] {
+  border-color: var(--border);
+}
 
-/* Gradient panellər */
-.dark .bg-gradient-to-r.from-\[\#faf4fd\] { background-image: linear-gradient(to right, #2a2048, #2a2048); }
-.dark .hover\:bg-\[\#faf4fd\]:hover { background-color: #31265a; }
-.dark .hover\:bg-purple-50:hover { background-color: #2a2048; }
-.dark .hover\:bg-\[\#fbf0fd\]:hover { background-color: #31265a; }
+/* Status çipləri (amber/green/red/açıq tonlar) */
+[data-theme="dark"] .bg-amber-50 {
+  background-color: var(--warning-bg);
+}
 
-/* Kredit balans həb-i */
-.dark .bg-\[\#b8f5c2\] { background-color: rgba(52, 158, 87, 0.25); }
+[data-theme="dark"] .text-amber-700,
+[data-theme="dark"] .text-amber-600,
+[data-theme="dark"] .text-amber-500,
+[data-theme="dark"] .text-amber-400 {
+  color: var(--warning-text);
+}
+
+[data-theme="dark"] .border-amber-200 {
+  border-color: color-mix(in srgb, var(--warning-text) 35%, transparent);
+}
+
+[data-theme="dark"] .bg-orange-50 {
+  background-color: var(--warning-bg);
+}
+
+[data-theme="dark"] .text-orange-700 {
+  color: var(--warning-text);
+}
+
+[data-theme="dark"] .bg-green-50 {
+  background-color: var(--success-bg);
+}
+
+[data-theme="dark"] .text-green-700,
+[data-theme="dark"] .text-green-600 {
+  color: var(--success-text);
+}
+
+[data-theme="dark"] .border-green-200 {
+  border-color: color-mix(in srgb, var(--success-text) 35%, transparent);
+}
+
+[data-theme="dark"] .bg-\[\#b8f5c2\] {
+  background-color: color-mix(in srgb, var(--success-text) 25%, transparent);
+}
+
+[data-theme="dark"] .bg-\[\#bfe3c3\],
+[data-theme="dark"] .bg-\[\#d9aef0\] {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .bg-red-50 {
+  background-color: var(--danger-bg);
+}
+
+[data-theme="dark"] .text-red-600,
+[data-theme="dark"] .text-red-500,
+[data-theme="dark"] .text-red-700 {
+  color: var(--danger-text);
+}
+
+[data-theme="dark"] .border-red-200 {
+  border-color: color-mix(in srgb, var(--danger-text) 35%, transparent);
+}
+
+[data-theme="dark"] .bg-red-500 {
+  background-color: var(--danger-text);
+}
+
+[data-theme="dark"] .hover\:bg-red-600:hover {
+  background-color: var(--danger-text);
+}
+
+[data-theme="dark"] .bg-gray-100,
+[data-theme="dark"] .bg-gray-50 {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .text-gray-600,
+[data-theme="dark"] .text-gray-500,
+[data-theme="dark"] .text-gray-400 {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .border-gray-200 {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .bg-\[\#e0d3ec\],
+[data-theme="dark"] .bg-\[\#e2d5ee\] {
+  background-color: var(--bg-soft);
+}
+
+/* Gradient panellər — qaranlıqda brend qradiyentinin tünd variantı */
+[data-theme="dark"] .bg-gradient-to-r.from-\[\#7900c8\] {
+  background-image: linear-gradient(to right, #3b2a80, #a855f0);
+}
+
+[data-theme="dark"] .bg-gradient-to-r.from-\[\#9225d8\] {
+  background-image: linear-gradient(to right, #8321d4, #a855f0);
+}
+
+[data-theme="dark"] .bg-gradient-to-br.from-\[\#321080\],
+[data-theme="dark"] .bg-gradient-to-br.from-\[\#321078\],
+[data-theme="dark"] .bg-gradient-to-r.from-\[\#51208c\] {
+  background-image: var(--brand-gradient);
+}
+
+[data-theme="dark"] .bg-gradient-to-r.from-\[\#faf4fd\],
+[data-theme="dark"] .bg-gradient-to-r.from-\[\#fdeef7\] {
+  background-image: linear-gradient(to right, var(--bg-soft), var(--bg-soft));
+}
+
+[data-theme="dark"] .bg-gradient-to-br.from-white {
+  background-image: linear-gradient(to bottom right, var(--bg-card), var(--bg-card));
+}
+
+[data-theme="dark"] .bg-gradient-to-br.from-purple-200,
+[data-theme="dark"] .bg-gradient-to-br.from-\[\#fdeef7\],
+[data-theme="dark"] .bg-gradient-to-br.from-\[\#fbcfe8\] {
+  background-image: linear-gradient(to bottom right, var(--bg-soft), var(--bg-soft));
+}
+
+[data-theme="dark"] .bg-gradient-to-r.from-purple-700 {
+  background-image: linear-gradient(to right, #3b2a80, #a855f0);
+}
+
+/* Hover səthləri */
+[data-theme="dark"] .hover\:bg-\[\#faf4fd\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#fbf0fd\]:hover,
+[data-theme="dark"] .hover\:bg-purple-50:hover,
+[data-theme="dark"] .hover\:bg-\[\#f8effd\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#fdeef7\]:hover {
+  background-color: var(--bg-soft);
+}
 
 /* Inputlar (focus halı) */
-.dark input, .dark textarea, .dark select {
-  background-color: #2a2048;
-  color: #ece5fb;
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
 }
-.dark input::placeholder, .dark textarea::placeholder { color: #8d7cb4; }
-.dark .focus\:border-\[\#9225d8\]:focus,
-.dark .focus\:border-\[\#8b20d5\]:focus { border-color: #a855f7; }
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .focus\:border-\[\#9225d8\]:focus,
+[data-theme="dark"] .focus\:border-\[\#8b20d5\]:focus,
+[data-theme="dark"] .focus\:border-\[\#8321d4\]:focus,
+[data-theme="dark"] .focus\:border-purple-400:focus,
+[data-theme="dark"] .focus\:border-\[\#8b1fe0\]:focus {
+  border-color: var(--primary);
+}
 
 /* Şəkil düşmə vəziyyəti üçün yumşaq arxa fon */
-.dark img { background-color: transparent; }
+[data-theme="dark"] img {
+  background-color: transparent;
+}
 
-/* Bilo üzbəüz düyməsi — yumşaq üzən animasiya */
+/* =====================================================================
+   Bilo animasiyaları
+   ===================================================================== */
+
+/* Üzbəüz Bilo düyməsi — yumşaq üzən animasiya */
 @keyframes bilo-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-.bilo-float { animation: bilo-float 3.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .bilo-float { animation: none; }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
-/* ============================================================
-   Bilo maskotu + səyahət (onboarding tur) animasiyaları
-   ============================================================ */
-
-/* Göz qırpma — hər 6 saniyədə bir sürətli qırpma */
-@keyframes bilo-blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.08); }
+.bilo-float {
+  animation: bilo-float 3.2s ease-in-out infinite;
 }
-.bilo-eye { animation: bilo-blink 6s infinite; transform-origin: center; }
-.bilo-eye:nth-of-type(2) { animation-delay: 0.08s; }
-
-/* Düymədə yüngül yellənmə — Bilo "salam verir" */
-@keyframes bilo-wiggle {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(5deg); }
-}
-.bilo-wiggle { animation: bilo-wiggle 2.6s ease-in-out infinite; transform-origin: 50% 80%; }
-
-/* Düymə ətrafında yumşaq pulsasiya halqası */
-@keyframes bilo-pulse {
-  0% { transform: scale(1); opacity: 0.55; }
-  70% { transform: scale(1.35); opacity: 0; }
-  100% { transform: scale(1.35); opacity: 0; }
-}
-.bilo-pulse { animation: bilo-pulse 2.4s ease-out infinite; background: radial-gradient(circle, rgba(244,114,182,0.5) 0%, rgba(244,114,182,0) 70%); }
-
-/* Ulduz parıltıları */
-@keyframes bilo-twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-.bilo-twinkle { animation: bilo-twinkle 2.8s ease-in-out infinite; transform-origin: center; }
-.bilo-twinkle-late { animation-delay: 0.9s; }
-.bilo-twinkle-late2 { animation-delay: 1.7s; }
 
 /* Qabarcıq və kart üçün giriş animasiyası */
 @keyframes bilo-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
-.ofcourse-teaser, .ofcourse-tour-card { animation: bilo-in 0.35s ease-out; }
+
+.ofcourse-teaser,
+.ofcourse-tour-card {
+  animation: bilo-in 0.35s ease-out;
+}
 
 /* Hərəkəti azaltmaq istəyənlər üçün */
 @media (prefers-reduced-motion: reduce) {
-  .bilo-eye, .bilo-wiggle, .bilo-pulse, .bilo-twinkle,
-  .ofcourse-teaser, .ofcourse-tour-card { animation: none; }
+  .bilo-float,
+  .ofcourse-teaser,
+  .ofcourse-tour-card {
+    animation: none;
+  }
 }

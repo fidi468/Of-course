@@ -1,33 +1,46 @@
 /**
  * Tema store — aydın/qaranlıq rejim üçün mərkəzləşdirilmiş vəziyyət.
  *
- * - Seçim consent.ts qaydaları ilə yazılır (UX #1): razılıq "Hamısını qəbul
- *   et" → localStorage (davamlı), "Yalnız zəruri" → yalnız sessionStorage
- * - <html> elementinə "dark" sinfi qoyulur (index.css @custom-variant dark)
- * - Birinci açılışda saxlanmış seçim yoxdursa — AYDIN rejim (standart)
+ * - Seçim localStorage('theme') açarında saxlanılır (dizayn spesifikasiyası)
+ * - <html data-theme="dark|light"> atributu qoyulur (index.css tokenləri
+ *   və Tailwind `dark:` variantı bu atributa baxır)
+ * - Birinci açılışda: saxlanmış seçim → OS seçimi (prefers-color-scheme) → aydın
+ * - Köhnə 'ofcourse-theme' açarı (cookie razılıq dövründən) varsa hörmət olunur
  * - useSyncExternalStore: bir neçə ThemeToggle eyni anda sinxron qalır
  */
 
 import { useCallback, useSyncExternalStore } from 'react'
-import { prefGet, prefSet } from '../lib/consent'
 
-const STORAGE_KEY = 'ofcourse-theme'
+const STORAGE_KEY = 'theme'
+const LEGACY_KEY = 'ofcourse-theme'
 
 type Theme = 'light' | 'dark'
 
 function readStoredTheme(): Theme {
-  // prefGet: sessionStorage (cari sessiya) → localStorage (razılıqlı/köhnə)
-  const saved = prefGet(STORAGE_KEY)
-  if (saved === 'dark' || saved === 'light') return saved
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved === 'dark' || saved === 'light') return saved
+
+    // Köhnə (cookie razılıq) açarı — sessiya → davamlı yaddaş ardıcıllığı ilə
+    const legacySess = sessionStorage.getItem(LEGACY_KEY)
+    if (legacySess === 'dark' || legacySess === 'light') return legacySess
+    const legacyLocal = localStorage.getItem(LEGACY_KEY)
+    if (legacyLocal === 'dark' || legacyLocal === 'light') return legacyLocal
+
+    // OS seçimi
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
+  } catch {
+    // yaddaş əlçatmazdırsa — aydın rejim
+  }
   return 'light'
 }
 
 function applyToDom(theme: Theme) {
-  document.documentElement.classList.toggle('dark', theme === 'dark')
+  document.documentElement.dataset.theme = theme
 }
 
 // Modul səviyyəli vəziyyət — React mount olunmazdan əvvəl DOM-a tətbiq olunur
-// (tema "fırlanması" flaşının qarşısını alır)
+// (index.html-dəki inline skript də eyni dəyəri qoyur — flaş yoxdur)
 let currentTheme: Theme = readStoredTheme()
 applyToDom(currentTheme)
 
@@ -38,9 +51,7 @@ function setThemeInternal(next: Theme) {
   currentTheme = next
   applyToDom(currentTheme)
   try {
-    // consent.ts qaydaları: razılıq "Hamısını qəbul et" → davamlı localStorage,
-    // "Yalnız zəruri" → yalnız sessionStorage (sessiya bitince silinir)
-    prefSet(STORAGE_KEY, next)
+    localStorage.setItem(STORAGE_KEY, next)
   } catch {
     // saxlanmasa belə UI cari sessiyada dəyişir
   }
