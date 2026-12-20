@@ -44,7 +44,8 @@ create table if not exists public.user_achievements (
   unique (user_id, achievement_code)
 );
 
-create index if not exists on public.user_achievements (user_id, earned_at desc);
+create index if not exists idx_user_achievements_user_earned
+  on public.user_achievements (user_id, earned_at desc);
 
 -- ---------------------------------------------------------------------
 -- 3) RLS + icazələr
@@ -77,11 +78,16 @@ grant select on public.achievements to authenticated;
 alter table public.notifications
   drop constraint if exists notifications_type_check;
 
+-- Qeyd: production-da 18-ci miqrasiya (skill təklifləri) bildiriş tiplərinə
+-- skill_proposal_new / skill_proposal_approved / skill_proposal_rejected
+-- əlavə edib. Yeni CHECK onları SAXLAYIR (strict superset) — əks halda
+-- mövcud sətirlər pozulardı və notify_skill_proposal() sınırdı.
 alter table public.notifications
   add constraint notifications_type_check check (type in (
     'lesson_request', 'lesson_accepted', 'lesson_rejected', 'lesson_cancelled',
     'lesson_started', 'participant_joined',
     'lesson_reminder_24h', 'lesson_reminder_1h', 'lesson_reminder_10min',
+    'skill_proposal_new', 'skill_proposal_approved', 'skill_proposal_rejected',
     'achievement_earned',
     'goal_completed'
   ));
@@ -268,7 +274,8 @@ create table if not exists public.learning_goals (
   completed_at    timestamptz
 );
 
-create index if not exists on public.learning_goals (user_id, created_at desc);
+create index if not exists idx_learning_goals_user_created
+  on public.learning_goals (user_id, created_at desc);
 
 alter table public.learning_goals enable row level security;
 

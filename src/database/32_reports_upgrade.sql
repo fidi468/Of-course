@@ -28,7 +28,8 @@ create table if not exists public.report_notes (
   created_at  timestamptz not null default now()
 );
 
-create index if not exists on public.report_notes (report_id, created_at);
+create index if not exists idx_report_notes_report_created
+  on public.report_notes (report_id, created_at);
 
 alter table public.report_notes enable row level security;
 

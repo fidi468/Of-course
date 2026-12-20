@@ -81,6 +81,7 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **31** | **31_wallet_history.sql** | **Kredit tarixçəsi RPC: filtrlər, tarix aralığı, balance before/after, pagination (FINAL DEFENSE)** |
 | **32** | **32_reports_upgrade.sql** | **Şikayətlər: daxili admin qeydləri, filtrlər, status keçidləri + audit (FINAL DEFENSE)** |
 | **33** | **33_admin_analytics.sql** | **Admin analitikası: KPI + 4 qrafik datası, tarix aralığı (FINAL DEFENSE)** |
+| **34** | **34_report_admin_fixes.sql** | **E2E testlə aşkarlanan PL/pgSQL ad qeyri-müəyyənliklərinin düzəlişi: submit_report (06) + get_reports_admin (32) (PRODUCTION TESDİQLİ)** |
 
 ## Deploy
 
