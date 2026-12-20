@@ -1,15 +1,20 @@
 /**
- * BiloTour — yeni ziyarətçi üçün addım-addım səyahət (məşhur saytlardakı
- * onboarding turu kimi): ekranın qalan hissəsi qaralır, vurğulanmış
- * UI elementi işıqlandırılır, Bilo yanında izah kartı göstərir.
+ * BiloTour — yeni istifadəçi üçün onboarding turu.
  *
- * - Qonaq səyahəti: dil seçici → tema → qeydiyyat → Bilo düyməsi
- * - Giriş etmiş yeni istifadəçi: Bacarıqlar → Təqvim → Sorğular →
- *   Pulqabı → Profil → Bilo
+ * GİRİŞ ETMİŞ istifadəçi (ilk login): 3 addım —
+ *   1) balans həbi   — "Burada balansını görürsən..."
+ *   2) Bacarıqlar menyusu — "Öyrənmək istədiyin bacarığı burada axtar."
+ *   3) Bilo düyməsi  — "Sualın olsa, mən buradayam."
+ *   Bir dəfə göstərilir: localStorage('onboardingDone').
+ *
+ * QAQ istifadəçi: dil → tema → qeydiyyat → Bilo (sessionStorage,
+ * eyni sessiyada təkrar açılmır — UX #1).
+ *
+ * Vizual: tünd örtük rgba(41,14,122,0.6), hədəf ağ yuvarlaqlaşdırılmış
+ * konturla vurğulanır, yanında qarğa maskotlu izah kartı (320px).
+ *
  * - Hədəf element yoxdursa (mobil/ekran ölçüsü) kart mərkəzə keçir
- * - İrəliləyiş SESSİYA yaddaşında (sessionStorage): eyni sessiyada tur
- *   təkrar açılmır (UX #1 — davamlı saxlanc istəmir);
- *   Bilo panelindən yenidən başlatmaq olar (CustomEvent: ofcourse:start-tour)
+ * - Bilo panelindən yenidən başlatmaq olar (CustomEvent: ofcourse:start-tour)
  * - `enabled` prop: yuxarı prioritetli modal (hüquqi razılıq, cookie banner)
  *   açıq olanda tur avtomatik başlamır — modallar ARDICIL göstərilir (UX #2)
  */
@@ -19,20 +24,31 @@ import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { BiloFace } from './Bilo'
+import CrowAvatar from './CrowAvatar'
 import { setOverlayOpen } from '../lib/overlayBus'
 
-const DONE_KEY = 'ofcourse-tour-done'
+const USER_DONE_KEY = 'onboardingDone' // localStorage — bir dəfə, ilk logində
+const GUEST_DONE_KEY = 'ofcourse-tour-done' // sessionStorage — eyni sessiyada
 const START_EVENT = 'ofcourse:start-tour'
 
 type TourStep = {
   id: string
-  titleKey: string
-  descKey: string
+  /** İstifadəçi addımları üçün birxətrli mətn; qaq üçün başlıq */
+  textKey?: string
+  titleKey?: string
+  descKey?: string
   /** Namizəd element id-ləri — görünən birinci hədəf seçilir */
   targets?: string[]
 }
 
+/* Giriş etmiş istifadəçi — 3 addımlıq ilk-login turu (dizayn spesifikasiyası) */
+const USER_STEPS: TourStep[] = [
+  { id: 'balance', textKey: 'bilo.tour.u1', targets: ['tour-balance'] },
+  { id: 'skills', textKey: 'bilo.tour.u2', targets: ['tour-nav-skills', 'mnav-skills'] },
+  { id: 'bilo', textKey: 'bilo.tour.u3', targets: ['tour-bilo'] },
+]
+
+/* Qaq — saytı kəşf edərkən (6 addım, sessiya yaddaşı ilə) */
 const GUEST_STEPS: TourStep[] = [
   { id: 'welcome', titleKey: 'bilo.tour.welcomeTitle', descKey: 'bilo.tour.welcomeDesc' },
   { id: 'lang', titleKey: 'bilo.tour.langTitle', descKey: 'bilo.tour.langDesc', targets: ['tour-lang'] },
@@ -42,30 +58,20 @@ const GUEST_STEPS: TourStep[] = [
   { id: 'done', titleKey: 'bilo.tour.doneTitle', descKey: 'bilo.tour.doneDesc' },
 ]
 
-const USER_STEPS: TourStep[] = [
-  { id: 'welcome', titleKey: 'bilo.tour.uWelcomeTitle', descKey: 'bilo.tour.uWelcomeDesc' },
-  { id: 'skills', titleKey: 'bilo.tour.skillsTitle', descKey: 'bilo.tour.skillsDesc', targets: ['tour-nav-skills', 'mnav-skills'] },
-  { id: 'calendar', titleKey: 'bilo.tour.calendarTitle', descKey: 'bilo.tour.calendarDesc', targets: ['tour-nav-calendar', 'mnav-calendar'] },
-  { id: 'requests', titleKey: 'bilo.tour.requestsTitle', descKey: 'bilo.tour.requestsDesc', targets: ['tour-nav-requests', 'mnav-requests'] },
-  { id: 'wallet', titleKey: 'bilo.tour.walletTitle', descKey: 'bilo.tour.walletDesc', targets: ['tour-nav-wallet', 'mnav-wallet'] },
-  { id: 'profile', titleKey: 'bilo.tour.profileTitle', descKey: 'bilo.tour.profileDesc', targets: ['tour-profile-btn'] },
-  { id: 'bilo', titleKey: 'bilo.tour.biloTitle', descKey: 'bilo.tour.biloDesc', targets: ['tour-bilo'] },
-  { id: 'done', titleKey: 'bilo.tour.doneTitle', descKey: 'bilo.tour.doneDesc' },
-]
-
-function tourAlreadyDone(): boolean {
+function tourAlreadyDone(isUser: boolean): boolean {
   try {
-    // SESSİYA yaddaşı — eyni sessiyada təkrar açılmır, brauzer bağlananda
-    // sıfırlanır (UX #1)
-    return sessionStorage.getItem(DONE_KEY) === '1'
+    return isUser
+      ? localStorage.getItem(USER_DONE_KEY) === '1'
+      : sessionStorage.getItem(GUEST_DONE_KEY) === '1'
   } catch {
     return false
   }
 }
 
-function markTourDone() {
+function markTourDone(isUser: boolean) {
   try {
-    sessionStorage.setItem(DONE_KEY, '1')
+    if (isUser) localStorage.setItem(USER_DONE_KEY, '1')
+    else sessionStorage.setItem(GUEST_DONE_KEY, '1')
   } catch {
     // ignore
   }
@@ -91,7 +97,8 @@ type BiloTourProps = {
   enabled?: boolean
 }
 
-export default function BiloTour({ enabled = true }: BiloTourProps) {
+export default function BiloTour({ enabled = true }: BiloTourProps = {
+}) {
   const { t } = useTranslation()
   const { user, loading: authLoading } = useAuth()
   const location = useLocation()
@@ -105,7 +112,8 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
 
   const cardRef = useRef<HTMLDivElement | null>(null)
 
-  const steps = user ? USER_STEPS : GUEST_STEPS
+  const isUser = Boolean(user)
+  const steps = isUser ? USER_STEPS : GUEST_STEPS
   const step = steps[Math.min(stepIndex, steps.length - 1)]
 
   const start = useCallback(() => {
@@ -115,8 +123,8 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
 
   const finish = useCallback(() => {
     setActive(false)
-    markTourDone()
-  }, [])
+    markTourDone(isUser)
+  }, [isUser])
 
   // Avtomatik başlanğıc: birinci açılış, 1.2s sonra (auth yüklənibsə).
   // `enabled` = yalnız heç bir yuxarı prioritetli modal (hüquqi razılıq /
@@ -129,14 +137,14 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
 
   useEffect(() => {
     if (authLoading || !enabled || isAuthPage) return
-    if (tourAlreadyDone()) return
+    if (tourAlreadyDone(Boolean(user))) return
 
     const timer = window.setTimeout(() => {
-      if (!tourAlreadyDone()) start()
+      if (!tourAlreadyDone(Boolean(user))) start()
     }, 1200)
 
     return () => window.clearTimeout(timer)
-  }, [authLoading, enabled, isAuthPage, location.pathname, start])
+  }, [authLoading, enabled, isAuthPage, location.pathname, user, start])
 
   // Bilo panelindən yenidən başlatma
   useEffect(() => {
@@ -182,16 +190,23 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
     return () => window.removeEventListener('resize', onResize)
   }, [active, step])
 
-  // Tur aktiv olanda body scroll-u kilidlə
+  // Tur aktiv olanda body scroll-u kilidlə + Escape ilə bitir
   useEffect(() => {
     if (!active) return
 
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') finish()
+    }
+    document.addEventListener('keydown', handleEscape)
+
     return () => {
       document.body.style.overflow = prev
+      document.removeEventListener('keydown', handleEscape)
     }
-  }, [active])
+  }, [active, finish])
 
   // Turu overlayBus-a qeyd et — başqa modallar eyni anda açılmasın (UX #2)
   useEffect(() => {
@@ -249,53 +264,61 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
       {/* Qaraltma (spotlight-in kölgəsi ilə birlikdə bütün ekranı örtür) */}
       {spot ? (
         <div
-          className="pointer-events-none fixed rounded-2xl transition-all duration-300"
+          className="pointer-events-none fixed rounded-xl transition-all duration-300"
           style={{
             ...spot,
-            boxShadow: '0 0 0 9999px rgba(28, 8, 56, 0.62)',
-            outline: '2.5px solid #c084fc',
-            outlineOffset: '2px',
+            boxShadow: '0 0 0 9999px rgba(41, 14, 122, 0.6)',
+            outline: '3px solid #FFFFFF',
+            outlineOffset: '3px',
           }}
         />
       ) : (
-        <div className="fixed inset-0 bg-[#1c0838]/62" />
+        <div className="fixed inset-0 bg-[rgba(41,14,122,0.6)]" />
       )}
 
       {/* Kartın xaricində klikləri blokla */}
       <div className="fixed inset-0" onClick={next} />
 
-      {/* Bilo izah kartı */}
+      {/* İzah kartı — qarğa maskotu ilə */}
       <div
         ref={cardRef}
         style={cardStyle}
         className={
           spot
-            ? 'w-[290px] sm:w-[330px]'
-            : 'fixed left-1/2 top-1/2 z-[59] w-[290px] -translate-x-1/2 -translate-y-1/2 sm:w-[360px]'
+            ? 'w-[320px] max-w-[calc(100vw-24px)]'
+            : 'fixed left-1/2 top-1/2 z-[59] w-[320px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2'
         }
       >
-        <div className="ofcourse-tour-card rounded-3xl border-2 border-[#f9c8e8] bg-white p-5 shadow-2xl dark:border-[#5b3a8f] dark:bg-[#221840]">
+        <div className="ofcourse-tour-card of-card rounded-2xl p-5 shadow-[var(--shadow-modal)]">
           <div className="flex items-start gap-3">
-            <div className="ofcourse-tour-wave shrink-0">
-              <BiloFace className="h-12 w-12" />
+            <div className="shrink-0">
+              <CrowAvatar size={44} />
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[#a18bb8] dark:text-[#8d7cb4]">
-                {t('bilo.name')} ·{' '}
+              {/* Addım sayğacı */}
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">
                 {t('bilo.tour.stepOf', {
                   current: stepIndex + 1,
                   total: steps.length,
                 })}
               </p>
 
-              <h2 className="mt-1 text-sm font-bold text-[#24105c] dark:text-[#ece5fb]">
-                {t(step.titleKey)}
-              </h2>
+              {step.titleKey ? (
+                <>
+                  <h2 className="mt-1 text-base font-bold text-[var(--text-primary)]">
+                    {t(step.titleKey)}
+                  </h2>
 
-              <p className="mt-1.5 text-[11px] leading-5 text-[#604c85] dark:text-[#c4b5e4]">
-                {t(step.descKey)}
-              </p>
+                  <p className="mt-1.5 text-sm leading-5 text-[var(--text-secondary)]">
+                    {t(step.descKey ?? '')}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-sm leading-5 text-[var(--text-primary)]">
+                  {t(step.textKey ?? '')}
+                </p>
+              )}
             </div>
           </div>
 
@@ -306,10 +329,10 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
                 key={s.id}
                 className={`h-1.5 flex-1 rounded-full transition-all ${
                   i === stepIndex
-                    ? 'bg-[#9225d8]'
+                    ? 'bg-[var(--primary)]'
                     : i < stepIndex
-                      ? 'bg-[#c084fc]'
-                      : 'bg-[#f3e8fa] dark:bg-[#342a57]'
+                      ? 'bg-[var(--primary)]/50'
+                      : 'bg-[var(--border)]'
                 }`}
               />
             ))}
@@ -319,7 +342,7 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
           <div className="mt-4 flex items-center gap-2">
             <button
               onClick={finish}
-              className="text-[10px] font-semibold text-[#c0a8d6] underline-offset-2 transition hover:underline dark:text-[#8d7cb4]"
+              className="text-[13px] font-semibold text-[var(--text-secondary)] underline-offset-2 transition hover:text-[var(--text-primary)] hover:underline"
             >
               {t('bilo.tour.skip')}
             </button>
@@ -328,7 +351,7 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
               {stepIndex > 0 && (
                 <button
                   onClick={back}
-                  className="rounded-xl border border-[#e0d5f5] px-4 py-2 text-[11px] font-semibold text-[#604c85] transition hover:bg-[#faf4fd] dark:border-[#3d2f66] dark:text-[#c4b5e4] dark:hover:bg-[#2a2048]"
+                  className="of-btn of-btn-outline-primary px-4 py-2 text-[13px]"
                 >
                   {t('bilo.tour.back')}
                 </button>
@@ -336,7 +359,7 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
 
               <button
                 onClick={next}
-                className="rounded-xl bg-gradient-to-r from-[#9225d8] to-[#b04ae0] px-5 py-2 text-[11px] font-bold text-white shadow-md transition hover:brightness-110"
+                className="of-btn of-btn-primary px-5 py-2 text-[13px]"
               >
                 {stepIndex >= steps.length - 1
                   ? t('bilo.tour.finish')

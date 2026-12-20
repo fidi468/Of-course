@@ -869,7 +869,7 @@
     "startTour": "Sayt səyahətini başlat",
     "tour": {
       "aria": "Sayt səyahəti",
-      "stepOf": "Addım {{current}}/{{total}}",
+      "stepOf": "{{current}}/{{total}}",
       "welcomeTitle": "Salam, mən Biloyam!",
       "welcomeDesc": "Of Course — bacarıqları dərs saatları ilə dəyişdirmək platformasıdır. Gəlin, saytı birlikdə gəzək (30 saniyə çəkməyəcək).",
       "langTitle": "Dil seçimi",
@@ -895,10 +895,25 @@
       "walletDesc": "Dərs saatları (kreditlər) burada: balansınız və bütün əməliyyat tarixçəsi.",
       "profileTitle": "Profiliniz",
       "profileDesc": "Bacarıq əlavə edin, müsait vaxtlarınızı qeyd edin — digərləri sizi bu məlumatlarla tapır.",
-      "next": "İrəli",
+      "next": "Növbəti",
       "back": "Geri",
-      "skip": "Ötür",
-      "finish": "Bitir!"
+      "skip": "Keç",
+      "finish": "Bitir!",
+      "u1": "Burada balansını görürsən. Qeydiyyatda 3 saat hədiyyə alırsan.",
+      "u2": "Öyrənmək istədiyin bacarığı burada axtar.",
+      "u3": "Sualın olsa, mən buradayam."
+    },
+    "chat": {
+      "greeting": "Salam! Mən Bilo. Of Course-da sənə yol göstərəcəyəm. Nə öyrənmək istəyirsən?",
+      "inputPlaceholder": "Sualını yaz...",
+      "send": "Göndər",
+      "fallback": "Bu barədə dəqiq cavabım yoxdur. Aşağıdakı hazır suallardan birini seç — çoxları kömək edir."
+    },
+    "chips": {
+      "credit": "Kredit necə işləyir?",
+      "order": "Seansı necə sifariş edim?",
+      "addSkill": "Bacarığı necə əlavə edim?",
+      "balance": "Balansım niyə azalıb?"
     }
   },
   "availCal": {

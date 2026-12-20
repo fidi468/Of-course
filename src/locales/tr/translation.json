@@ -869,7 +869,7 @@
     "startTour": "Site turunu başlat",
     "tour": {
       "aria": "Site turu",
-      "stepOf": "Adım {{current}}/{{total}}",
+      "stepOf": "{{current}}/{{total}}",
       "welcomeTitle": "Merhaba, ben Bilo!",
       "welcomeDesc": "Of Course — becerilerin ders saatlarıyla takas edildiği platform. Sana siteyi 30 saniyede gezdireyim.",
       "langTitle": "Dil seçimi",
@@ -896,8 +896,23 @@
       "profileDesc": "Beceri ekle, uygun saatlarını işaretle — başkaları seni bu bilgilerle buluyor.",
       "next": "İleri",
       "back": "Geri",
-      "skip": "Atla",
-      "finish": "Tamam!"
+      "skip": "Geç",
+      "finish": "Tamam!",
+      "u1": "Bakiyeni burada görürsün. Kayıt olurken 3 saat hediye alırsın.",
+      "u2": "Öğrenmek istediğin beceriyi burada ara.",
+      "u3": "Sorun olursa, ben buradayım."
+    },
+    "chat": {
+      "greeting": "Merhaba! Ben Bilo. Of Course'da sana yol göstereceğim. Ne öğrenmek istersin?",
+      "inputPlaceholder": "Sorunu yaz...",
+      "send": "Gönder",
+      "fallback": "Bunun kesin cevabım yok. Aşağıdaki hazır sorulardan birini seç — çoğu yardımcı olur."
+    },
+    "chips": {
+      "credit": "Kredi nasıl çalışır?",
+      "order": "Seans nasıl ayarlanır?",
+      "addSkill": "Beceri nasıl eklenir?",
+      "balance": "Bakiyem neden azalıyor?"
     }
   },
   "availCal": {

@@ -869,7 +869,7 @@
     "startTour": "Start the site tour",
     "tour": {
       "aria": "Site tour",
-      "stepOf": "Step {{current}}/{{total}}",
+      "stepOf": "{{current}}/{{total}}",
       "welcomeTitle": "Hi, I am Bilo!",
       "welcomeDesc": "Of Course is where people swap skills as lesson hours. Let me show you around — it takes 30 seconds.",
       "langTitle": "Language",
@@ -897,7 +897,22 @@
       "next": "Next",
       "back": "Back",
       "skip": "Skip",
-      "finish": "Done!"
+      "finish": "Done!",
+      "u1": "This is your balance. You get 3 gift hours when you register.",
+      "u2": "Search here for the skill you want to learn.",
+      "u3": "If you have questions, I'm right here."
+    },
+    "chat": {
+      "greeting": "Hi! I'm Bilo. I'll guide you through Of Course. What would you like to learn?",
+      "inputPlaceholder": "Type your question...",
+      "send": "Send",
+      "fallback": "I don't have an exact answer for that. Pick one of the ready questions below — most of them help."
+    },
+    "chips": {
+      "credit": "How do credits work?",
+      "order": "How do I book a session?",
+      "addSkill": "How do I add a skill?",
+      "balance": "Why is my balance going down?"
     }
   },
   "availCal": {
