@@ -1,10 +1,10 @@
 /**
- * MobileNav — mobil üçün alt naviqasiya paneli (yalnız <md ekranlarda).
+ * MobileNav — mobil üçün alt naviqasiya paneli (yalnız <lg ekranlarda).
  *
- * Əsas səhifələrə (Bacarıqlar, Təqvim, Sorğular, Sessiyalar, Pulqabı)
- * böyük toxunma hədəfləri ilə bir toxunuşda keçid. Üst navbar-dakı kiçik
- * linklər mobil üçün gizlədilir (Navbar.tsx) — cramming problemi aradan
- * qalxır. Safe-area (iPhone home bar) dəstəyi daxildir.
+ * Əsas səhifələrə (Bacarıqlar, Təqvim, Sorğular, Seanslar, Pulqabı)
+ * böyük toxunma hədəfləri ilə bir toxunuşda keçid. Üst navbar-dakı
+ * menyu lg-dən yuxarı görünür — burada lg-nin altını örtür.
+ * Safe-area (iPhone home bar) dəstəyi daxildir. Rənglər token əsaslıdır.
  */
 
 import { Link, useLocation } from 'react-router-dom'
@@ -82,7 +82,7 @@ export default function MobileNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-purple-100 bg-white/95 backdrop-blur md:hidden dark:border-[#3d2f66] dark:bg-[#221840]/95"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[var(--border)] bg-[var(--bg-card)]/95 backdrop-blur lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label={t('nav.mainMenu')}
     >
@@ -96,16 +96,16 @@ export default function MobileNav() {
               key={item.path}
               to={item.path}
               id={`mnav-${item.icon}`}
-              className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[9px] font-semibold transition ${
+              className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[9px] font-semibold transition-colors ${
                 active
-                  ? 'text-[#9333ea] dark:text-[#d3aefc]'
-                  : 'text-[#8065a8] dark:text-[#8d7cb4]'
+                  ? 'text-[var(--primary)]'
+                  : 'text-[var(--text-secondary)]'
               }`}
             >
               <span
                 className={`rounded-lg px-2.5 py-1 ${
                   active
-                    ? 'bg-[#efd2fc] dark:bg-[#3b2b63]'
+                    ? 'bg-[var(--nav-active-bg)]'
                     : 'bg-transparent'
                 }`}
               >

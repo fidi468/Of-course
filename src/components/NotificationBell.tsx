@@ -1,15 +1,16 @@
 /**
- * NotificationBell — Navbar-da bildiriş zəngi.
+ * NotificationBell — Navbar-da bildiriş zəngi (token dizaynı).
  *
  * Xüsusiyyətlər:
- * - Oxunmamış sayı badge-də (9+ limit)
- * - Dropdown: son 30 bildiriş, tiplərə görə ikonlar, relative vaxt
+ * - Oxunmamış varsa 10×10 qırmızı nöqtə (sayı yox — düz dizayn spesifikasiyası)
+ * - Dropdown (360px): son 30 bildiriş, tiplərə görə ikonlar (36×36 dairə),
+ *   relative vaxt, oxunmamışlar var(--bg-soft) fonda
  * - Klik → bildiriş oxunmuş + uyğun səhifəyə keçid (dərs otağı / sorğular)
- * - "Hamısını oxunmuş et"
+ * - "Hamısını oxu" başlıqda sağda
+ * - "Bütün bildirişlər" → /notifications səhifəsi (UX #4)
  * - Brauzer bildirişlərinin aktivləşdirilməsi — YALNIZ istifadəçi klikləyəndə
  *   icazə istənilir (Notification.requestPermission user gesture-də)
  * - Klik xaricində / Escape → dropdown bağlanır
- * - Mobil: ekran genişliyinə uyğun dropdown
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -110,19 +111,22 @@ export default function NotificationBell() {
 
   return (
     <div ref={rootRef} className="relative">
-      {/* Zəng düyməsi */}
+      {/* Zəng düyməsi — 40×40 dairə */}
       <button
         onClick={() => setOpen(prev => !prev)}
         aria-label={t('notifications.title')}
         title={t('notifications.title')}
-        className="relative flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border border-[#ead0f6] bg-white text-[#861bd2] transition hover:bg-[#faf4fd]"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="of-btn h-10 w-10 rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
       >
         <svg
-          className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+          className="h-5 w-5"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
           strokeWidth={2}
+          aria-hidden="true"
         >
           <path
             strokeLinecap="round"
@@ -131,28 +135,30 @@ export default function NotificationBell() {
           />
         </svg>
 
+        {/* Oxunmamış bildiriş varsa 10×10 nöqtə */}
         {unreadCount > 0 && (
           <span
             data-testid="unread-badge"
-            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e11d48] px-1 text-[8px] font-bold text-white"
-          >
-            {unreadCount > 9 ? '9+' : unreadCount}
-          </span>
+            aria-hidden="true"
+            className="absolute right-[5px] top-[5px] h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-card)] bg-[var(--danger-text)]"
+          />
         )}
       </button>
 
-      {/* Dropdown */}
+      {/* Dropdown — 360px */}
       {open && (
         <div
           data-testid="notification-dropdown"
-          className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-[#ead0f6] bg-white shadow-xl"
+          role="menu"
+          aria-label={t('notifications.title')}
+          className="absolute right-0 top-full z-50 mt-2 w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)]"
         >
           {/* Başlıq */}
-          <div className="flex items-center justify-between border-b border-[#f0e2f7] px-4 py-3">
-            <p className="text-xs font-bold text-[#291078]">
+          <div className="flex items-center justify-between border-b-2 border-[var(--border)] px-4 py-3">
+            <p className="text-base font-bold text-[var(--text-primary)]">
               {t('notifications.title')}
               {unreadCount > 0 && (
-                <span className="ml-2 text-[10px] font-semibold text-[#8065a8]">
+                <span className="ml-2 text-[13px] font-semibold text-[var(--text-secondary)]">
                   {t('notifications.unreadCount', { count: unreadCount })}
                 </span>
               )}
@@ -161,7 +167,7 @@ export default function NotificationBell() {
             {unreadCount > 0 && (
               <button
                 onClick={() => void markAllRead()}
-                className="text-[10px] font-semibold text-[#861bd2] transition hover:text-[#7015b5]"
+                className="text-[13px] font-semibold text-[var(--primary)] transition hover:brightness-110"
               >
                 {t('notifications.markAllRead')}
               </button>
@@ -171,15 +177,15 @@ export default function NotificationBell() {
           {/* Siyahı */}
           <div className="max-h-80 overflow-y-auto">
             {loading ? (
-              <p className="px-4 py-8 text-center text-xs text-[#8065a8]">
+              <p className="px-4 py-8 text-center text-sm text-[var(--text-secondary)]">
                 {t('common.loading')}
               </p>
             ) : notifications.length === 0 ? (
               <div className="px-4 py-8 text-center">
-                <p className="text-xs font-semibold text-[#604c85]">
+                <p className="text-sm font-semibold text-[var(--text-secondary)]">
                   {t('notifications.empty')}
                 </p>
-                <p className="mt-1 text-[10px] text-[#a18bb8]">
+                <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
                   {t('notifications.emptyHint')}
                 </p>
               </div>
@@ -188,8 +194,8 @@ export default function NotificationBell() {
                 <button
                   key={item.id}
                   onClick={() => void handleItemClick(item)}
-                  className={`flex w-full items-start gap-3 border-b border-[#f6effa] px-4 py-3 text-left transition last:border-b-0 hover:bg-[#faf4fd] ${
-                    item.is_read ? 'bg-white' : 'bg-[#fcf8fe]'
+                  className={`flex w-full items-start gap-3 px-4 py-3 text-left transition last:border-b-0 hover:bg-[var(--bg-soft)] ${
+                    item.is_read ? '' : 'bg-[var(--bg-soft)]'
                   }`}
                 >
                   <NotificationIcon type={item.type} />
@@ -197,10 +203,10 @@ export default function NotificationBell() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-2">
                       <span
-                        className={`block text-xs leading-5 ${
+                        className={`block text-sm leading-5 ${
                           item.is_read
-                            ? 'font-normal text-[#604c85]'
-                            : 'font-semibold text-[#291078]'
+                            ? 'font-medium text-[var(--text-secondary)]'
+                            : 'font-medium text-[var(--text-primary)]'
                         }`}
                       >
                         {t(notificationTextKey(item.type), {
@@ -213,12 +219,12 @@ export default function NotificationBell() {
                       {!item.is_read && (
                         <span
                           aria-hidden
-                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#861bd2]"
+                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--primary)]"
                         />
                       )}
                     </span>
 
-                    <span className="mt-1 block text-[9px] text-[#a18bb8]">
+                    <span className="mt-1 block text-[13px] text-[var(--text-secondary)]">
                       {formatRelativeTime(
                         item.created_at,
                         TIME_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
@@ -237,19 +243,20 @@ export default function NotificationBell() {
               navigate('/notifications')
             }}
             data-testid="notifications-view-all"
-            className="flex w-full items-center justify-center gap-1 border-t border-[#f0e2f7] bg-white px-4 py-2.5 text-[10px] font-bold text-[#861bd2] transition hover:bg-[#faf4fd]"
+            className="flex w-full items-center justify-center gap-1 border-t-2 border-[var(--border)] px-4 py-2.5 text-[13px] font-bold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
           >
             {t('notifications.viewAll')} →
           </button>
 
           {/* Brauzer bildirişləri — yalnız istifadəçi razılığı ilə */}
           {showBrowserToggle && (
-            <div className="border-t border-[#f0e2f7] bg-[#faf4fd] px-4 py-3">
+            <div className="border-t-2 border-[var(--border)] bg-[var(--bg-soft)] px-4 py-3">
               <button
                 onClick={() => void handleBrowserToggle()}
                 className="flex w-full items-center justify-between gap-2 text-left"
+                aria-label={t('notifications.enableBrowser')}
               >
-                <span className="text-[10px] leading-4 text-[#604c85]">
+                <span className="text-[13px] leading-4 text-[var(--text-secondary)]">
                   {browserGranted
                     ? t('notifications.browserEnabled')
                     : t('notifications.enableBrowser')}
@@ -258,7 +265,7 @@ export default function NotificationBell() {
                 <span
                   aria-hidden
                   className={`relative inline-flex h-4 w-8 shrink-0 items-center rounded-full transition ${
-                    browserGranted ? 'bg-[#861bd2]' : 'bg-[#e0d3ec]'
+                    browserGranted ? 'bg-[var(--primary)]' : 'bg-[var(--border)]'
                   }`}
                 >
                   <span
@@ -271,7 +278,7 @@ export default function NotificationBell() {
 
               {browserNotificationsSupported() &&
                 Notification.permission === 'denied' && (
-                  <p className="mt-2 text-[9px] text-[#a18bb8]">
+                  <p className="mt-2 text-[11px] text-[var(--text-secondary)]">
                     {t('notifications.browserDenied')}
                   </p>
                 )}

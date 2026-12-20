@@ -649,7 +649,7 @@
   "notifications": {
     "title": "Notifications",
     "unknownUser": "User",
-    "markAllRead": "Mark all as read",
+    "markAllRead": "Read all",
     "empty": "No notifications yet",
     "emptyHint": "Lesson requests, reminders and events will appear here",
     "enableBrowser": "Enable browser notifications",

@@ -649,7 +649,7 @@
   "notifications": {
     "title": "Bildirimler",
     "unknownUser": "Kullanıcı",
-    "markAllRead": "Tümünü okundu işaretle",
+    "markAllRead": "Tümünü oku",
     "empty": "Henüz bildirim yok",
     "emptyHint": "Ders talepleri, hatırlatmalar ve etkinlikler burada görünecek",
     "enableBrowser": "Tarayıcı bildirimlerini etkinleştir",

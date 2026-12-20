@@ -41,25 +41,25 @@ export default function MainLayout() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <main className="flex-1 container mx-auto px-4 py-6">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6">
         <Outlet />
       </main>
 
-      {/* Alt bilərsə — hüquqi sənədlərə keçidlər (İnkişaf Planı X.1) */}
-      <footer className="w-full border-t border-purple-100 bg-white py-4 dark:border-[#3d2f66] dark:bg-[#221840]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 text-[10px] text-[#9b8ab5] sm:text-xs">
+      {/* Alt bilərə — hüquqi sənədlərə keçidlər (token rəngləri) */}
+      <footer className="w-full border-t-2 border-[var(--border)] bg-[var(--bg-card)] py-4">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 text-xs text-[var(--text-secondary)] sm:text-sm">
           <span>© {new Date().getFullYear()} Of Course — {t('legal.tagline')}</span>
-          <Link to="/terms" className="font-medium transition hover:text-[#9333ea]">
+          <Link to="/terms" className="font-medium transition hover:text-[var(--primary)]">
             {t('legal.termsTitle')}
           </Link>
-          <Link to="/privacy" className="font-medium transition hover:text-[#9333ea]">
+          <Link to="/privacy" className="font-medium transition hover:text-[var(--primary)]">
             {t('legal.privacyTitle')}
           </Link>
         </div>
       </footer>
 
-      {/* Mobil alt naviqasiya paneli (<md) + footer üçün yer */}
-      <div className="h-16 md:hidden" />
+      {/* Mobil alt naviqasiya paneli (<lg) + footer üçün yer */}
+      <div className="h-16 lg:hidden" />
       <MobileNav />
 
       {/* Bilo — interaktiv öyrənmə köməkçisi (Feature 2); salam qabarcığı
@@ -85,13 +85,13 @@ export default function MainLayout() {
         />
       )}
       {needsConsent && error && (
-        <div className="fixed bottom-4 left-1/2 z-[70] -translate-x-1/2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-600">
+        <div className="fixed bottom-4 left-1/2 z-[70] -translate-x-1/2 rounded-xl border-2 border-[var(--danger-text)] bg-[var(--danger-bg)] px-4 py-2 text-xs text-[var(--danger-text)]">
           {error}
         </div>
       )}
       {needsConsent && submitting && (
         <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/30">
-          <div className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#9225d8] shadow-lg">
+          <div className="rounded-full bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--primary)] shadow-lg">
             {t('common.loading')}
           </div>
         </div>

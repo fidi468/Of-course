@@ -1,25 +1,29 @@
+/**
+ * Navbar — qlobal naviqasiya (72px, token əsaslı).
+ *
+ * Sol: loqo + əsas menyu (Bacarıqlar · Təqvim · İstəklər · Seanslarım · Pulqabı)
+ * Sağ (gap 12px): tema düyməsi · bildiriş zəngi · balans həbi ·
+ * "Bacarıq paylaş" · avatar · dil seçicisi
+ *
+ * - Aktiv menyu elementi cari marşrutdan törəyir (route-a görə)
+ * - Loqo ağ fona malikdir — qaranlıqda .logo-wrap örtüyü ilə oxunaqlı qalır
+ * - Hər düymədə aria-label var; klaviatura ilə ardıcıl idarə
+ */
 
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
 import { useTranslation } from 'react-i18next'
-import { setManualLanguage } from '../i18n'
 import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
+import LanguageSelect from './LanguageSelect'
 
 export default function Navbar() {
   const { user, loading } = useAuth()
   const { balance, loading: creditsLoading } = useCredits()
   const navigate = useNavigate()
   const location = useLocation()
-  const { t, i18n } = useTranslation()
-
-  function handleLanguageChange(
-    event: React.ChangeEvent<HTMLSelectElement>
-  ) {
-    // Manual seçim — consent qaydalarına görə yadda yazılır (UX #3)
-    void setManualLanguage(event.target.value)
-  }
+  const { t } = useTranslation()
 
   const userInitial = user?.email
     ? user.email.charAt(0).toUpperCase()
@@ -34,33 +38,38 @@ export default function Navbar() {
   ]
 
   return (
-    <nav className="w-full bg-white border-b border-purple-100 shadow-sm">
-      <div className="max-w-7xl mx-auto min-h-[58px] px-3 sm:px-6 flex items-center justify-between gap-2">
+    <nav
+      className="w-full border-b-2 border-[var(--border)] bg-[var(--bg-card)]"
+      aria-label={t('nav.mainMenu')}
+    >
+      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
 
-        {/* Logo */}
+        {/* Loqo — ağ fonlu şəkil qaranlıqda .logo-wrap örtüyü ilə qalır */}
         <Link
           to={user ? '/skills' : '/'}
-          className="flex items-center gap-1.5 shrink-0"
+          className="flex shrink-0 items-center gap-2"
+          aria-label="Of Course"
         >
-          <img
-            src="/logo.png"
-            alt="Of Course"
-            className="w-7 h-7 object-contain"
-          />
+          <span className="logo-wrap">
+            <img
+              src="/logo.png"
+              alt="Of Course"
+              className="h-7 w-7 object-contain"
+            />
+          </span>
 
-          <span className="text-[#24105c] font-bold text-sm tracking-tight">
+          <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
             Of Course
           </span>
         </Link>
 
-        {/* Navigation — mobil üçün alt panelə köçürüldü (MobileNav) */}
+        {/* Əsas menyu — desktop (lg+); mobil üçün alt panel (MobileNav) */}
         {user && !loading && (
-          <div className="hidden items-center gap-0.5 sm:gap-1 md:flex">
-            {navLinks.map((item) => {
+          <div className="hidden items-center gap-1 lg:flex">
+            {navLinks.map(item => {
               const active =
                 location.pathname === item.path ||
-                (item.path === '/skills' &&
-                  location.pathname === '/')
+                (item.path === '/skills' && location.pathname === '/')
 
               const tourId =
                 item.path === '/skills'
@@ -78,18 +87,12 @@ export default function Navbar() {
                   key={item.path}
                   to={item.path}
                   id={tourId}
-                  className={`
-                    px-1.5 sm:px-3 py-1.5
-                    rounded-md
-                    text-[9px] sm:text-xs
-                    whitespace-nowrap
-                    transition-all duration-200
-                    ${
-                      active
-                        ? 'bg-[#efd2fc] text-[#9333ea] font-semibold'
-                        : 'text-[#3b3155] hover:bg-purple-50 hover:text-[#9333ea]'
-                    }
-                  `}
+                  aria-current={active ? 'page' : undefined}
+                  className={`rounded-lg px-4 py-2 text-base transition-colors ${
+                    active
+                      ? 'bg-[var(--nav-active-bg)] font-semibold text-[var(--primary)]'
+                      : 'font-medium text-[var(--text-primary)] hover:bg-[var(--bg-soft)]'
+                  }`}
                 >
                   {item.label}
                 </Link>
@@ -98,65 +101,65 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* Right side */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Sağ tərəf — ardıcıllıq: tema, zəng, balans, paylaş, avatar, dil */}
+        <div className="flex shrink-0 items-center gap-3">
 
-          {/* Aydın/Qaranlıq rejim — dil seçicisinin yanında (günəş-ay simvolu) */}
+          {/* 1) Aydın/Qaranlıq rejim */}
           <ThemeToggle />
 
           {loading ? (
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-[var(--text-secondary)]">
               {t('common.loading')}
             </span>
           ) : user ? (
             <>
-              {/* Notifications bell */}
+              {/* 2) Bildiriş zəngi */}
               <NotificationBell />
 
-              {/* Credit balance — mobil üçün kısa format ("35 saat") */}
+              {/* 3) Kredit balansı həbi */}
               <Link
                 to="/wallet"
-                className="bg-[#b8f5c2] text-[#166534] rounded-full px-2 sm:px-3 py-1.5 hover:brightness-95 transition"
+                id="tour-balance"
+                title={t('nav.wallet')}
+                className="rounded-full bg-[var(--success-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--success-text)] transition hover:brightness-95"
               >
-                <span className="text-[8px] sm:text-[10px] font-bold whitespace-nowrap">
-                  {creditsLoading
-                    ? '...'
-                    : (
-                      <>
-                        <span className="hidden sm:inline">{t('common.balance')}: </span>
-                        {balance ?? 0} {t('common.hours')}
-                      </>
-                    )}
-                </span>
+                {creditsLoading ? (
+                  <span className="text-xs">…</span>
+                ) : (
+                  <span className="whitespace-nowrap">
+                    <span className="hidden sm:inline">{t('common.balance')}: </span>
+                    {balance ?? 0} {t('common.hours')}
+                  </span>
+                )}
               </Link>
 
-              {/* Share a skill (goes to profile add-skill modal) — mobilde ikon */}
+              {/* 4) Bacarıq paylaş */}
               <Link
                 to="/profile?add=1"
                 title={t('nav.shareSkill')}
                 aria-label={t('nav.shareSkill')}
-                className="bg-[#8b1fe0] hover:bg-[#7415c2] text-white rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[10px] font-semibold whitespace-nowrap transition"
+                className="of-btn of-btn-primary h-10 px-4 text-sm"
               >
-                <span className="sm:hidden">+</span>
+                <span className="sm:hidden" aria-hidden="true">+</span>
                 <span className="hidden sm:inline">{t('nav.shareSkill')}</span>
               </Link>
 
-              {/* Profile / Logout */}
+              {/* 5) Profil avatarı */}
               <button
                 id="tour-profile-btn"
                 onClick={() => navigate('/profile')}
                 title={t('nav.profile')}
                 aria-label={t('nav.profile')}
-                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#8b1fe0] text-white text-[10px] sm:text-xs font-bold flex items-center justify-center hover:bg-[#7415c2] transition"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-[var(--primary-contrast)] transition hover:brightness-110"
               >
                 {userInitial}
               </button>
             </>
           ) : (
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-3 text-sm">
               <Link
                 to="/login"
-                className="text-[#3b3155] hover:text-purple-600"
+                className="font-medium text-[var(--text-primary)] transition hover:text-[var(--primary)]"
               >
                 {t('nav.login')}
               </Link>
@@ -164,26 +167,15 @@ export default function Navbar() {
               <Link
                 id="tour-register"
                 to="/register"
-                className="bg-[#8b1fe0] text-white px-2.5 py-1.5 rounded-full hover:bg-[#7415c2] transition"
+                className="of-btn of-btn-primary h-10 px-5 text-sm"
               >
                 {t('nav.register')}
               </Link>
             </div>
           )}
 
-          {/* Language */}
-          <select
-            id="tour-lang"
-            value={i18n.resolvedLanguage?.split('-')[0] || 'az'}
-            onChange={handleLanguageChange}
-            aria-label={t('nav.language')}
-            className="w-[42px] bg-white border border-purple-100 rounded-md px-0.5 py-1 text-[9px] sm:text-[10px] text-[#3b3155] outline-none focus:border-purple-400 cursor-pointer"
-          >
-            <option value="az">AZ</option>
-            <option value="en">EN</option>
-            <option value="ru">RU</option>
-            <option value="tr">TR</option>
-          </select>
+          {/* 6) Dil seçicisi */}
+          <LanguageSelect />
 
         </div>
       </div>

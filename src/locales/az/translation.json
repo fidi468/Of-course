@@ -649,7 +649,7 @@
   "notifications": {
     "title": "Bildirişlər",
     "unknownUser": "İstifadəçi",
-    "markAllRead": "Hamısını oxunmuş et",
+    "markAllRead": "Hamısını oxu",
     "empty": "Hələ bildiriş yoxdur",
     "emptyHint": "Dərs sorğuları, xatırlatmalar və hadisələr burada görünəcək",
     "enableBrowser": "Brauzer bildirişlərini aktiv et",
