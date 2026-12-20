@@ -385,7 +385,7 @@
     "emptyIncoming": "Sana yeni bir ders talebi gönderildiğinde burada görünecek.",
     "emptyOutgoing": "Gönderdiğin ders talepleri burada görünecek.",
     "statusPending": "Bekliyor",
-    "statusAccepted": "Kabul edildi",
+    "statusAccepted": "Onaylandı",
     "statusRejected": "Reddedildi",
     "statusCompleted": "Tamamlandı",
     "statusCancelled": "İptal edildi",
@@ -416,7 +416,13 @@
     "noteLabel": "Not:",
     "noteText": "Krediler, soru gönderildiğinde değil, öğretmen dersi tamamladığında katılımcıların bakiyeleri arasında transfer edilir.",
     "unexpected": "Beklenmeyen bir hata oluştu. Tekrar dene.",
-    "statusPending_review": "İncelemede (yönetici bakıyor)"
+    "statusPending_review": "İncelemede (yönetici bakıyor)",
+    "confirm": "Onayla",
+    "cancelRequest": "Talebi iptal et",
+    "creditEarned": "↑ {{count}} kredi kazanıldı",
+    "creditSpent": "↓ {{count}} kredi harcandı",
+    "balanceShort": "Bakiyen yetersiz. Bu seans için {{count}} kredi gerekiyor.",
+    "emptyAction": "Becerilere bak"
   },
   "sessions": {
     "title": "Seanslarım",
@@ -491,7 +497,29 @@
       "reviewed": "Yorum yazıldı",
       "notReviewed": "Yorum yazılmadı",
       "noCredits": "Kredi işlemi yok"
-    }
+    },
+    "findSkill": "Yeni beceri bul",
+    "viewInCalendar": "Takvimde gör",
+    "meetingLink": "Görüş linki",
+    "copyLink": "Linki kopyala",
+    "copied": "Kopyalandı ✓",
+    "addToCalendar": "Takvime ekle",
+    "joinWhenReady": "Seans vakti gelince aktif olur",
+    "completeSession": "Seansı tamamla",
+    "rate": "Değerlendir",
+    "nextSession": "Sonraki seans",
+    "startsInDays": "Başlamasına {{count}} gün kaldı",
+    "startsSoon": "Yakında başlıyor",
+    "nextNone": "Henüz sonraki seans yok",
+    "thisMonth": "Bu ay",
+    "monthCompleted": "Tamamlanan seans",
+    "monthTaught": "Öğrettiğin saat",
+    "monthLearned": "Öğrendiğin saat",
+    "rulesTitle": "Seans kuralları",
+    "rule1": "Seans en az 1 saat sürer",
+    "rule2": "Seanslar bire bir yapılır",
+    "rule3": "Kredi, iki taraf da seansı tamamladıktan sonra aktarılır",
+    "rule4": "Bakiye eksi olamaz"
   },
   "skillModals": {
     "addButton": "+ Beceri ekle",
@@ -585,7 +613,8 @@
     "materials": "Materyaller",
     "confirmAttendance": "Katılımı onayla",
     "attendanceConfirmed": "Katılım onaylandı",
-    "otherConfirmed": "Diğer taraf da onayladı"
+    "otherConfirmed": "Diğer taraf da onayladı",
+    "joinShort": "Seansa katıl"
   },
   "admin": {
     "title": "Admin Panel",
@@ -683,7 +712,7 @@
   },
   "calendar": {
     "title": "Takvim",
-    "subtitle": "Derslerini haftalık takvimde takip et — hiçbirini kaçırma!",
+    "subtitle": "Derslerini takip et, unutma.",
     "nextLesson": "Sonraki ders",
     "prevWeek": "Önceki hafta",
     "nextWeek": "Sonraki hafta",
@@ -712,7 +741,8 @@
       "month": "Ay"
     },
     "emptyDay": "Bu gün için planlanmış ders yok.",
-    "monthHint": "Ayrıntılı gün görünümü için bir güne tıklayın."
+    "monthHint": "Ayrıntılı gün görünümü için bir güne tıklayın.",
+    "details": "Seans detayları"
   },
   "legal": {
     "termsTitle": "Kullanım Koşulları",

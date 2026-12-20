@@ -3,7 +3,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
+import { useCredits } from '../hooks/useCredits'
 import { useTranslation } from 'react-i18next'
+import CrowAvatar from '../components/CrowAvatar'
+import { formatDayMonthYear, formatTimeRange } from '../lib/azDate'
+import { formatRelativeTime, TIME_LOCALES } from '../lib/notificationBits'
 
 type RequestStatus =
   | 'pending'
@@ -26,11 +30,14 @@ type LessonRequest = {
     id: string
     full_name: string
     avatar_url: string | null
+    /** Müəllim tərəfindən "balans kifayət etmir" yoxlaması üçün (UX) */
+    credit_balance: number | null
   } | null
   teacher: {
     id: string
     full_name: string
     avatar_url: string | null
+    credit_balance: number | null
   } | null
   skill: {
     id: number
@@ -56,12 +63,14 @@ async function fetchLessonRequests(userId: string) {
       requester:profiles!lesson_requests_requester_id_fkey (
         id,
         full_name,
-        avatar_url
+        avatar_url,
+        credit_balance
       ),
       teacher:profiles!lesson_requests_teacher_id_fkey (
         id,
         full_name,
-        avatar_url
+        avatar_url,
+        credit_balance
       ),
       skill:skills (
         id,
@@ -82,27 +91,22 @@ const statusLabelKeys: Record<RequestStatus, string> = {
   cancelled: 'requests.statusCancelled',
 }
 
-const statusStyles: Record<RequestStatus, string> = {
-  pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  accepted: 'bg-green-50 text-green-700 border-green-200',
-  rejected: 'bg-red-50 text-red-600 border-red-200',
-  completed: 'bg-purple-50 text-purple-700 border-purple-200',
-  cancelled: 'bg-gray-100 text-gray-600 border-gray-200',
-}
-
-// Dil kodu → toLocaleString locale kodu
-const DATE_LOCALES: Record<string, string> = {
-  az: 'az-AZ',
-  en: 'en-GB',
-  ru: 'ru-RU',
-  tr: 'tr-TR',
+// Status → çip sinifi (HƏMİŞƏ mətnlə birlikdə — rəng yalnız daşıyıcıdır)
+const statusChipClass: Record<RequestStatus, string> = {
+  pending: 'of-chip of-chip-warning',
+  accepted: 'of-chip of-chip-info',
+  rejected: 'of-chip of-chip-danger',
+  completed: 'of-chip of-chip-success',
+  cancelled: 'of-chip of-chip-danger',
 }
 
 function Requests() {
   const { user } = useAuth()
   const { t, i18n } = useTranslation()
+  const { balance } = useCredits()
 
-  const dateLocale = DATE_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
+  const lang = i18n.resolvedLanguage ?? 'az'
+  const relLocale = TIME_LOCALES[lang] ?? 'az-AZ'
 
   const [requests, setRequests] = useState<LessonRequest[]>([])
   const [activeTab, setActiveTab] = useState<'incoming' | 'outgoing'>(
@@ -242,80 +246,99 @@ function Requests() {
   // Credits are transferred only after the full lesson duration has elapsed,
   // never by manual user action. See SECURITY-AUDIT-REPORT.md for details.
 
-  function formatDate(value: string | null) {
-    if (!value) return t('requests.dateNotSet')
-
-    return new Date(value).toLocaleString(dateLocale, {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
-
   function getPerson(request: LessonRequest) {
     return activeTab === 'incoming'
       ? request.requester
       : request.teacher
   }
 
-  return (
-    <main className="min-h-screen bg-white px-4 py-8 text-[#291078] sm:py-12">
-      <div className="mx-auto max-w-[1000px]">
+  /* Tarix sətri: "14 dekabr 2026 · 14:00–16:00" və s. */
+  function describeSchedule(request: LessonRequest): {
+    date: string
+    time: string
+  } {
+    if (!request.scheduled_at) {
+      return { date: t('requests.dateNotSet'), time: '' }
+    }
+    const start = new Date(request.scheduled_at)
+    return {
+      date: formatDayMonthYear(lang, start),
+      time: formatTimeRange(start, request.duration_hours),
+    }
+  }
 
-        {/* Header */}
-        <div className="text-center">
-          <span className="inline-block rounded-full bg-[#f4e1fb] px-4 py-1.5 text-[10px] font-semibold text-[#8b20d5]">
+  /* Şagirdin balansı seans xərcini ödürmür? (UX xəbərdarlığı) */
+  function balanceTooLow(request: LessonRequest): boolean {
+    const studentBalance =
+      activeTab === 'incoming'
+        ? request.requester?.credit_balance
+        : balance
+    return (
+      studentBalance !== null &&
+      studentBalance !== undefined &&
+      studentBalance < request.duration_hours
+    )
+  }
+
+  return (
+    <main className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
+      <div className="mx-auto max-w-[1200px]">
+
+        {/* Header — sola hizalı */}
+        <header>
+          <span className="of-chip of-chip-info !py-2 !px-4 !text-[13px]">
             {t('requests.eyebrow')}
           </span>
 
-          <h1 className="mt-4 text-3xl font-bold sm:text-4xl">
+          <h1 className="mt-4 text-[40px] font-bold leading-tight">
             {t('requests.title')}
           </h1>
 
-          <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-[#8065a8] sm:text-sm">
+          <p className="mt-2 max-w-2xl text-lg text-[var(--text-secondary)]">
             {t('requests.subtitle')}
           </p>
-        </div>
+        </header>
 
-        {/* Statistics */}
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#ead0f6] bg-[#faf4fd] p-4">
-            <p className="text-[10px] text-[#8065a8]">{t('requests.statIncoming')}</p>
-            <p className="mt-2 text-2xl font-bold text-[#861bd2]">
+        {/* Sayğac kartları */}
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
+          <div className="flex h-[112px] flex-col justify-center gap-1 rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-soft)] p-5">
+            <p className="text-sm font-medium text-[var(--text-secondary)]">
+              {t('requests.statIncoming')}
+            </p>
+            <p className="text-[32px] font-bold leading-tight text-[var(--primary)]">
               {incomingRequests.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#ead0f6] bg-[#faf4fd] p-4">
-            <p className="text-[10px] text-[#8065a8]">{t('requests.statOutgoing')}</p>
-            <p className="mt-2 text-2xl font-bold text-[#861bd2]">
+          <div className="flex h-[112px] flex-col justify-center gap-1 rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-soft)] p-5">
+            <p className="text-sm font-medium text-[var(--text-secondary)]">
+              {t('requests.statOutgoing')}
+            </p>
+            <p className="text-[32px] font-bold leading-tight text-[var(--primary)]">
               {outgoingRequests.length}
             </p>
           </div>
 
-          <div className="col-span-2 rounded-2xl border border-[#ead0f6] bg-[#faf4fd] p-4 sm:col-span-1">
-            <p className="text-[10px] text-[#8065a8]">{t('requests.statPending')}</p>
-            <p className="mt-2 text-2xl font-bold text-[#861bd2]">
+          <div className="flex h-[112px] flex-col justify-center gap-1 rounded-2xl border-2 border-[var(--border)] bg-[var(--warning-bg)] p-5">
+            <p className="text-sm font-medium text-[var(--text-secondary)]">
+              {t('requests.statPending')}
+            </p>
+            <p className="text-[32px] font-bold leading-tight text-[var(--warning-text)]">
               {requests.filter(r => r.status === 'pending').length}
             </p>
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="mt-8 flex gap-2 rounded-xl bg-[#f8effd] p-1.5">
+        {/* Tablar */}
+        <div className="of-tabs mt-8">
           <button
             onClick={() => {
               setActiveTab('incoming')
               setActionError('')
               setSuccessMessage('')
             }}
-            className={`flex-1 rounded-lg px-3 py-3 text-xs font-semibold transition ${
-              activeTab === 'incoming'
-                ? 'bg-white text-[#861bd2] shadow-sm'
-                : 'text-[#8065a8] hover:text-[#861bd2]'
-            }`}
+            aria-pressed={activeTab === 'incoming'}
+            className={`of-tab ${activeTab === 'incoming' ? 'of-tab-active' : ''}`}
           >
             {t('requests.tabIncoming')} ({incomingRequests.length})
           </button>
@@ -326,179 +349,185 @@ function Requests() {
               setActionError('')
               setSuccessMessage('')
             }}
-            className={`flex-1 rounded-lg px-3 py-3 text-xs font-semibold transition ${
-              activeTab === 'outgoing'
-                ? 'bg-white text-[#861bd2] shadow-sm'
-                : 'text-[#8065a8] hover:text-[#861bd2]'
-            }`}
+            aria-pressed={activeTab === 'outgoing'}
+            className={`of-tab ${activeTab === 'outgoing' ? 'of-tab-active' : ''}`}
           >
             {t('requests.tabOutgoing')} ({outgoingRequests.length})
           </button>
         </div>
 
-        {/* Messages */}
+        {/* Mesajlar */}
         {successMessage && (
-          <div className="mt-5 rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-700">
+          <div className="of-chip of-chip-success mt-5 w-full justify-start !rounded-xl !text-sm">
             ✓ {successMessage}
           </div>
         )}
 
         {actionError && (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-600">
+          <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
             {actionError}
           </div>
         )}
 
-        {/* Request list */}
+        {/* Sorğu siyahısı */}
         <section className="mt-6">
           {loading ? (
-            <div className="py-16 text-center text-sm text-[#8065a8]">
+            <div className="of-soft rounded-2xl border-2 border-[var(--border)] py-16 text-center text-sm text-[var(--text-secondary)]">
               {t('requests.loading')}
             </div>
           ) : pageError ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-center text-xs text-red-600">
+            <div className="of-chip of-chip-danger mt-5 w-full justify-start !rounded-xl !text-sm">
               {t('requests.loadFailed', { message: pageError })}
             </div>
           ) : visibleRequests.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#e6c8f2] bg-[#fcf8fe] px-5 py-16 text-center">
-              <div className="text-3xl">✉</div>
+            /* Boş hal — qarğa illüstrasiyası ilə */
+            <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-[var(--border)] px-6 py-12 text-center">
+              <CrowAvatar size={72} />
 
-              <h2 className="mt-4 text-base font-bold">
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">
                 {t('requests.emptyTitle')}
               </h2>
 
-              <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-[#8065a8]">
+              <p className="max-w-sm text-sm leading-5 text-[var(--text-secondary)]">
                 {activeTab === 'incoming'
                   ? t('requests.emptyIncoming')
                   : t('requests.emptyOutgoing')}
               </p>
+
+              <Link
+                to="/skills"
+                className="of-btn of-btn-primary mt-3 h-11 px-6 text-sm"
+              >
+                {t('requests.emptyAction')}
+              </Link>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="flex flex-col gap-4">
               {visibleRequests.map(request => {
                 const person = getPerson(request)
                 const isPending = request.status === 'pending'
                 const isAccepted = request.status === 'accepted'
                 const isProcessing = processingId === request.id
+                const schedule = describeSchedule(request)
+                const lowBalance = isPending && balanceTooLow(request)
+
+                /* Kredit təsiri — minus işarəsi YOX, ↑/↓ qaydası */
+                const creditText =
+                  activeTab === 'incoming'
+                    ? t('requests.creditEarned', { count: request.duration_hours })
+                    : t('requests.creditSpent', { count: request.duration_hours })
+                const creditClass =
+                  activeTab === 'incoming'
+                    ? 'text-[var(--success-text)]'
+                    : 'text-[var(--text-primary)]'
 
                 return (
                   <article
                     key={request.id}
-                    className="rounded-2xl border border-[#ead0f6] bg-white p-5 shadow-sm transition hover:shadow-md sm:p-6"
+                    className="of-card flex flex-col gap-4 p-6"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <span className="rounded-full bg-[#f4e1fb] px-3 py-1 text-[9px] font-semibold text-[#8b20d5]">
-                          {request.skill?.category ?? t('requests.skill')}
+                    {/* Üst sətir: status çipi + vaxt | kredit təsiri */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className={statusChipClass[request.status]}>
+                          {t(statusLabelKeys[request.status])}
                         </span>
-
-                        <h2 className="mt-3 text-lg font-bold">
-                          {request.skill?.name ?? t('requests.lesson')}
-                        </h2>
+                        <span className="text-[13px] text-[var(--text-secondary)]">
+                          {formatRelativeTime(request.created_at, relLocale)}
+                        </span>
                       </div>
 
-                      <span
-                        className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold ${
-                          statusStyles[request.status]
-                        }`}
-                      >
-                        {t(statusLabelKeys[request.status])}
+                      <span className={`text-sm font-medium ${creditClass}`}>
+                        {creditText}
                       </span>
                     </div>
 
-                    {/* Person */}
-                    <div className="mt-5 flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f0dcfa] text-sm font-bold text-[#861bd2]">
-                        {person?.avatar_url ? (
-                          <img
-                            src={person.avatar_url}
-                            alt=""
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          (person?.full_name || '?')
-                            .charAt(0)
-                            .toUpperCase()
-                        )}
-                      </div>
+                    {/* Başlıq — bacarıq adı */}
+                    <h2 className="text-[22px] font-bold leading-tight text-[var(--text-primary)]">
+                      {request.skill?.name ?? t('requests.lesson')}
+                    </h2>
 
-                      <div>
-                        <p className="text-xs font-semibold">
+                    {/* Məlumat sətri */}
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--text-secondary)]">
+                      <span className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--primary)] text-xs font-bold text-[var(--primary-contrast)]">
+                          {person?.avatar_url ? (
+                            <img
+                              src={person.avatar_url}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            (person?.full_name || '?')
+                              .charAt(0)
+                              .toUpperCase()
+                          )}
+                        </span>
+                        <span className="font-medium text-[var(--text-primary)]">
                           {person?.full_name || t('requests.user')}
-                        </p>
+                        </span>
+                      </span>
 
-                        <p className="mt-1 text-[10px] text-[#8065a8]">
-                          {activeTab === 'incoming'
-                            ? t('requests.wantsToLearn')
-                            : t('requests.yourTeacher')}
-                        </p>
-                      </div>
+                      {schedule.date && (
+                        <span>{schedule.date}</span>
+                      )}
+
+                      {schedule.time && (
+                        <span>{schedule.time}</span>
+                      )}
+
+                      <span>
+                        {t('requests.hoursCount', { count: request.duration_hours })}
+                      </span>
                     </div>
 
-                    {/* Details */}
-                    <div className="mt-5 grid grid-cols-1 gap-3 rounded-xl bg-[#faf4fd] p-4 sm:grid-cols-2">
-                      <div>
-                        <p className="text-[10px] text-[#8065a8]">
-                          {t('requests.durationLabel')}
-                        </p>
-                        <p className="mt-1 text-xs font-semibold">
-                          {t('requests.hoursCount', { count: request.duration_hours })}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-[10px] text-[#8065a8]">
-                          {t('requests.creditLabel')}
-                        </p>
-                        <p className="mt-1 text-xs font-semibold">
-                          {t('requests.creditsCount', { count: request.duration_hours })}
-                        </p>
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <p className="text-[10px] text-[#8065a8]">
-                          {t('requests.whenLabel')}
-                        </p>
-                        <p className="mt-1 text-xs font-semibold">
-                          {formatDate(request.scheduled_at)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Message */}
+                    {/* Mesaj qutusu */}
                     {request.message && (
-                      <div className="mt-4 rounded-xl border border-[#f0e2f7] p-4">
-                        <p className="text-[10px] font-semibold text-[#8065a8]">
+                      <div className="rounded-xl bg-[var(--bg-soft)] px-4 py-3">
+                        <span className="mb-1 block text-[13px] font-medium text-[var(--text-secondary)]">
                           {t('requests.messageLabel')}
-                        </p>
-                        <p className="mt-2 text-xs leading-5 text-[#604c85]">
+                        </span>
+                        <p className="text-sm leading-5 text-[var(--text-primary)]">
                           {request.message}
                         </p>
                       </div>
                     )}
 
-                    <div className="mt-4 text-[10px] text-[#a18bb8]">
-                      {t('requests.sentAt', { date: formatDate(request.created_at) })}
-                    </div>
+                    {/* Balans xəbərdarlığı — təsdiq bağlanır */}
+                    {lowBalance && (
+                      <div
+                        role="alert"
+                        className="rounded-xl bg-[var(--warning-bg)] px-4 py-3 text-sm font-medium text-[var(--warning-text)]"
+                      >
+                        {t('requests.balanceShort', {
+                          count: request.duration_hours,
+                        })}
+                      </div>
+                    )}
 
-                    {/* Actions */}
-                    <div className="mt-5 flex flex-wrap gap-2">
+                    {/* Düymələr — sağa hizalı */}
+                    <div className="flex flex-wrap justify-end gap-3">
                       {activeTab === 'incoming' && isPending && (
                         <>
                           <button
                             disabled={processingId !== null}
-                            onClick={() => handleRespond(request.id, true)}
-                            className="flex-1 rounded-xl bg-[#861bd2] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#7015b5] disabled:opacity-50"
+                            onClick={() => handleRespond(request.id, false)}
+                            className="of-btn of-btn-outline-danger h-10 px-5 text-sm"
                           >
-                            {isProcessing ? t('requests.wait') : t('requests.accept')}
+                            {t('requests.reject')}
                           </button>
 
                           <button
-                            disabled={processingId !== null}
-                            onClick={() => handleRespond(request.id, false)}
-                            className="flex-1 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+                            disabled={processingId !== null || lowBalance}
+                            onClick={() => handleRespond(request.id, true)}
+                            title={
+                              lowBalance
+                                ? t('requests.balanceShort', { count: request.duration_hours })
+                                : undefined
+                            }
+                            className="of-btn of-btn-primary h-10 px-5 text-sm"
                           >
-                            {t('requests.reject')}
+                            {isProcessing ? t('requests.wait') : t('requests.confirm')}
                           </button>
                         </>
                       )}
@@ -506,17 +535,27 @@ function Requests() {
                       {activeTab === 'incoming' && isAccepted && (
                         <Link
                           to={`/lessons/${request.id}/room`}
-                          className="flex-1 rounded-xl bg-[#861bd2] px-4 py-3 text-center text-xs font-semibold text-white transition hover:bg-[#7015b5] disabled:opacity-50"
+                          className="of-btn of-btn-primary h-10 px-5 text-sm"
                         >
                           {t('liveLesson.join')}
                         </Link>
                       )}
 
-                      {(isPending || isAccepted) && (
+                      {(isPending || isAccepted) && activeTab === 'outgoing' && (
                         <button
                           disabled={processingId !== null}
                           onClick={() => handleCancel(request.id)}
-                          className="rounded-xl border border-[#e8b9f7] px-4 py-3 text-xs font-semibold text-[#8065a8] transition hover:bg-[#faf4fd] disabled:opacity-50"
+                          className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+                        >
+                          {t('requests.cancelRequest')}
+                        </button>
+                      )}
+
+                      {(isPending || isAccepted) && activeTab === 'incoming' && isAccepted && (
+                        <button
+                          disabled={processingId !== null}
+                          onClick={() => handleCancel(request.id)}
+                          className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
                         >
                           {t('requests.cancelBtn')}
                         </button>
@@ -529,12 +568,10 @@ function Requests() {
           )}
         </section>
 
-        {/* Footer note */}
-        <div className="mt-8 rounded-xl border border-[#ead0f6] bg-[#faf4fd] p-4">
-          <p className="text-[10px] leading-5 text-[#8065a8]">
-            <strong className="text-[#861bd2]">{t('requests.noteLabel')}</strong>{' '}
-            {t('requests.noteText')}
-          </p>
+        {/* Qeyd */}
+        <div className="of-soft mt-8 rounded-2xl border-2 border-[var(--border)] p-4 text-sm leading-6 text-[var(--text-secondary)]">
+          <strong className="text-[var(--primary)]">{t('requests.noteLabel')}</strong>{' '}
+          {t('requests.noteText')}
         </div>
       </div>
     </main>

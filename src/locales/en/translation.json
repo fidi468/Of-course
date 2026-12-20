@@ -385,7 +385,7 @@
     "emptyIncoming": "New lesson requests sent to you will appear here.",
     "emptyOutgoing": "Lesson requests you have sent will appear here.",
     "statusPending": "Pending",
-    "statusAccepted": "Accepted",
+    "statusAccepted": "Confirmed",
     "statusRejected": "Rejected",
     "statusCompleted": "Completed",
     "statusCancelled": "Cancelled",
@@ -416,7 +416,13 @@
     "noteLabel": "Note:",
     "noteText": "Credits are transferred between participants when the teacher completes the lesson, not when the request is sent.",
     "unexpected": "An unexpected error occurred. Try again.",
-    "statusPending_review": "Under review (admin check)"
+    "statusPending_review": "Under review (admin check)",
+    "confirm": "Confirm",
+    "cancelRequest": "Cancel request",
+    "creditEarned": "↑ {{count}} credits earned",
+    "creditSpent": "↓ {{count}} credits spent",
+    "balanceShort": "Your balance is not enough. This session requires {{count}} credits.",
+    "emptyAction": "Browse skills"
   },
   "sessions": {
     "title": "My sessions",
@@ -491,7 +497,29 @@
       "reviewed": "Review submitted",
       "notReviewed": "No review yet",
       "noCredits": "No credit transactions"
-    }
+    },
+    "findSkill": "Find a new skill",
+    "viewInCalendar": "View in calendar",
+    "meetingLink": "Meeting link",
+    "copyLink": "Copy link",
+    "copied": "Copied ✓",
+    "addToCalendar": "Add to calendar",
+    "joinWhenReady": "Activates when the session starts",
+    "completeSession": "Complete session",
+    "rate": "Rate",
+    "nextSession": "Next session",
+    "startsInDays": "Starts in {{count}} days",
+    "startsSoon": "Starting soon",
+    "nextNone": "No upcoming session yet",
+    "thisMonth": "This month",
+    "monthCompleted": "Completed sessions",
+    "monthTaught": "Hours taught",
+    "monthLearned": "Hours learned",
+    "rulesTitle": "Session rules",
+    "rule1": "A session lasts at least 1 hour",
+    "rule2": "Sessions are held one-on-one",
+    "rule3": "Credits transfer only after both parties complete the session",
+    "rule4": "Balance cannot go negative"
   },
   "skillModals": {
     "addButton": "+ Add a skill",
@@ -585,7 +613,8 @@
     "materials": "Materials",
     "confirmAttendance": "Confirm attendance",
     "attendanceConfirmed": "Attendance confirmed",
-    "otherConfirmed": "The other side confirmed too"
+    "otherConfirmed": "The other side confirmed too",
+    "joinShort": "Join meeting"
   },
   "admin": {
     "title": "Admin Panel",
@@ -683,7 +712,7 @@
   },
   "calendar": {
     "title": "Calendar",
-    "subtitle": "Track your lessons on a weekly calendar — never miss one!",
+    "subtitle": "Track your lessons and never miss one.",
     "nextLesson": "Next lesson",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
@@ -712,7 +741,8 @@
       "month": "Month"
     },
     "emptyDay": "No lessons are scheduled for this day.",
-    "monthHint": "Click a day to open the detailed day view."
+    "monthHint": "Click a day to open the detailed day view.",
+    "details": "Session details"
   },
   "legal": {
     "termsTitle": "Terms of Service",

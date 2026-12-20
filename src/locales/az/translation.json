@@ -385,9 +385,9 @@
     "emptyIncoming": "Sənə yeni dərs müraciəti göndərildikdə burada görünəcək.",
     "emptyOutgoing": "Göndərdiyin dərs müraciətləri burada görünəcək.",
     "statusPending": "Gözləyir",
-    "statusAccepted": "Qəbul edilib",
+    "statusAccepted": "Təsdiqlənib",
     "statusRejected": "Rədd edilib",
-    "statusCompleted": "Tamamlanıb",
+    "statusCompleted": "Tamamlandı",
     "statusCancelled": "Ləğv edilib",
     "skill": "Bacarıq",
     "lesson": "Dərs",
@@ -416,7 +416,13 @@
     "noteLabel": "Qeyd:",
     "noteText": "Kreditlər sorğu göndərildikdə deyil, müəllim dərsi tamamladıqda iştirakçıların balansları arasında köçürülür.",
     "unexpected": "Gözlənilməz xəta baş verdi. Yenidən cəhd et.",
-    "statusPending_review": "Yoxlamada (admin baxır)"
+    "statusPending_review": "Yoxlamada (admin baxır)",
+    "confirm": "Təsdiqlə",
+    "cancelRequest": "Sorğunu ləğv et",
+    "creditEarned": "↑ {{count}} kredit qazanıldı",
+    "creditSpent": "↓ {{count}} kredit xərcləndi",
+    "balanceShort": "Balansın kifayət etmir. Bu seans üçün {{count}} kredit lazımdır.",
+    "emptyAction": "Bacarıqlara bax"
   },
   "sessions": {
     "title": "Seanslarım",
@@ -425,7 +431,7 @@
     "scheduledTitle": "Planlaşdırılan seanslar",
     "completedTitle": "Tamamlanan seanslar",
     "badgeScheduled": "Planlaşdırılıb",
-    "badgeCompleted": "Tamamlanıb",
+    "badgeCompleted": "Tamamlandı",
     "roleTeacher": "Müəllim",
     "roleStudent": "Şagird",
     "session": "Seans",
@@ -468,7 +474,7 @@
         "other": "Digər"
       }
     },
-    "tabSessions": "Sessiyalar",
+    "tabSessions": "Seanslar",
     "tabHistory": "Tarixçə",
     "materials": "Materiallar",
     "attendance": {
@@ -491,7 +497,29 @@
       "reviewed": "Rəy yazılıb",
       "notReviewed": "Rəy yazılmayıb",
       "noCredits": "Kredit əməliyyatı yoxdur"
-    }
+    },
+    "findSkill": "Yeni bacarıq tap",
+    "viewInCalendar": "Təqvimdə bax",
+    "meetingLink": "Görüş linki",
+    "copyLink": "Linki kopyala",
+    "copied": "Kopyalandı ✓",
+    "addToCalendar": "Kalendara əlavə et",
+    "joinWhenReady": "Seans vaxtı gələndə aktiv olacaq",
+    "completeSession": "Seansı tamamla",
+    "rate": "Qiymətləndir",
+    "nextSession": "Növbəti seans",
+    "startsInDays": "Başlamağa {{count}} gün qalıb",
+    "startsSoon": "Tezliklə başlayır",
+    "nextNone": "Hələ növbəti seans yoxdur",
+    "thisMonth": "Bu ay",
+    "monthCompleted": "Tamamlanan seans",
+    "monthTaught": "Öyrətdiyin saat",
+    "monthLearned": "Öyrəndiyin saat",
+    "rulesTitle": "Seans qaydaları",
+    "rule1": "Seans ən azı 1 saat davam edir",
+    "rule2": "Seans 1-ə-1 formatda keçirilir",
+    "rule3": "Kredit hər iki tərəf seansı tamamlayandan sonra köçürülür",
+    "rule4": "Balans mənfi ola bilməz"
   },
   "skillModals": {
     "addButton": "+ Bacarıq əlavə et",
@@ -585,7 +613,8 @@
     "materials": "Materiallar",
     "confirmAttendance": "İştirakı təsdiqlə",
     "attendanceConfirmed": "İştirak təsdiqləndi",
-    "otherConfirmed": "Digər tərəf də təsdiq edib"
+    "otherConfirmed": "Digər tərəf də təsdiq edib",
+    "joinShort": "Görüşə qoşul"
   },
   "admin": {
     "title": "Admin Panel",
@@ -683,13 +712,13 @@
   },
   "calendar": {
     "title": "Təqvim",
-    "subtitle": "Dərslərini həftəlik təqvimdə izlə, unutma!",
+    "subtitle": "Dərslərini izlə və unutma.",
     "nextLesson": "Növbəti dərs",
     "prevWeek": "Əvvəlki həftə",
     "nextWeek": "Növbəti həftə",
     "thisWeek": "Bu həftəyə qayıt",
     "legendPlanned": "Planlaşdırılıb",
-    "legendCompleted": "Tamamlanıb",
+    "legendCompleted": "Tamamlandı",
     "empty": "Hələ təqvimdə dərs yoxdur. Bacarıq axtarıb ilk dərsini planlaşdır!",
     "when": "Vaxt",
     "yourRole": "Rolun",
@@ -701,7 +730,7 @@
       "1": "Ç.a",
       "2": "Çər",
       "3": "C.a",
-      "4": "C.m",
+      "4": "Cümə",
       "5": "Şən",
       "6": "Baz"
     },
@@ -712,7 +741,8 @@
       "month": "Ay"
     },
     "emptyDay": "Bu gün üçün planlaşdırılmış dərs yoxdur.",
-    "monthHint": "Günə klikləyərək ətraflı gün görünüşünə keçin."
+    "monthHint": "Günə klikləyərək ətraflı gün görünüşünə keçin.",
+    "details": "Seans haqqında"
   },
   "legal": {
     "termsTitle": "İstifadə şərtləri",
@@ -914,7 +944,9 @@
       "order": "Seansı necə sifariş edim?",
       "addSkill": "Bacarığı necə əlavə edim?",
       "balance": "Balansım niyə azalıb?"
-    }
+    },
+    "faq.q6Action": "Seanslara keç",
+    "faq.q7Action": "Seanslara keç"
   },
   "availCal": {
     "prevMonth": "Əvvəlki ay",
