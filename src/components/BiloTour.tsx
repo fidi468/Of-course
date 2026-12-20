@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { BiloFace } from './Bilo'
 import { setOverlayOpen } from '../lib/overlayBus'
@@ -93,6 +94,7 @@ type BiloTourProps = {
 export default function BiloTour({ enabled = true }: BiloTourProps) {
   const { t } = useTranslation()
   const { user, loading: authLoading } = useAuth()
+  const location = useLocation()
 
   const [active, setActive] = useState(false)
   const [stepIndex, setStepIndex] = useState(0)
@@ -119,8 +121,14 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
   // Avtomatik başlanğıc: birinci açılış, 1.2s sonra (auth yüklənibsə).
   // `enabled` = yalnız heç bir yuxarı prioritetli modal (hüquqi razılıq /
   // cookie banner) açıq deyilsə — modallar ardıcıl göstərilir (UX #2).
+  // AUT/AVTORİZASİYA səhifələrində tur AVTOMATİK başlamır: login/qeydiyyat
+  // formasını örtməsin (canlı saytda aşkarlanan bug).
+  const isAuthPage = /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(
+    location.pathname
+  )
+
   useEffect(() => {
-    if (authLoading || !enabled) return
+    if (authLoading || !enabled || isAuthPage) return
     if (tourAlreadyDone()) return
 
     const timer = window.setTimeout(() => {
@@ -128,7 +136,7 @@ export default function BiloTour({ enabled = true }: BiloTourProps) {
     }, 1200)
 
     return () => window.clearTimeout(timer)
-  }, [authLoading, enabled, start])
+  }, [authLoading, enabled, isAuthPage, location.pathname, start])
 
   // Bilo panelindən yenidən başlatma
   useEffect(() => {
