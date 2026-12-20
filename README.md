@@ -94,15 +94,18 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **37** | **37_consent_documents.sql** | **Sənəd başına versiyalı razılıqlar + dərs otağı təsdiqi + cookie razılıq qeydləri + qeydiyyat trigger-i (YENİ)** |
 | **38** | **38_pdf_materials.sql** | **PDF materiallar: kind='pdf', fayl sütunları + CHECK-lər, private lesson-files bucket + storage RLS (YENİ)** |
 | **39** | **39_user_feedback.sql** | **Platforma rəyləri: user_feedback (1 istifadəçi=1 rəy), feedback_reports, admin moderasiyası + audit, anon üçün profiles icazəsi (YENİ)** |
+| **40** | **40_disable_phone_gates.sql** | **Telefon OTP qapılarının MÜVƏQQƏTİ ləğvi: lesson_requests RLS (09), respond_to_request (09), set_user_plan (22); user_phones və RPC-lər QALIR — geri qaytarmaq asan (YENİ)** |
 
 ## Deploy
 
 Render statik hostingdən istifadə edir (`npm run build` → `dist/`). SPA deep-link fallback üçün `public/_redirects` və `public/404.html` hazırdır — `/admin`, `/login` kimi birbaşa ünvanlar işləyir. `main` branch-ə push Render-də avtomatik deploy edir.
 
-**MİQRASİYA 35 XƏBƏRDARLIĞI:** `35_phone_verification.sql` tətbiq edildikdən sonra
-telefon təsdiqi olmayan istifadəçilər (mövcud istifadəçilər də daxil) dərs sorğusu
-yarada/qəbul edə və kredit/abunəlik əməliyyatı apara bilmir. Deploy-dan ƏVVƏL
-SMS provayderi konfiqurasiya edin: `docs/configuration-guide.md`.
+**TELEFON OTP — MÜVƏQQƏTİ LƏĞV EDİLDİ (miqrasiya 40):** İstifadəçi təlimatı ilə
+SMS provayderi konfiqurasiya olunmadığı üçün telefon OTP qapıları `40_disable_phone_gates.sql`
+vasitəsilə ləğv edilib — dərs və kredit əməliyyatları artıq telefon təsdiyi tələb etmir.
+`user_phones` cədvəli, `phone_is_verified`, `save_verified_phone` və admin RPC-ləri saxlanılıb.
+Yenidən aktivləşdirmək üçün: miqrasiya 35-in 4a/4b/4c bölmələrini təkrar işlət + frontend-də
+telefon UI-ni geri qaytar (git revert). Konfiqurasiya təlimatı: `docs/configuration-guide.md`.
 
 ## Layihə sənədləri
 
