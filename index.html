@@ -17,23 +17,42 @@
     <!--
       Tema-init: tətbiq render olunmadan ƏVVƏL <html data-theme="..."> qoyulur
       (FOUC / "tema fırlanması" qarşısını alır).
-      Ardıcıllıq: localStorage('theme') → OS seçimi (prefers-color-scheme) → aydın.
+      Ardıcıllıq (useTheme.ts ilə EYNİDİR):
+        1) funksional kukilərə razılıq varsa → localStorage('theme')
+        2) sessiya-yaddaşı → sessionStorage('ofcourse-theme')
+           (razılıq verməyən istifadəçidə də yeniləmədən sonra tema qorunur)
+        3) OS seçimi (prefers-color-scheme) → aydın
     -->
     <script>
       ;(function () {
+        var theme = 'light'
         try {
-          var saved = localStorage.getItem('theme')
-          var theme =
-            saved === 'dark' || saved === 'light'
-              ? saved
-              : window.matchMedia &&
-                window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
-          document.documentElement.dataset.theme = theme
+          var functional = false
+          try {
+            var consentRaw = localStorage.getItem('ofcourse-cookie-consent')
+            if (consentRaw) {
+              functional = !!(
+                (JSON.parse(consentRaw).categories || {}).functional
+              )
+            }
+          } catch (e) {}
+          if (functional) {
+            var saved = localStorage.getItem('theme')
+            if (saved === 'dark' || saved === 'light') theme = saved
+          }
+          if (theme === 'light') {
+            var sess = sessionStorage.getItem('ofcourse-theme')
+            if (sess === 'dark' || sess === 'light') theme = sess
+          }
+          if (theme === 'light' && window.matchMedia) {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+          }
         } catch (e) {
-          document.documentElement.dataset.theme = 'light'
+          theme = 'light'
         }
+        document.documentElement.dataset.theme = theme
       })()
     </script>
   </head>

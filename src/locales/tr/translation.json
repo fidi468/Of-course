@@ -77,7 +77,9 @@
     "sideTitle": "Zaman en değerli para birimindir.",
     "sideDescription": "Para yerine zaman kredisiyle birbirinize beceri öğretin.",
     "gift": "Kayıt olduğunda 3 saat başlangıç kredisi hediye",
-    "error": "Giriş yapılamadı. Bilgilerini kontrol edip tekrar dene."
+    "error": "Giriş yapılamadı. Bilgilerini kontrol edip tekrar dene.",
+    "verifyTitle": "E-posta doğrulama",
+    "verifySubtitle": "Hesabın henüz doğrulanmamış. Kayıt e-postasındaki 6 haneli kodu gir — hesabın anında doğrulanır."
   },
   "register": {
     "title": "Hesap oluştur",
@@ -99,7 +101,16 @@
     "captchaRequired": "CAPTCHA doğrulanmadı",
     "captchaFailed": "CAPTCHA doğrulaması başarısız",
     "termsRequired": "Kaydı tamamlamak için Kullanım Koşulları ve Gizlilik Politikasını kabul etmelisin.",
-    "termsAccepted": "kabul ediyorum ve 13 yaşından büyük olduğumu onaylıyorum."
+    "termsAccepted": "kabul ediyorum ve 13 yaşından büyük olduğumu onaylıyorum.",
+    "codeTitle": "E-postanı doğrula",
+    "codeSubtitle": "{{email}} adresine 6 haneli doğrulama kodu gönderdik. Kodu aşağıya yaz.",
+    "codeLabel": "E-postadaki kod",
+    "codeVerify": "Doğrula ve giriş yap",
+    "codeVerifying": "Doğrulanıyor...",
+    "codeResend": "Yeni kod gönder",
+    "codeResent": "Yeni kod gönderildi! E-postanı (spam klasörünü de) kontrol et.",
+    "wrongEmail": "E-posta adresi yanlış mı?",
+    "codeBackToForm": "Geri dön ve düzelt"
   },
   "forgot": {
     "title": "Şifreni mi unuttun?",
@@ -591,14 +602,14 @@
   "errors": {
     "rateLimit": "E-posta gönderme limiti doldu — başlangıç posta servisi saatte yalnızca 2 e-posta gönderebilir. Lütfen yaklaşık 1 saat sonra tekrar dene.",
     "invalidCredentials": "E-posta veya şifre yanlış.",
-    "emailNotConfirmed": "E-posta adresin henüz onaylanmadı. Gelen kutunu kontrol et ve onay bağlantısına tıkla.",
+    "emailNotConfirmed": "E-posta adresin henüz doğrulanmamış. Kayıt e-postasındaki 6 haneli kodu aşağıya yaz — hesabın anında doğrulanır.",
     "alreadyRegistered": "Bu e-posta adresi zaten kayıtlı. Lütfen giriş yap.",
     "weakPassword": "Şifre çok zayıf. Daha uzun ve karmaşık bir şifre seç.",
     "invalidEmail": "Geçersiz e-posta adresi.",
     "invalidOtp": "Kod yanlış veya süresi geçmiş. Yeni kod iste.",
     "network": "Ağ hatası. İnternet bağlantını kontrol et ve tekrar dene.",
     "generic": "İşlem sırasında bir hata oluştu. Lütfen tekrar dene.",
-    "cooldown": "Yeni link istemeden önce {{seconds}} sn bekle."
+    "cooldown": "Yeni kod istemeden önce {{seconds}} saniye bekle."
   },
   "liveLesson": {
     "join": "Video derse katıl",

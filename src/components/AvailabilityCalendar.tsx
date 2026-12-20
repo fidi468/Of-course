@@ -119,10 +119,17 @@ export default function AvailabilityCalendar({
     void start()
   }, [loadAvailability, loadBusy])
 
-  // Realtime: müsaitlik dərhal; məşğul saatlar üçün dövri yeniləmə
+  // Realtime: müsaitlik dərhal; məşğul saatlar üçün dövri yeniləmə.
+  // Kanal adı hər mount-da təkrarsız — eyni adlı kanal subscribe-dən sonra
+  // `.on()` ilə genişləndirilirsə "cannot add postgres_changes callbacks
+  // after subscribe()" xətası bütün app-i çökdirir. Qurulum try/catch-də —
+  // realtime heç vaxt UI-ni çökdürmür.
   useEffect(() => {
-    const channel = supabase
-      .channel(`avail-cal-${teacherId}`)
+    let channel: ReturnType<typeof supabase.channel> | null = null
+
+    try {
+      channel = supabase
+      .channel(`avail-cal-${teacherId}-${Math.random().toString(36).slice(2, 8)}`)
       .on(
         'postgres_changes',
         {
@@ -134,9 +141,12 @@ export default function AvailabilityCalendar({
         () => void loadAvailability()
       )
       .subscribe()
+    } catch (err) {
+      console.warn('availability realtime setup:', err)
+    }
 
     return () => {
-      void supabase.removeChannel(channel)
+      if (channel) void supabase.removeChannel(channel)
     }
   }, [teacherId, loadAvailability])
 

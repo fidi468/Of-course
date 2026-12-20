@@ -15,7 +15,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from './useAuth'
 import { useTranslation } from 'react-i18next'
-import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
+import type { RealtimePostgresChangesPayload, RealtimeChannel } from '@supabase/supabase-js'
 import {
   fetchNotifications,
   markAllNotificationsRead,
@@ -96,13 +96,28 @@ export function useNotifications() {
     }
   }, [user, applyResult])
 
-  // Realtime abunəlik — yalnız ÖZ bildirişlərinin INSERT hadisələri
+  // Realtime abunəlik — yalnız ÖZ bildirişlərinin INSERT hadisələri.
+  // Kanal adı hər effect-da təkrarsız random suffiks ilə qurulur:
+  // NotificationBell (navbar) + Notifications səhifəsi EYNİ anda hər ikisi
+  // abunə olur — eyni adlı kanalı subscribe-dən SONRA `.on()` ilə
+  // genişləndirmək cəhdi "cannot add postgres_changes callbacks after
+  // subscribe()" xətası ilə BÜTÜN app-in çökməsinə səbəb olurdu
+  // (/notifications boş qalırdı). StrictMode çift-mountunda da toqquşmur.
+
   useEffect(() => {
     if (!user) return
 
     const userId = user.id
-    const channel = supabase
-      .channel(`notifications-${userId}`)
+    const channelName = `notifications-${userId}-${Math.random().toString(36).slice(2, 9)}`
+
+    // Qoruyucu: realtime qurulumu heç vaxt UI-ni çökdürməməlidir —
+    // istənilən gözlənilməz xəta səssizcə deqradasiya olunur (hook-un
+    // "səssiz deqradasiya" prinsipi ilə uyğundur)
+    let channel: RealtimeChannel | null = null
+
+    try {
+      channel = supabase
+      .channel(channelName)
       .on(
         'postgres_changes',
         {
@@ -174,9 +189,13 @@ export function useNotifications() {
           console.warn('notifications realtime:', status)
         }
       })
+    } catch (err) {
+      // Kanal artıq subscribe olunubsa / başqa xəta — app çökmür
+      console.warn('notifications realtime setup:', err)
+    }
 
     return () => {
-      void supabase.removeChannel(channel)
+      if (channel) void supabase.removeChannel(channel)
     }
   }, [user, t])
 

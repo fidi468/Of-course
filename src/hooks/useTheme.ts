@@ -59,6 +59,14 @@ function setThemeInternal(next: Theme) {
   } catch {
     // saxlanmasa belə UI cari sessiyada dəyişir
   }
+  try {
+    // Sessiya-yaddaşına HƏMİŞƏ yaz — funksional kukilərə razı olmayan
+    // istifadəçidə də yeniləmədən SONRA tema qorunur (readStoredTheme bu
+    // açarı razılıqsız da oxuyur). index.html init skripti eyni məntiqə baxır.
+    sessionStorage.setItem(LEGACY_KEY, next)
+  } catch {
+    // sessiya yaddaşı əlçatmazdır — tema yenə cari sessiyada işləyir
+  }
   for (const notify of listeners) notify()
 }
 

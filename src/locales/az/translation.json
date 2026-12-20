@@ -77,7 +77,9 @@
     "sideTitle": "Vaxtın ən dəyərli valyutandır.",
     "sideDescription": "Pul yox, vaxt krediti ilə bir-birinizə bacarıq öyrədin.",
     "gift": "Qeydiyyatda 3 saat başlanğıc krediti hədiyyə",
-    "error": "Daxil olmaq mümkün olmadı. Məlumatları yoxla və yenidən cəhd et."
+    "error": "Daxil olmaq mümkün olmadı. Məlumatları yoxla və yenidən cəhd et.",
+    "verifyTitle": "E-poçt təsdiqi",
+    "verifySubtitle": "Hesabın hələ təsdiqlənməyib. Qeydiyyat e-poçtundakı 6 rəqəmli kodu daxil et — hesabın dərhal təsdiqlənir."
   },
   "register": {
     "title": "Hesab yarat",
@@ -99,7 +101,16 @@
     "captchaRequired": "CAPTCHA təsdiqlənməyib",
     "captchaFailed": "CAPTCHA yoxlaması uğursuz",
     "termsRequired": "Qeydiyyatı tamamlamaq üçün İstifadə Şərtləri və Məxfilik Siyasəti ilə razılaşmalısan.",
-    "termsAccepted": "ilə razıyıram və 13 yaşdan yuxarı olduğumu təsdiqləyirəm."
+    "termsAccepted": "ilə razıyıram və 13 yaşdan yuxarı olduğumu təsdiqləyirəm.",
+    "codeTitle": "E-poçtunu təsdiqlə",
+    "codeSubtitle": "{{email}} ünvanına 6 rəqəmli təsdiq kodu göndərdik. Kodu aşağıdakı sahəyə yaz.",
+    "codeLabel": "E-poçtdakı kod",
+    "codeVerify": "Təsdiqlə və daxil ol",
+    "codeVerifying": "Təsdiqlənir...",
+    "codeResend": "Yeni kod göndər",
+    "codeResent": "Yeni kod göndərildi! E-poçt qutunu (spam qovluğunu da) yoxla.",
+    "wrongEmail": "E-poçt ünvanı səhvdir?",
+    "codeBackToForm": "Geri qayıt və düzəlt"
   },
   "forgot": {
     "title": "Şifrəni unutmusan?",
@@ -591,14 +602,14 @@
   "errors": {
     "rateLimit": "E-poçt göndərmə limiti dolub — pulsuz başlanğıc poçt xidməti saatda cəmi 2 e-poçt göndərə bilir. Zəhmət olmasa təxminən 1 saatdan sonra yenidən cəhd et.",
     "invalidCredentials": "E-poçt və ya şifrə yanlışdır.",
-    "emailNotConfirmed": "E-poçt ünvanın hələ təsdiqlənməyib. Poçt qutunu yoxla və təsdiq linkinə klik et.",
+    "emailNotConfirmed": "E-poçt ünvanın hələ təsdiqlənməyib. Qeydiyyat e-poçtundakı 6 rəqəmli kodu aşağıdakı sahəyə yaz — hesabın dərhal təsdiqlənir.",
     "alreadyRegistered": "Bu e-poçt ünvanı ilə artıq qeydiyyatdan keçilib. Zəhmət olmasa, giriş edin.",
     "weakPassword": "Şifrə çox zəifdir. Daha uzun və mürəkkəb şifrə seç.",
     "invalidEmail": "E-poçt ünvanı yanlışdır.",
     "invalidOtp": "Kod yanlışdır və ya vaxtı keçib. Yeni kod istə.",
     "network": "Şəbəkə xətası. İnternet bağlantısını yoxla və yenidən cəhd et.",
     "generic": "Əməliyyat zamanı xəta baş verdi. Zəhmət olmasa, yenidən cəhd et.",
-    "cooldown": "Yeni link istəməzdən əvvəl {{seconds}} saniyyə gözlə."
+    "cooldown": "Yeni kod istəməzdən əvvəl {{seconds}} saniyə gözlə."
   },
   "liveLesson": {
     "join": "Video dərsə qoşul",

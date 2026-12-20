@@ -77,7 +77,9 @@
     "sideTitle": "Time is your most valuable currency.",
     "sideDescription": "Teach each other skills using time credits, not money.",
     "gift": "Get 3 starter credit hours when you sign up",
-    "error": "Unable to log in. Check your details and try again."
+    "error": "Unable to log in. Check your details and try again.",
+    "verifyTitle": "Email confirmation",
+    "verifySubtitle": "Your account is not confirmed yet. Enter the 6-digit code from the registration email — your account will be confirmed instantly."
   },
   "register": {
     "title": "Create an account",
@@ -99,7 +101,16 @@
     "captchaRequired": "CAPTCHA not verified",
     "captchaFailed": "CAPTCHA verification failed",
     "termsRequired": "To complete registration you must agree to the Terms & Conditions and Privacy Policy.",
-    "termsAccepted": "and confirm that I am 13 or older."
+    "termsAccepted": "and confirm that I am 13 or older.",
+    "codeTitle": "Confirm your email",
+    "codeSubtitle": "We sent a 6-digit confirmation code to {{email}}. Type the code below.",
+    "codeLabel": "Code from email",
+    "codeVerify": "Confirm & sign in",
+    "codeVerifying": "Verifying...",
+    "codeResend": "Send a new code",
+    "codeResent": "A new code has been sent! Check your inbox (and the spam folder).",
+    "wrongEmail": "Wrong email address?",
+    "codeBackToForm": "Go back and fix it"
   },
   "forgot": {
     "title": "Forgot your password?",
@@ -591,14 +602,14 @@
   "errors": {
     "rateLimit": "The email sending limit has been reached — the built-in mail service can only send 2 emails per hour. Please try again in about an hour.",
     "invalidCredentials": "Email or password is incorrect.",
-    "emailNotConfirmed": "Your email is not confirmed yet. Check your inbox and click the confirmation link.",
+    "emailNotConfirmed": "Your email is not confirmed yet. Enter the 6-digit code from the registration email below — your account will be confirmed instantly.",
     "alreadyRegistered": "This email is already registered. Please sign in.",
     "weakPassword": "The password is too weak. Choose a longer, more complex password.",
     "invalidEmail": "Invalid email address.",
     "invalidOtp": "The code is incorrect or expired. Request a new one.",
     "network": "Network error. Check your internet connection and try again.",
     "generic": "Something went wrong. Please try again.",
-    "cooldown": "Wait {{seconds}}s before requesting a new link."
+    "cooldown": "Wait {{seconds}}s before requesting a new code."
   },
   "liveLesson": {
     "join": "Join video lesson",

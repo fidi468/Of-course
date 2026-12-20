@@ -102,8 +102,10 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* Sağ tərəf — ardıcıllıq: tema, zəng, balans, paylaş, avatar, dil */}
-        <div className="flex shrink-0 items-center gap-3">
+        {/* Sağ tərəf — ardıcıllıq: tema, zəng, balans, paylaş, avatar, dil.
+            Mobil (<sm): balans çipi və "paylaş" gizlidir (MobilNav/Pulqabı və
+            Profil səhifəsindən çatdır) — 390px-ə sığır, üfüqi daşma yoxdur */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:gap-3">
 
           {/* 1) Aydın/Qaranlıq rejim */}
           <ThemeToggle />
@@ -117,12 +119,13 @@ export default function Navbar() {
               {/* 2) Bildiriş zəngi */}
               <NotificationBell />
 
-              {/* 3) Kredit balansı həbi */}
+              {/* 3) Kredit balansı həbi — mobil ekranlarda gizlidir
+                  (MobilNav-da Pulqabı düyməsi var) */}
               <Link
                 to="/wallet"
                 id="tour-balance"
                 title={t('nav.wallet')}
-                className="rounded-full bg-[var(--success-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--success-text)] transition hover:brightness-95"
+                className="hidden rounded-full bg-[var(--success-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--success-text)] transition hover:brightness-95 sm:block"
               >
                 {creditsLoading ? (
                   <span className="text-xs">…</span>
@@ -134,15 +137,16 @@ export default function Navbar() {
                 )}
               </Link>
 
-              {/* 4) Bacarıq paylaş */}
+              {/* 4) Bacarıq paylaş — mobilde gizlidir (Profil → "Bacarıq əlavə et").
+                  Qeyd: .of-btn qatlanmamış (unlayered) `display:inline-flex` qoyur →
+                  adi `hidden` utiliti işləmir, `hidden!` vacib modifikatoru lazımdır */}
               <Link
                 to="/profile?add=1"
                 title={t('nav.shareSkill')}
                 aria-label={t('nav.shareSkill')}
-                className="of-btn of-btn-primary h-10 px-4 text-sm"
+                className="of-btn of-btn-primary hidden! h-10 px-4 text-sm sm:inline-flex"
               >
-                <span className="sm:hidden" aria-hidden="true">+</span>
-                <span className="hidden sm:inline">{t('nav.shareSkill')}</span>
+                {t('nav.shareSkill')}
               </Link>
 
               {/* 5) Profil avatarı */}
@@ -157,10 +161,12 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <div className="flex items-center gap-3 text-sm">
+            <div className="flex items-center gap-1.5 sm:gap-3 text-sm">
+              {/* "Daxil ol" keçidi mobilde gizlidir — /login formasının
+                  özü açıqdır və qeydiyyat səhifəsindən keçid var */}
               <Link
                 to="/login"
-                className="font-medium text-[var(--text-primary)] transition hover:text-[var(--primary)]"
+                className="hidden font-medium text-[var(--text-primary)] transition hover:text-[var(--primary)] sm:inline"
               >
                 {t('nav.login')}
               </Link>
@@ -168,7 +174,7 @@ export default function Navbar() {
               <Link
                 id="tour-register"
                 to="/register"
-                className="of-btn of-btn-primary h-10 px-5 text-sm"
+                className="of-btn of-btn-primary h-10 px-4 text-sm sm:px-5"
               >
                 {t('nav.register')}
               </Link>

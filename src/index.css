@@ -831,3 +831,240 @@ td {
 [data-theme="dark"] .bg-\[\#fdf0dd\] { background-color: var(--warning-bg); }
 [data-theme="dark"] .bg-\[\#fdf3d8\] { background-color: var(--warning-bg); }
 /* === AVTO-XƏRİTƏ sonu === */
+
+/* =====================================================================
+   DARK UYUMLUĞU TƏBƏQƏSİ 2 — auditdən sonra əl ilə əlavə (Profile,
+   Reviews, SkillModals, LessonMaterials və s.-də qalan palitra sinifləri).
+   Qaranlıqda mətn AĞARMIR → "sözlər çox qaranlıqdır" problemi. Aydın
+   rejimdə bu blok işləmir.
+   ===================================================================== */
+
+/* Profil səhifəsinin tünd mətnləri (audit: kontrast 1.1) */
+[data-theme="dark"] .text-\[\#29243A\],
+[data-theme="dark"] .text-\[\#29243a\],
+[data-theme="dark"] .text-\[\#3b3155\],
+[data-theme="dark"] .text-\[\#21104f\] {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .text-\[\#89859A\],
+[data-theme="dark"] .text-\[\#89859a\],
+[data-theme="dark"] .text-\[\#5d4380\],
+[data-theme="dark"] .text-\[\#55496b\],
+[data-theme="dark"] .text-\[\#5a4d80\],
+[data-theme="dark"] .text-\[\#76658c\],
+[data-theme="dark"] .text-\[\#c48ad0\] {
+  color: var(--text-secondary);
+}
+
+/* Palitra mətnləri — status rənglərinə xəritə */
+[data-theme="dark"] .text-green-800 {
+  color: var(--success-text);
+}
+
+[data-theme="dark"] .text-amber-800 {
+  color: var(--warning-text);
+}
+
+[data-theme="dark"] .text-yellow-500 {
+  color: var(--warning-text);
+}
+
+/* Bənövşəyi brend mətnləri — #A855F0 yox, daha aydın #C084FC (kontrast 5:1) */
+[data-theme="dark"] .text-purple-700,
+[data-theme="dark"] .text-purple-800,
+[data-theme="dark"] .text-\[\#8520d0\] {
+  color: #c084fc;
+}
+
+[data-theme="dark"] .text-pink-700 {
+  color: #f0b6d5;
+}
+
+[data-theme="dark"] .text-rose-700,
+[data-theme="dark"] .text-rose-600 {
+  color: var(--danger-text);
+}
+
+[data-theme="dark"] .text-blue-700,
+[data-theme="dark"] .text-\[\#1d6fa5\] {
+  color: #a5c8f8;
+}
+
+[data-theme="dark"] .text-\[\#1e7d43\] {
+  color: var(--success-text);
+}
+
+[data-theme="dark"] .text-\[\#c2410c\],
+[data-theme="dark"] .text-\[\#92400e\] {
+  color: var(--warning-text);
+}
+
+[data-theme="dark"] .text-gray-700,
+[data-theme="dark"] .text-gray-300 {
+  color: var(--text-secondary);
+}
+
+/* Palitra fonları — status tonları */
+[data-theme="dark"] .bg-blue-50,
+[data-theme="dark"] .bg-\[\#e0f0fe\] {
+  background-color: #22375a;
+}
+
+[data-theme="dark"] .bg-pink-50,
+[data-theme="dark"] .bg-pink-100,
+[data-theme="dark"] .bg-\[\#FCE7F3\] {
+  background-color: #42264f;
+}
+
+[data-theme="dark"] .bg-\[\#f1e4ff\] {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .bg-green-100 {
+  background-color: color-mix(in srgb, var(--success-text) 22%, transparent);
+}
+
+[data-theme="dark"] .bg-red-100 {
+  background-color: var(--danger-bg);
+}
+
+[data-theme="dark"] .bg-\[\#ffe9e0\],
+[data-theme="dark"] .bg-amber-400,
+[data-theme="dark"] .bg-amber-500 {
+  background-color: var(--warning-bg);
+}
+
+[data-theme="dark"] .bg-\[\#a5ebaf\],
+[data-theme="dark"] .bg-\[\#c9f3a2\] {
+  background-color: color-mix(in srgb, var(--success-text) 25%, transparent);
+}
+
+[data-theme="dark"] .bg-gray-300,
+[data-theme="dark"] .bg-purple-200 {
+  background-color: var(--bg-soft);
+}
+
+/* Bənövşəyi düymələr — brend tokeninə keçid */
+[data-theme="dark"] .bg-purple-600,
+[data-theme="dark"] .bg-purple-700,
+[data-theme="dark"] .bg-purple-800,
+[data-theme="dark"] .bg-blue-600 {
+  background-color: var(--primary);
+}
+
+/* Avatar dairələri — açıq qradiyent tünd variantla əvəz olunur */
+[data-theme="dark"] .from-purple-200.to-pink-200 {
+  background-image: linear-gradient(to bottom right, #3b2b63, #42264f);
+}
+
+/* Qradiyent dayanacaqları (Hero/açıq panellər) */
+[data-theme="dark"] .to-\[\#f2e8ff\],
+[data-theme="dark"] .to-\[\#f8effd\] {
+  background-image: linear-gradient(
+    to bottom right,
+    var(--bg-soft),
+    var(--bg-soft)
+  );
+}
+
+/* Hover / focus / border / ring */
+[data-theme="dark"] .hover\:bg-purple-100:hover,
+[data-theme="dark"] .hover\:bg-purple-200:hover,
+[data-theme="dark"] .hover\:bg-gray-50:hover,
+[data-theme="dark"] .hover\:bg-gray-100:hover,
+[data-theme="dark"] .hover\:bg-green-50:hover,
+[data-theme="dark"] .hover\:bg-amber-50:hover,
+[data-theme="dark"] .hover\:bg-\[\#f4e1fb\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#ead2f7\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#ecd0fa\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#faf0fe\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#fcf5ff\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#efd5fa\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#efdafa\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#f1e4ff\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#c9f3a2\]:hover,
+[data-theme="dark"] .hover\:bg-\[\#a5ebaf\]:hover {
+  background-color: var(--bg-soft);
+}
+
+[data-theme="dark"] .hover\:bg-pink-100:hover {
+  background-color: #42264f;
+}
+
+[data-theme="dark"] .hover\:bg-purple-700:hover,
+[data-theme="dark"] .hover\:bg-purple-800:hover,
+[data-theme="dark"] .hover\:bg-blue-700:hover {
+  background-color: color-mix(in srgb, var(--primary) 86%, #ffffff);
+}
+
+[data-theme="dark"] .hover\:bg-red-50:hover {
+  background-color: var(--danger-bg);
+}
+
+[data-theme="dark"] .hover\:bg-white:hover {
+  background-color: var(--bg-card);
+}
+
+[data-theme="dark"] .hover\:text-red-500:hover,
+[data-theme="dark"] .hover\:text-red-600:hover {
+  color: var(--danger-text);
+}
+
+[data-theme="dark"] .hover\:text-purple-600:hover,
+[data-theme="dark"] .hover\:text-purple-700:hover,
+[data-theme="dark"] .hover\:text-\[\#6b1fb0\]:hover,
+[data-theme="dark"] .hover\:text-\[\#8b20d5\]:hover,
+[data-theme="dark"] .hover\:text-\[\#9225d8\]:hover,
+[data-theme="dark"] .hover\:text-\[\#8725d5\]:hover,
+[data-theme="dark"] .hover\:text-\[\#7015b5\]:hover {
+  color: #c084fc;
+}
+
+[data-theme="dark"] .border-purple-100,
+[data-theme="dark"] .border-purple-200,
+[data-theme="dark"] .border-purple-300,
+[data-theme="dark"] .border-gray-300,
+[data-theme="dark"] .border-\[\#e0c8f2\],
+[data-theme="dark"] .border-\[\#d8b4f0\],
+[data-theme="dark"] .border-\[\#f0e2fa\] {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .border-purple-500,
+[data-theme="dark"] .border-purple-600,
+[data-theme="dark"] .border-\[\#b96ae0\],
+[data-theme="dark"] .hover\:border-\[\#b96ae0\]:hover {
+  border-color: var(--primary);
+}
+
+[data-theme="dark"] .border-red-100,
+[data-theme="dark"] .hover\:border-red-200:hover {
+  border-color: color-mix(in srgb, var(--danger-text) 35%, transparent);
+}
+
+[data-theme="dark"] .border-red-400 {
+  border-color: color-mix(in srgb, var(--danger-text) 55%, transparent);
+}
+
+[data-theme="dark"] .border-amber-300 {
+  border-color: color-mix(in srgb, var(--warning-text) 45%, transparent);
+}
+
+[data-theme="dark"] .focus\:border-purple-400:focus,
+[data-theme="dark"] .focus\:border-purple-500:focus {
+  border-color: var(--primary);
+}
+
+[data-theme="dark"] .ring-\[\#9225d8\],
+[data-theme="dark"] .ring-\[\#d5a8ec\] {
+  --tw-ring-color: var(--primary);
+}
+
+[data-theme="dark"] .ring-\[\#b6a3d8\] {
+  --tw-ring-color: var(--border);
+}
+
+[data-theme="dark"] .ring-\[\#f3c26b\] {
+  --tw-ring-color: var(--warning-text);
+}
