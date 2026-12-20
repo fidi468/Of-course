@@ -193,8 +193,14 @@ function Skills() {
 
     const target = skills.find(s => s.user_skill_id === Number(orderParam))
 
-    if (target) {
-      setSelectedSkill(target)
+    // Parametri təmizlə — səhifə yeniləndikdə yenə açılmasın
+    setSearchParams({}, { replace: true })
+    if (!target) return
+
+    // Repo pattern: async fn, setState yalnız await-dən sonra
+    async function openOrderModal() {
+      await Promise.resolve()
+      setSelectedSkill(target ?? null)
       setRequestError('')
       setRequestSuccess('')
       setMinScheduledAt(
@@ -204,8 +210,7 @@ function Skills() {
       )
     }
 
-    // Parametri təmizlə — səhifə yeniləndikdə yenə açılmasın
-    setSearchParams({}, { replace: true })
+    void openOrderModal()
   }, [skills, searchParams, setSearchParams])
 
   const categories = useMemo(

@@ -51,6 +51,11 @@ function hhmm(hhmmss: string) {
   return hhmmss.slice(0, 5)
 }
 
+/** Slot keçmişdirmi? (modul səviyyəsində — render zamanı Date.now çağırılmır) */
+function isSlotInPast(slotDate: Date): boolean {
+  return slotDate.getTime() < Date.now()
+}
+
 export default function AvailabilityCalendar({
   teacherId,
   onPickSlot,
@@ -103,11 +108,14 @@ export default function AvailabilityCalendar({
     if (!error) setBusy((data ?? []) as unknown as BusySlot[])
   }, [teacherId, cursor, selfView])
 
-  // İlkin yükləmə + ay dəyişdikdə
+  // İlkin yükləmə + ay dəyişdikdə (repo pattern: setState await-dən sonra)
   useEffect(() => {
-    setLoading(true)
-    void loadAvailability()
-    void loadBusy()
+    async function reload() {
+      await Promise.resolve()
+      setLoading(true)
+      await Promise.all([loadAvailability(), loadBusy()])
+    }
+    void reload()
   }, [loadAvailability, loadBusy])
 
   // Realtime: müsaitlik dərhal; məşğul saatlar üçün dövri yeniləmə
@@ -237,7 +245,7 @@ export default function AvailabilityCalendar({
     const slotDate = new Date(date)
     slotDate.setHours(h, m, 0, 0)
 
-    if (slotDate.getTime() < Date.now()) {
+    if (isSlotInPast(slotDate)) {
       setPickedFeedback(t('availCal.slotInPast'))
       return
     }

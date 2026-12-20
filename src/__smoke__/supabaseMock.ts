@@ -141,6 +141,39 @@ const DB = {
       skill: { id: 12, name: 'Python' },
     },
   ],
+  // /notifications səhifəsi üçün (UX #4) — 1 oxunmamış + 2 oxunmuş
+  notifications: [
+    {
+      id: 301,
+      user_id: mockUser.id,
+      lesson_request_id: 9001,
+      actor_id: 'u2-0000-0000',
+      type: 'lesson_accepted',
+      is_read: false,
+      created_at: new Date(Date.now() - 25 * 60000).toISOString(),
+      actor: { full_name: 'Lalə Əliyeva' },
+    },
+    {
+      id: 302,
+      user_id: mockUser.id,
+      lesson_request_id: 9001,
+      actor_id: null,
+      type: 'lesson_reminder_24h',
+      is_read: true,
+      created_at: new Date(Date.now() - 3 * 3600000).toISOString(),
+      actor: null,
+    },
+    {
+      id: 303,
+      user_id: mockUser.id,
+      lesson_request_id: null,
+      actor_id: null,
+      type: 'achievement_earned',
+      is_read: true,
+      created_at: new Date(Date.now() - 2 * 24 * 3600000).toISOString(),
+      actor: null,
+    },
+  ],
 }
 
 // Testlər üçün tutulan son yazılar
@@ -166,6 +199,8 @@ function tableResult(table: string): MockResult {
       return { data: DB.lesson_requests.list, error: null }
     case 'subscription_plans':
       return { data: DB.subscription_plans, error: null }
+    case 'notifications':
+      return { data: DB.notifications, error: null }
     default:
       return { data: [], error: null }
   }
@@ -286,6 +321,28 @@ const supabaseMock = {
   from: (table: string) => makeQuery(table, tableResult(table)),
   // Bildiriş sistemi və digər RPC-lər üçün no-op rpc
   rpc: async (fn?: string) => {
+    // Dərs otağı smoke axını (UX #5 — Daily test provayderi daxil)
+    if (fn === 'ensure_lesson_room') {
+      return { data: 'of-course-9001-smoke-room', error: null }
+    }
+    if (fn === 'get_lesson_timing') {
+      return {
+        data: [
+          {
+            status: 'accepted',
+            lesson_started_at: new Date().toISOString(),
+            lesson_ended_at: null,
+            duration_hours: 2,
+            elapsed_seconds: 300,
+            remaining_seconds: 6900,
+          },
+        ],
+        error: null,
+      }
+    }
+    if (fn === 'get_attendance_confirmations') {
+      return { data: [], error: null }
+    }
     if (fn === 'get_platform_stats') {
       return {
         data: {
