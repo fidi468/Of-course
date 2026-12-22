@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { authErrorKey } from '../lib/authErrors'
+import { formatDMY } from '../lib/azDate'
 import { fileToAvatarDataUrl } from '../lib/avatarImage'
 import { avatarModerationErrorText } from '../lib/moderationClient'
 import SkillModals, {
@@ -12,6 +13,7 @@ import SkillModals, {
   type SkillProposal,
 } from '../components/SkillModals'
 import AvailabilityEditor from '../components/AvailabilityEditor'
+import AvailabilityDatesEditor from '../components/AvailabilityDatesEditor'
 import AchievementsSection from '../components/AchievementsSection'
 import GoalsSection from '../components/GoalsSection'
 
@@ -84,13 +86,6 @@ const PORTFOLIO_KIND_BADGE: Record<PortfolioKind, string> = {
 const REVIEWS_SQL_FILE = 'src/database/03_reviews.sql'
 
 // Dil kodu → toLocaleString locale kodu
-const DATE_LOCALES: Record<string, string> = {
-  az: 'az-AZ',
-  en: 'en-GB',
-  ru: 'ru-RU',
-  tr: 'tr-TR',
-}
-
 // --- Supabase sorğu helper-ləri (setState yoxdur — komponent xaricində təmiz funksiyalar) ---
 
 function fetchProfile(userId: string) {
@@ -210,11 +205,10 @@ function levelKey(level: string) {
 
 function Profile() {
   const { user, signOut, updatePassword } = useAuth()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const dateLocale = DATE_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
 
   const [profile, setProfile] = useState<ProfileRow | null>(null)
   const [mySkills, setMySkills] = useState<MySkill[]>([])
@@ -1289,6 +1283,14 @@ function Profile() {
           </p>
 
           <AvailabilityEditor />
+
+          {/* Tarix üzrə müsaitlik — konkret günlər: müsait/məşğul (migrasiya 43) */}
+          <div className="mt-8 border-t border-[#F1ECFF] pt-6">
+            <h3 className="mb-1 text-lg font-bold">{t('availDates.title')}</h3>
+            <p className="mb-4 text-sm text-[#89859A]">{t('availDates.subtitle')}</p>
+
+            <AvailabilityDatesEditor />
+          </div>
         </section>
 
         {/* 6. PORTFOLİO VƏ SERTİFİKATLAR (İnkişaf Planı II.2) */}
@@ -1355,14 +1357,7 @@ function Profile() {
 
                       {item.issued_at && (
                         <span className="text-[#89859A]">
-                          {new Date(item.issued_at).toLocaleDateString(
-                            dateLocale,
-                            {
-                              day: '2-digit',
-                              month: 'long',
-                              year: 'numeric',
-                            }
-                          )}
+                          {formatDMY(new Date(item.issued_at))}
                         </span>
                       )}
                     </div>
@@ -1450,14 +1445,7 @@ function Profile() {
                         </span>
                       </div>
                       <span className="text-[10px] text-[#89859A]">
-                        {new Date(review.created_at).toLocaleDateString(
-                          dateLocale,
-                          {
-                            day: '2-digit',
-                            month: 'long',
-                            year: 'numeric',
-                          }
-                        )}
+                        {formatDMY(new Date(review.created_at))}
                       </span>
                     </div>
                   </div>

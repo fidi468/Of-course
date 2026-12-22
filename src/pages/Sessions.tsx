@@ -6,9 +6,9 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import LessonMaterials from '../components/LessonMaterials'
 import CrowAvatar from '../components/CrowAvatar'
-import { formatDayMonthYear, formatTimeHM, formatTimeRange } from '../lib/azDate'
+import { formatDMY, formatTimeHM, formatTimeRange } from '../lib/azDate'
 import { downloadIcs, openGoogleCalendar } from '../lib/calendarExport'
-import SingleDateFilter from '../components/SingleDateFilter'
+import DatePicker from '../components/DatePicker'
 import { dayRange } from '../lib/dateFilter'
 import {
   moderationPendingMessage,
@@ -172,10 +172,9 @@ function formatFilterDate(d: Date): string {
 
 function Sessions() {
   const { user } = useAuth()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
-  const lang = i18n.resolvedLanguage ?? 'az'
 
   const [view, setView] = useState<'sessions' | 'history'>('sessions')
 
@@ -768,7 +767,7 @@ function Sessions() {
 
     const schedule = session.scheduled_at
       ? {
-          date: formatDayMonthYear(lang, new Date(session.scheduled_at)),
+          date: formatDMY(new Date(session.scheduled_at)),
           time: formatTimeRange(new Date(session.scheduled_at), session.duration_hours),
         }
       : null
@@ -855,12 +854,12 @@ function Sessions() {
           {session.status === 'completed'
             ? t('sessions.completedAt', {
                 date: session.completed_at
-                  ? formatDayMonthYear(lang, new Date(session.completed_at))
+                  ? formatDMY(new Date(session.completed_at))
                   : t('sessions.dateNotSet'),
               })
             : t('sessions.scheduledAt', {
                 date: session.scheduled_at
-                  ? `${formatDayMonthYear(lang, new Date(session.scheduled_at))}, ${formatTimeHM(new Date(session.scheduled_at))}`
+                  ? `${formatDMY(new Date(session.scheduled_at))}, ${formatTimeHM(new Date(session.scheduled_at))}`
                   : t('sessions.dateNotSet'),
               })}
           {myReview && (
@@ -1057,7 +1056,7 @@ function Sessions() {
 
     const schedule = row.scheduled_at
       ? {
-          date: formatDayMonthYear(lang, new Date(row.scheduled_at)),
+          date: formatDMY(new Date(row.scheduled_at)),
           time: formatTimeRange(new Date(row.scheduled_at), row.duration_hours),
         }
       : null
@@ -1106,7 +1105,7 @@ function Sessions() {
 
         <p className="text-sm text-[var(--text-secondary)]">
           {t('sessions.history.created')}{' '}
-          {formatDayMonthYear(lang, new Date(row.scheduled_at ?? row.completed_at ?? row.created_at))}
+          {formatDMY(new Date(row.scheduled_at ?? row.completed_at ?? row.created_at))}
           {row.status === 'completed' && !isTeacher && (
             <span className="ml-2 font-medium">
               {reviewed
@@ -1168,7 +1167,7 @@ function Sessions() {
 
         <p className="text-sm text-white/90">
           {isUserTeacher(nextSession) ? t('sessions.roleTeacher') : t('sessions.roleStudent')} ·{' '}
-          {other?.full_name || t('sessions.user')} · {formatDayMonthYear(lang, start)},{' '}
+          {other?.full_name || t('sessions.user')} · {formatDMY(start)},{' '}
           {formatTimeHM(start)}
         </p>
 
@@ -1233,7 +1232,9 @@ function Sessions() {
           <label htmlFor="single-date-filter" className="text-sm font-medium text-[var(--text-secondary)]">
             {t('sessions.history.filterDate')}:
           </label>
-          <SingleDateFilter value={dateFilter} onChange={setDateFilter} />
+          <div className="w-full max-w-[240px]">
+            <DatePicker value={dateFilter} onChange={setDateFilter} />
+          </div>
         </div>
 
         {noticeMessage && (

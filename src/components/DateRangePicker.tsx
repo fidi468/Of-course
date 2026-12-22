@@ -8,6 +8,7 @@
  */
 
 import { useState } from 'react'
+import { formatDMY } from '../lib/azDate'
 import { useTranslation } from 'react-i18next'
 
 export type Range = { from: Date; to: Date }
@@ -191,7 +192,7 @@ export default function DateRangePicker({
               : 'text-[#a18bb8] dark:text-[#8d7cb4]'
           }`}
         >
-          {t('analytics.activeRange')}: {toInput(applied.from)} → {toInput(applied.to)}
+          {t('analytics.activeRange')}: {formatDMY(applied.from)} → {formatDMY(applied.to)}
         </span>
       </div>
     </div>

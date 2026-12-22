@@ -6,6 +6,7 @@
 
 import { useTranslation } from 'react-i18next'
 import { useAchievements } from '../hooks/useAchievements'
+import { formatDMY } from '../lib/azDate'
 
 export default function AchievementsSection() {
   const { t } = useTranslation()
@@ -67,7 +68,7 @@ export default function AchievementsSection() {
                   </p>
                   <p className="mt-2 text-[9px] font-semibold text-[#861bd2] dark:text-[#d3aefc]">
                     ✓ {t('achievements.earned')} ·{' '}
-                    {new Date(item.earned_at!).toLocaleDateString()}
+                    {formatDMY(new Date(item.earned_at!))}
                   </p>
                 </article>
               ))}

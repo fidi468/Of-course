@@ -18,6 +18,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
 import ReportModal from '../components/ReportModal'
+import { formatDMY } from '../lib/azDate'
 
 type PublicProfileRow = {
   id: string
@@ -68,13 +69,6 @@ type TeacherStats = {
   reviews_count: number
 }
 
-const DATE_LOCALES: Record<string, string> = {
-  az: 'az-AZ',
-  en: 'en-GB',
-  ru: 'ru-RU',
-  tr: 'tr-TR',
-}
-
 const PORTFOLIO_KIND_BADGE: Record<PortfolioKind, string> = {
   certificate: 'bg-purple-50 text-purple-600 dark:bg-[#3b2b63] dark:text-[#d3aefc]',
   diploma: 'bg-blue-50 text-blue-700 dark:bg-[#22375a] dark:text-[#a5c8f8]',
@@ -113,9 +107,8 @@ export default function PublicProfile() {
   const { user, loading: authLoading } = useAuth()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
 
-  const dateLocale = DATE_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
 
   const [profile, setProfile] = useState<PublicProfileRow | null>(null)
   const [skills, setSkills] = useState<PublicSkill[]>([])
@@ -533,7 +526,7 @@ export default function PublicProfile() {
                       </p>
                       <p className="text-[9px] text-[#a58ab9] dark:text-[#8d7cb4]">
                         {review.skill?.name} ·{' '}
-                        {new Date(review.created_at).toLocaleDateString(dateLocale)}
+                        {formatDMY(new Date(review.created_at))}
                       </p>
                     </div>
                     <span

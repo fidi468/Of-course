@@ -18,6 +18,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
+import { formatDMY } from '../lib/azDate'
 import { useTranslation } from 'react-i18next'
 import PlatformStatsSection from '../components/PlatformStatsSection'
 
@@ -1625,9 +1626,7 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
                     </p>
                   )}
                   <p className="mt-1 text-[9px] text-[#a18bb8]">
-                    {new Date(row.created_at).toLocaleDateString(undefined, {
-                      day: '2-digit', month: '2-digit', year: 'numeric',
-                    })}
+                    {formatDMY(new Date(row.created_at))}
                     {row.report_count > 0 && (
                       <span className="ml-2 rounded-full bg-red-50 px-1.5 py-0.5 font-bold text-red-600">
                         ⚑ {row.report_count}

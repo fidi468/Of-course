@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
 import { useTranslation } from 'react-i18next'
 import CrowAvatar from '../components/CrowAvatar'
-import { formatDayMonthYear, formatTimeRange } from '../lib/azDate'
+import { formatDMY, formatTimeRange } from '../lib/azDate'
 import { formatRelativeTime, TIME_LOCALES } from '../lib/notificationBits'
 
 type RequestStatus =
@@ -262,7 +262,7 @@ function Requests() {
     }
     const start = new Date(request.scheduled_at)
     return {
-      date: formatDayMonthYear(lang, start),
+      date: formatDMY(start),
       time: formatTimeRange(start, request.duration_hours),
     }
   }

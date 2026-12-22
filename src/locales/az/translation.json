@@ -198,7 +198,8 @@
     "dateFrom": "Başlanğıc tarixi",
     "dateTo": "Bitiş tarixi",
     "clearDates": "Təmizlə",
-    "balanceBefore": "Əvvəl: {{value}}"
+    "balanceBefore": "Əvvəl: {{value}}",
+    "dateSingle": "Axtarış tarixi"
   },
   "notFound": {
     "title": "Səhifə tapılmadı",
@@ -1122,7 +1123,8 @@
     "pending": "Gözləmədə",
     "busyTitle": "Məşğul: {{time}} ({{duration}} saat)",
     "slotInPast": "Bu vaxt keçib — gələcək vaxt seçin.",
-    "slotBusy": "Bu vaxt müəllimin başqa dərsi ilə üst-üstə düşür."
+    "slotBusy": "Bu vaxt müəllimin başqa dərsi ilə üst-üstə düşür.",
+    "dateBusy": "Bu gün məşğuldur — başqa gün seç"
   },
   "publicProfile": {
     "notFound": "Profil tapılmadı.",
@@ -1420,5 +1422,15 @@
       "admin": "moderator qərarı",
       "inappropriate": "uyğunsuz məzmun"
     }
+  },
+  "availDates": {
+    "title": "Tarix üzrə müsaitlik",
+    "subtitle": "Konkret günləri müsait və ya məşğul kimi işarələ — dərs planlaşdıranlar bunu sənin teqvimində görür",
+    "free": "Müsait",
+    "busy": "Məşğul",
+    "clickHint": "Günə kliklə: müsait → məşğul → sıfırla",
+    "upcoming": "Yaxın işarəli günlər",
+    "legendDateFree": "Müsait tarix",
+    "legendDateBusy": "Məşğul tarix"
   }
 }

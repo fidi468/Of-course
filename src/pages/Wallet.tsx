@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
+import { formatDMYTime } from '../lib/azDate'
+import DatePicker from '../components/DatePicker'
 import WalletStats, { type WalletTx } from '../components/WalletStats'
 import SubscriptionCard from '../components/SubscriptionCard'
 
@@ -40,20 +42,16 @@ function fetchAllAmounts(userId: string) {
 function Wallet() {
   const { user } = useAuth()
   const { balance, loading, error, reload } = useCredits()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
 
   const [filter, setFilter] = useState<Filter>('all')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
+  // Tək tarix filtri (GG/AA/İİİİ) — başlanğıc/bitiş aralığı əvəz olunub
+  const [searchDate, setSearchDate] = useState<Date | null>(null)
   const [serverItems, setServerItems] = useState<RpcTx[]>([])
   const [serverTotal, setServerTotal] = useState(0)
   const [serverLoading, setServerLoading] = useState(false)
   const [totals, setTotals] = useState<{ earned: number; spent: number } | null>(null)
   const [allTxs, setAllTxs] = useState<WalletTx[]>([])
-
-  const dateLocale = { az: 'az-AZ', en: 'en-GB', ru: 'ru-RU', tr: 'tr-TR' }[
-    i18n.resolvedLanguage ?? 'az'
-  ] ?? 'az-AZ'
 
   function typeLabel(type: string) {
     const key = `${TX_TYPE_PREFIX}${type}`
@@ -64,23 +62,7 @@ function Wallet() {
     return translated.startsWith(TX_TYPE_PREFIX) ? type : translated
   }
 
-  // "20 noy 2026 · 02:06" formatında tarix
-  function formatDateTime(iso: string) {
-    const date = new Date(iso)
-
-    const day = date.toLocaleDateString(dateLocale, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    })
-    const time = date.toLocaleTimeString(dateLocale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    })
-
-    return `${day} · ${time}`
-  }
+  // "20/12/2026 · 02:06" — vahid GG/AA/İİİİ format (istifadəçi tələbi)
 
   // Ümumi qazanc/xərc — bütün əməliyyatlar üzrə
   useEffect(() => {
@@ -125,8 +107,12 @@ function Wallet() {
 
     const { data, error: rpcErr } = await supabase.rpc('get_wallet_history', {
       p_filter: filter,
-      p_from: dateFrom ? new Date(`${dateFrom}T00:00:00`).toISOString() : null,
-      p_to: dateTo ? new Date(`${dateTo}T23:59:59.999`).toISOString() : null,
+      p_from: searchDate
+        ? new Date(searchDate.getFullYear(), searchDate.getMonth(), searchDate.getDate()).toISOString()
+        : null,
+      p_to: searchDate
+        ? new Date(searchDate.getFullYear(), searchDate.getMonth(), searchDate.getDate(), 23, 59, 59, 999).toISOString()
+        : null,
       p_limit: PAGE_SIZE,
       p_offset: reset ? 0 : serverItems.length,
     })
@@ -156,7 +142,7 @@ function Wallet() {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, filter, dateFrom, dateTo])
+  }, [user, filter, searchDate])
 
   const earnedTotal = totals?.earned ?? 0
   const spentTotal = totals?.spent ?? 0
@@ -166,8 +152,7 @@ function Wallet() {
   }
 
   function clearDates() {
-    setDateFrom('')
-    setDateTo('')
+    setSearchDate(null)
   }
 
   if (loading) return <main><p>{t('wallet.loading')}</p></main>
@@ -242,32 +227,15 @@ function Wallet() {
             </div>
           </div>
 
-          {/* Tarix aralığı filtri — bitiş günü daxil (server-side) */}
+          {/* Tək tarix filtri (GG/AA/İİİİ) — seçilmiş günün əməliyyatları */}
           <div className="mb-5 flex flex-wrap items-end gap-2">
-            <div>
+            <div className="w-full max-w-[240px]">
               <label className="mb-1 block text-[10px] font-semibold text-[#8065a8]">
-                {t('wallet.dateFrom')}
+                {t('wallet.dateSingle')}
               </label>
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={e => setDateFrom(e.target.value)}
-                className="rounded-lg border border-[#edc4fa] bg-white px-3 py-1.5 text-xs text-[#291078] outline-none focus:border-[#9225d8]"
-              />
+              <DatePicker value={searchDate} onChange={setSearchDate} />
             </div>
-            <div>
-              <label className="mb-1 block text-[10px] font-semibold text-[#8065a8]">
-                {t('wallet.dateTo')}
-              </label>
-              <input
-                type="date"
-                value={dateTo}
-                min={dateFrom || undefined}
-                onChange={e => setDateTo(e.target.value)}
-                className="rounded-lg border border-[#edc4fa] bg-white px-3 py-1.5 text-xs text-[#291078] outline-none focus:border-[#9225d8]"
-              />
-            </div>
-            {(dateFrom || dateTo) && (
+            {searchDate && (
               <button
                 onClick={clearDates}
                 className="rounded-lg border border-[#e8b9f7] px-3 py-1.5 text-[10px] font-semibold text-[#8065a8] transition hover:bg-[#faf4fd]"
@@ -330,7 +298,7 @@ function Wallet() {
                           </p>
                         )}
                         <p className="mt-1 text-xs text-gray-400">
-                          {formatDateTime(transaction.createdAt)}
+                          {formatDMYTime(new Date(transaction.createdAt))}
                         </p>
                       </div>
                     </div>

@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useTranslation } from 'react-i18next'
+import { AZ_MONTHS, AZ_WEEKDAYS_SHORT } from '../lib/azDate'
 import type { AvailabilityRow } from './AvailabilityEditor'
 
 type Props = {
@@ -32,6 +33,8 @@ type Props = {
 }
 
 type BusySlot = { scheduled_at: string; duration_hours: number; status: string }
+type DateMarkRow = { avail_date: string; status: 'free' | 'busy' }
+type MarkMap = Map<string, 'free' | 'busy'>
 
 const POLL_MS = 45_000
 const MAX_MONTHS_AHEAD = 4
@@ -73,6 +76,8 @@ export default function AvailabilityCalendar({
 
   const [availability, setAvailability] = useState<AvailabilityRow[]>([])
   const [busy, setBusy] = useState<BusySlot[]>([])
+  // Tarix üzrə işarələr (migrasiya 43): free = əlavə müsait gün, busy = tam məşğul
+  const [dateMarks, setDateMarks] = useState<MarkMap>(new Map())
   const [loading, setLoading] = useState(true)
   const [pickedFeedback, setPickedFeedback] = useState('')
 
@@ -90,6 +95,21 @@ export default function AvailabilityCalendar({
 
     if (!error) setAvailability((data ?? []) as unknown as AvailabilityRow[])
     setLoading(false)
+  }, [teacherId])
+
+  const loadDateMarks = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('user_availability_dates')
+      .select('avail_date, status')
+      .eq('user_id', teacherId)
+
+    if (!error) {
+      const map: MarkMap = new Map()
+      for (const row of (data ?? []) as unknown as DateMarkRow[]) {
+        map.set(String(row.avail_date), row.status)
+      }
+      setDateMarks(map)
+    }
   }, [teacherId])
 
   const loadBusy = useCallback(async () => {
@@ -114,10 +134,11 @@ export default function AvailabilityCalendar({
       await Promise.resolve()
       setLoading(true)
       void loadAvailability()
+      void loadDateMarks()
       void loadBusy()
     }
     void start()
-  }, [loadAvailability, loadBusy])
+  }, [loadAvailability, loadDateMarks, loadBusy])
 
   // Realtime: müsaitlik dərhal; məşğul saatlar üçün dövri yeniləmə.
   // Kanal adı hər mount-da təkrarsız — eyni adlı kanal subscribe-dən sonra
@@ -139,6 +160,16 @@ export default function AvailabilityCalendar({
           filter: `user_id=eq.${teacherId}`,
         },
         () => void loadAvailability()
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'user_availability_dates',
+          filter: `user_id=eq.${teacherId}`,
+        },
+        () => void loadDateMarks()
       )
       .subscribe()
     } catch (err) {
@@ -175,6 +206,8 @@ export default function AvailabilityCalendar({
   /* ---------------- Teqvim hesablamaları ---------------- */
 
   const monthLabel = useMemo(() => {
+    // AZ ICU bug-i: '2026 M12' → manual ay adı (azDate.ts)
+    if (locale === 'az') return `${AZ_MONTHS[cursor.month]} ${cursor.year}`
     return new Date(cursor.year, cursor.month, 1).toLocaleDateString(locale, {
       month: 'long',
       year: 'numeric',
@@ -204,22 +237,28 @@ export default function AvailabilityCalendar({
 
   const weekdayHeaders = useMemo(
     () =>
-      WEEK_HEADER.map(weekday => {
-        const base = new Date(2024, 0, 8) // 2024-01-08 = Bazar ertəsi
-        const d = new Date(base)
-        d.setDate(base.getDate() + ((weekday + 6) % 7))
-        return d.toLocaleDateString(locale, { weekday: 'short' })
-      }),
+      WEEK_HEADER.map((_, idx) =>
+        locale === 'az'
+          ? AZ_WEEKDAYS_SHORT[idx]
+          : new Date(2024, 0, 8 + idx).toLocaleDateString(locale, { weekday: 'short' })
+      ),
     [locale]
   )
 
-  // Tarixə görə müsaitlik pəncərələri
+  // Tarix üzrə status: busy → bütün həftəlik slotlar bloklanır
+  const dateStatus = useCallback(
+    (date: Date): 'free' | 'busy' | null => dateMarks.get(ymdOf(date)) ?? null,
+    [dateMarks]
+  )
+
+  // Tarixə görə müsaitlik pəncərələri (məşğul tarixdə gizlədilir)
   const availabilityForDate = useCallback(
     (date: Date) => {
+      if (dateStatus(date) === 'busy') return []
       const weekday = date.getDay()
       return availability.filter(a => a.weekday === weekday)
     },
-    [availability]
+    [availability, dateStatus]
   )
 
   // Tarixə görə məşğul dərslər
@@ -251,6 +290,11 @@ export default function AvailabilityCalendar({
 
   function handlePick(date: Date, row: AvailabilityRow) {
     if (!onPickSlot) return
+
+    if (dateStatus(date) === 'busy') {
+      setPickedFeedback(t('availCal.dateBusy'))
+      return
+    }
 
     const [h, m] = row.start_time.slice(0, 5).split(':').map(Number)
     const slotDate = new Date(date)
@@ -345,15 +389,20 @@ export default function AvailabilityCalendar({
 
                 const avail = availabilityForDate(date)
                 const busyItems = busyForDate(date)
+                const dateMark = dateStatus(date)
+                const isBusyDate = dateMark === 'busy'
+                const isFreeDate = dateMark === 'free'
 
                 return (
                   <div
                     key={ymdOf(date)}
                     className={`min-h-14 rounded-lg border p-1 sm:min-h-16 ${
                       inMonth
-                        ? isToday
-                          ? 'border-[#c084fc] bg-[#faf0fe] dark:border-[#c084fc] dark:bg-[#3b2b63]'
-                          : 'border-[#f0e2f7] bg-[#faf9fd] dark:border-[#3d2f66] dark:bg-[#2a2048]'
+                        ? isBusyDate
+                          ? 'border-rose-300 bg-rose-50/70 dark:border-rose-500/40 dark:bg-rose-900/20'
+                          : isToday
+                            ? 'border-[#c084fc] bg-[#faf0fe] dark:border-[#c084fc] dark:bg-[#3b2b63]'
+                            : 'border-[#f0e2f7] bg-[#faf9fd] dark:border-[#3d2f66] dark:bg-[#2a2048]'
                         : 'border-transparent bg-white/50 dark:bg-transparent'
                     } ${isPast && inMonth ? 'opacity-45' : ''}`}
                   >
@@ -369,8 +418,20 @@ export default function AvailabilityCalendar({
                       {date.getDate()}
                     </p>
 
-                    {/* Müsait çiplər */}
-                    {avail.slice(0, compact ? 1 : 3).map(item => {
+                    {/* Müsait çiplər — məşğul tarixdə göstərilmir */}
+                    {isBusyDate ? (
+                      <span className="mt-0.5 block truncate rounded bg-rose-100 px-1 py-0.5 text-[8px] font-semibold leading-3 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+                        {t('availCal.busy')}
+                      </span>
+                    ) : (
+                      isFreeDate && avail.length === 0 ? (
+                        <span className="mt-0.5 block truncate rounded bg-emerald-100 px-1 py-0.5 text-[8px] font-semibold leading-3 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                          {t('availDates.free')}
+                        </span>
+                      ) : null
+                    )}
+                    {!isBusyDate &&
+                      avail.slice(0, compact ? 1 : 3).map(item => {
                       const pickable = Boolean(onPickSlot) && !isPast
                       return (
                         <button
@@ -389,7 +450,7 @@ export default function AvailabilityCalendar({
                         </button>
                       )
                     })}
-                    {avail.length > (compact ? 1 : 3) && (
+                    {!isBusyDate && avail.length > (compact ? 1 : 3) && (
                       <span className="mt-0.5 block text-[8px] font-semibold text-[#a18bb8] dark:text-[#8d7cb4]">
                         +{avail.length - (compact ? 1 : 3)}
                       </span>
@@ -449,6 +510,14 @@ export default function AvailabilityCalendar({
             </span>
           </>
         )}
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-sm bg-emerald-400" />
+          {t('availDates.legendDateFree')}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-sm bg-rose-400" />
+          {t('availDates.legendDateBusy')}
+        </span>
         {onPickSlot && hasAnyAvailability && (
           <span className="ml-auto font-medium">
             {t('availCal.pickHint')}

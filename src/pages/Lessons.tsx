@@ -11,6 +11,7 @@ import {
   AZ_WEEKDAYS_LONG,
   AZ_WEEKDAYS_SHORT,
   DATE_LOCALES,
+  formatDMY,
   formatTimeHM,
   formatTimeRange,
   mondayIndex,
@@ -216,19 +217,8 @@ function Lessons() {
   function weekLabel() {
     const from = weekDays[0]
     const to = weekDays[6]
-
-    if (lang === 'az') {
-      if (from.getMonth() === to.getMonth()) {
-        return `${from.getDate()}–${to.getDate()} ${AZ_MONTHS[to.getMonth()]} ${to.getFullYear()}`
-      }
-      return `${from.getDate()} ${AZ_MONTHS[from.getMonth()]} – ${to.getDate()} ${AZ_MONTHS[to.getMonth()]} ${to.getFullYear()}`
-    }
-
-    const fmtOpts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }
-    if (from.getMonth() !== to.getMonth()) {
-      return `${from.toLocaleDateString(dateLocale, fmtOpts)} — ${to.toLocaleDateString(dateLocale, { ...fmtOpts, year: 'numeric' })}`
-    }
-    return `${from.toLocaleDateString(dateLocale, fmtOpts)} — ${to.getDate()} ${to.toLocaleDateString(dateLocale, { month: 'long', year: 'numeric' })}`
+    // Vahid GG/AA/İİİİ format (istifadəçi tələbi)
+    return `${formatDMY(from)} – ${formatDMY(to)}`
   }
 
   function monthLabel() {
@@ -237,12 +227,11 @@ function Lessons() {
   }
 
   function dayLabel() {
-    if (lang === 'az') {
-      return `${AZ_WEEKDAYS_LONG[anchor.getDay()]}, ${anchor.getDate()} ${AZ_MONTHS[anchor.getMonth()]} ${anchor.getFullYear()}`
-    }
-    return anchor.toLocaleDateString(dateLocale, {
-      day: '2-digit', month: 'long', year: 'numeric', weekday: 'long',
-    })
+    const weekdayName =
+      lang === 'az'
+        ? AZ_WEEKDAYS_LONG[anchor.getDay()]
+        : anchor.toLocaleDateString(dateLocale, { weekday: 'long' })
+    return `${weekdayName}, ${formatDMY(anchor)}`
   }
 
   function periodLabel() {

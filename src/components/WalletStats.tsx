@@ -47,7 +47,8 @@ function WalletStats({ transactions }: { transactions: WalletTx[] }) {
     }
 
     const buckets: WeekBucket[] = starts.map(d => ({
-      label: d.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' }),
+      // GG/AA (rəqəm) — vahid tarix formatı
+      label: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
       earned: 0,
       spent: 0,
     }))

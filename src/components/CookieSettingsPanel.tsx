@@ -12,6 +12,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCookieConsent } from '../hooks/useCookieConsent'
 import { CONSENT_VERSION } from '../lib/consent'
+import { formatDMY } from '../lib/azDate'
 
 type Props = {
   /** Qərar verildikdə (panelin istifadə olunduğu kontekstdən asılı) */
@@ -133,11 +134,7 @@ export default function CookieSettingsPanel({ onDecided, showCurrentState = fals
           <>
             {' · '}
             {t('cookies.lastUpdated', {
-              date: new Date(record.updatedAt).toLocaleDateString(undefined, {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-              }),
+              date: formatDMY(new Date(record.updatedAt)),
             })}
           </>
         )}

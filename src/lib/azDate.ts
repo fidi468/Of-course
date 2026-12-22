@@ -68,6 +68,17 @@ export function formatTimeHM(date: Date): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+/** "20/12/2026" — gün/ay/il (bütün tarix göstərişləri bu formada olmalıdır) */
+export function formatDMY(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`
+}
+
+/** "20/12/2026 · 02:06" — tarix + saat */
+export function formatDMYTime(date: Date): string {
+  return `${formatDMY(date)} · ${formatTimeHM(date)}`
+}
+
 /** "14:00–16:00" — başlama + bitmə vaxtı (müddət saatlarla) */
 export function formatTimeRange(start: Date, durationHours: number): string {
   const end = new Date(start.getTime() + durationHours * 60 * 60 * 1000)

@@ -198,7 +198,8 @@
     "dateFrom": "From date",
     "dateTo": "To date",
     "clearDates": "Clear",
-    "balanceBefore": "Before: {{value}}"
+    "balanceBefore": "Before: {{value}}",
+    "dateSingle": "Search date"
   },
   "notFound": {
     "title": "Page not found",
@@ -1119,7 +1120,8 @@
     "pending": "Pending",
     "busyTitle": "Busy: {{time}} ({{duration}} h)",
     "slotInPast": "That time has passed — pick a future time.",
-    "slotBusy": "This time overlaps another lesson of the teacher."
+    "slotBusy": "This time overlaps another lesson of the teacher.",
+    "dateBusy": "That day is busy — pick another day"
   },
   "publicProfile": {
     "notFound": "Profile not found.",
@@ -1417,5 +1419,15 @@
       "admin": "moderator decision",
       "inappropriate": "inappropriate content"
     }
+  },
+  "availDates": {
+    "title": "Availability by date",
+    "subtitle": "Mark specific days as free or busy — others see this on your calendar",
+    "free": "Free",
+    "busy": "Busy",
+    "clickHint": "Tap a day: free → busy → clear",
+    "upcoming": "Upcoming marked days",
+    "legendDateFree": "Free date",
+    "legendDateBusy": "Busy date"
   }
 }

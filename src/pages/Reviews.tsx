@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
+import { formatDMY } from '../lib/azDate'
 import {
   moderationPendingMessage,
   moderationRejectedMessage,
@@ -471,11 +472,7 @@ export default function Reviews() {
                               {row.author?.full_name || t('sessions.user')}
                             </p>
                             <p className="text-[10px] text-[#a18bb8]">
-                              {new Date(row.created_at).toLocaleDateString(undefined, {
-                                day: '2-digit',
-                                month: 'long',
-                                year: 'numeric',
-                              })}
+                              {formatDMY(new Date(row.created_at))}
                             </p>
                           </div>
                         </div>
