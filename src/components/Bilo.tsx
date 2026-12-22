@@ -25,6 +25,8 @@ import CrowAvatar from './CrowAvatar'
 
 /* ---------------- localStorage helpers ---------------- */
 
+const UI_LANGS = ['az', 'en', 'ru', 'tr'] as const
+
 const TIPS_KEY = 'ofcourse-bilo-tips'
 const ONBOARDING_KEY = 'ofcourse-onboarding'
 const DISMISSED_KEY = 'ofcourse-bilo-dismissed'
@@ -93,6 +95,9 @@ function writeDismissed(ids: string[]) {
 
 type FaqItem = { qKey: string; aKey: string; to: string; labelKey: string }
 
+/** Admin cavablandırdıqdan sonra hazır suallara düşən suallar (bilo_faq) */
+type DynamicFaqItem = { id: number; question: string; answer: string; lang: string }
+
 const FAQ_ITEMS: FaqItem[] = [
   { qKey: 'bilo.faq.q1', aKey: 'bilo.faq.a1', to: '/skills', labelKey: 'bilo.faq.q1Action' },
   { qKey: 'bilo.faq.q2', aKey: 'bilo.faq.a2', to: '/wallet', labelKey: 'bilo.faq.q2Action' },
@@ -160,6 +165,28 @@ function matchFaq(text: string, questions: string[]): number {
   return bestScore >= 1 ? best : -1
 }
 
+/** Sual mətnini müqayisə üçün normallaşdırır — durğu işarələri və qısa sözlər çıxıl */
+function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(w => w.length > 2)
+}
+
+/** İki sual arasındaki üst-üstə düşmə — 0..1 arası (bilo_faq üçün) */
+function matchScore(question: string, prepared: string): number {
+  const a = new Set(tokenize(question))
+  const b = new Set(tokenize(prepared))
+  if (a.size === 0 || b.size === 0) return 0
+
+  let inter = 0
+  a.forEach(w => {
+    if (b.has(w)) inter++
+  })
+  return inter / Math.min(a.size, b.size)
+}
+
 /* ---------------- Əsas komponent ---------------- */
 
 type Suggestion = { id: string; textKey: string; to: string; labelKey: string }
@@ -171,7 +198,7 @@ type BiloProps = {
 }
 
 export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const location = useLocation()
 
@@ -186,6 +213,10 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
   const msgId = useRef(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // Sual pipeline — hazır cavabı olmayan suallar admin panelinə göndərilir
+  const [askSending, setAskSending] = useState(false)
+  const [dynamicFaq, setDynamicFaq] = useState<DynamicFaqItem[]>([])
 
   // Salam qabarcığı — ilk ziyarətdə Bilo özü salamlayır (bir dəfə).
   // Yuxarı prioritetli pəncərə açıq olanda gizlədilir (UX #2)
@@ -222,6 +253,31 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
   }, [messages])
+
+  // Admin cavablandırdığı suallar — "hazır suallar" siyahısı (bilo_faq).
+  // Panel açılanda çəkilir; cədvəl yoxdursa (migration tətbiq edilməyibsə)
+  // səssizcə deqradasiya — statik FAQ işləməyə davam edir.
+  useEffect(() => {
+    if (!open) return
+
+    let cancelled = false
+
+    void (async () => {
+      const { data, error } = await supabase
+        .from('bilo_faq')
+        .select('id, question, answer, lang')
+        .eq('is_active', true)
+        .order('created_at', { ascending: true })
+        .limit(20)
+
+      if (cancelled || error) return
+      setDynamicFaq((data ?? []) as DynamicFaqItem[])
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [open, location.pathname])
 
   // İstifadəçi vəziyyəti — tövsiyələr üçün (yüngül sorğular, route dəyişəndə)
   const [stateData, setStateData] = useState<{
@@ -364,6 +420,14 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
     )
   }, [onboarding, user, tipsEnabled, autoCompleted])
 
+  // Admin cavabları — hazır suallar siyahısında dilə uyğun göstərilir.
+  // Seçilmiş dildə element yoxdursa hamısı göstərilir (boş siyahıdan yaxşı).
+  const dbFaqItems = useMemo(() => {
+    const lang = i18n.resolvedLanguage?.split('-')[0] || 'az'
+    const inLang = dynamicFaq.filter(f => f.lang === lang)
+    return inLang.length > 0 ? inLang : dynamicFaq
+  }, [dynamicFaq, i18n.resolvedLanguage])
+
   function completeStep(step: string) {
     setOnboarding(prev => {
       const next: OnboardingState = {
@@ -439,21 +503,65 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
     askFaq(faq, t(faq.qKey))
   }
 
-  function handleSubmit(event: React.FormEvent) {
+  // Admin cavablandırdığı sual çipi — hazır cavablar siyahısından
+  function handleDynamicChip(item: DynamicFaqItem) {
+    pushUserMessage(item.question)
+    pushBiloMessage(item.answer)
+  }
+
+  // Sual əvvəlcədən hazırlanıbmı? — statik FAQ + admin cavabları (bilo_faq)
+  // yoxlanır; uyğun cavab tapsa dərhal göstərilir, adminə göndərilmir.
+  function findPreparedAnswer(text: string): { answer: string; faq?: FaqItem } | null {
+    const questions = FAQ_ITEMS.map(item => t(item.qKey))
+    const staticIndex = matchFaq(text, questions)
+    if (staticIndex >= 0) {
+      return { answer: t(FAQ_ITEMS[staticIndex].aKey), faq: FAQ_ITEMS[staticIndex] }
+    }
+
+    let best = 0
+    let bestItem: DynamicFaqItem | null = null
+    for (const item of dynamicFaq) {
+      const score = matchScore(text, item.question)
+      if (score > best) {
+        best = score
+        bestItem = item
+      }
+    }
+
+    return bestItem && best >= 0.5 ? { answer: bestItem.answer } : null
+  }
+
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     const text = draft.trim()
-    if (!text) return
+    if (!text || askSending) return
 
     setDraft('')
     pushUserMessage(text)
 
-    const questions = FAQ_ITEMS.map(item => t(item.qKey))
-    const matchIndex = matchFaq(text, questions)
+    // Hazır suallardan biridir — Bilo dərhal cavablayır, adminə göndərilmir
+    const prepared = findPreparedAnswer(text)
+    if (prepared) {
+      pushBiloMessage(prepared.answer, prepared.faq)
+      return
+    }
 
-    if (matchIndex >= 0) {
-      pushBiloMessage(t(FAQ_ITEMS[matchIndex].aKey), FAQ_ITEMS[matchIndex])
+    // Yeni sual — admin panelinə göndərilir (qonaq da yaza bilər).
+    // Admin cavablandırdıqdan sonra sual hazır suallar siyahısına düşür.
+    setAskSending(true)
+    const lang = i18n.resolvedLanguage?.split('-')[0] || 'az'
+    const { error } = await supabase.from('bilo_questions').insert({
+      question: text.slice(0, 500),
+      lang: (UI_LANGS as readonly string[]).includes(lang) ? lang : 'az',
+      ...(user ? { user_id: user.id } : {}),
+    })
+    setAskSending(false)
+
+    if (error) {
+      console.error('bilo_questions insert:', error.message)
+      pushBiloMessage(t('bilo.askError'))
     } else {
-      pushBiloMessage(t('bilo.chat.fallback'))
+      pushBiloMessage(t('bilo.askSent'))
     }
   }
 
@@ -461,38 +569,38 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
 
   return (
     <>
-      {/* Üzbəüz Bilo düyməsi + salam qabarcığı */}
-      {!open && (
-        <div className="fixed bottom-[88px] right-4 z-40 lg:bottom-8 lg:right-8">
-          {showTeaser && (
-            <div className="ofcourse-teaser of-card absolute bottom-16 right-0 w-52 px-3.5 py-2.5 text-xs font-semibold leading-4 text-[var(--text-primary)] shadow-[var(--shadow-modal)] rounded-2xl rounded-br-sm">
-              {t('bilo.teaser')}
-            </div>
-          )}
+      {/* Üzbəüz Bilo düyməsi + salam qabarcığı — açıq olanda da görünür,
+          yenidən basanda paneli bağlayır (balonu bağlama bug-ının düzəlişi) */}
+      <div className="fixed bottom-[88px] right-4 z-40 lg:bottom-8 lg:right-8">
+        {!open && showTeaser && (
+          <div className="ofcourse-teaser of-card absolute bottom-16 right-0 w-52 px-3.5 py-2.5 text-xs font-semibold leading-4 text-[var(--text-primary)] shadow-[var(--shadow-modal)] rounded-2xl rounded-br-sm">
+            {t('bilo.teaser')}
+          </div>
+        )}
 
-          <button
-            id="tour-bilo"
-            onClick={() => {
-              setOpen(true)
-              setShowTeaser(false)
-              writeFlag(TEASER_KEY, true)
-            }}
-            aria-label={t('bilo.open')}
-            className="bilo-float relative flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[var(--primary)] bg-white shadow-[var(--shadow-primary)] transition hover:-translate-y-0.5"
-          >
-            <CrowAvatar size={44} />
-            {/* Onlayn nöqtəsi */}
-            <span
-              aria-hidden="true"
-              className="absolute right-[3px] top-[3px] h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--success-bg)]"
-            />
-          </button>
-        </div>
-      )}
+        <button
+          id="tour-bilo"
+          onClick={() => {
+            setOpen(prev => !prev)
+            setShowTeaser(false)
+            writeFlag(TEASER_KEY, true)
+          }}
+          aria-label={open ? t('bilo.close') : t('bilo.open')}
+          aria-expanded={open}
+          className="bilo-float relative flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[var(--primary)] bg-white shadow-[var(--shadow-primary)] transition hover:-translate-y-0.5"
+        >
+          <CrowAvatar size={44} />
+          {/* Onlayn nöqtəsi */}
+          <span
+            aria-hidden="true"
+            className="absolute right-[3px] top-[3px] h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--success-bg)]"
+          />
+        </button>
+      </div>
 
       {/* Köməkçi paneli — söhbət formatında */}
       {open && (
-        <div className="fixed bottom-[88px] right-4 z-40 flex w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[24px] border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)] lg:bottom-[108px] lg:right-8 lg:w-[380px] lg:h-[520px] max-h-[calc(100vh-140px)]">
+        <div className="fixed bottom-[164px] right-4 z-40 flex w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[24px] border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)] lg:bottom-[108px] lg:right-8 lg:w-[380px] lg:h-[520px] max-h-[calc(100vh-210px)]">
           {/* Başlıq — qradiyent */}
           <div className="flex shrink-0 items-center gap-3 bg-[var(--brand-gradient)] px-5 py-4">
             <CrowAvatar size={40} />
@@ -532,6 +640,18 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
                   className="rounded-full border-2 border-[var(--primary)] bg-[var(--bg-card)] px-3.5 py-2 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
                 >
                   {t(chipKey)}
+                </button>
+              ))}
+
+              {/* Admin cavablandırdığı suallar — hazır suallar siyahısından */}
+              {dbFaqItems.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleDynamicChip(item)}
+                  className="rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
+                >
+                  {item.question}
                 </button>
               ))}
             </div>
@@ -688,7 +808,7 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
             />
             <button
               type="submit"
-              disabled={!draft.trim()}
+              disabled={!draft.trim() || askSending}
               aria-label={t('bilo.chat.send')}
               className="of-btn of-btn-primary h-12 w-12 shrink-0"
             >

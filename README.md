@@ -95,6 +95,7 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **38** | **38_pdf_materials.sql** | **PDF materiallar: kind='pdf', fayl sütunları + CHECK-lər, private lesson-files bucket + storage RLS (YENİ)** |
 | **39** | **39_user_feedback.sql** | **Platforma rəyləri: user_feedback (1 istifadəçi=1 rəy), feedback_reports, admin moderasiyası + audit, anon üçün profiles icazəsi (YENİ)** |
 | **40** | **40_disable_phone_gates.sql** | **Telefon OTP qapılarının MÜVƏQQƏTİ ləğvi: lesson_requests RLS (09), respond_to_request (09), set_user_plan (22); user_phones və RPC-lər QALIR — geri qaytarmaq asan (YENİ)** |
+| **41** | **41_bilo_questions.sql** | **Bilo sualları: istifadəçi sualı → admin cavabı → hazır suallar (YENİ)** |
 
 ## Deploy
 

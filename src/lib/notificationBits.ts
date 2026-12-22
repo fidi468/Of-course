@@ -73,6 +73,21 @@ export const ICONS: Record<NotificationType, IconStyle> = {
     path: 'M8 21h8m-4-4v4M7 4h10v4a5 5 0 11-10 0V4zM7 5H5v1a3 3 0 003 3M17 5h2v1a3 3 0 01-3 3',
     className: 'ntf-warning',
   },
+  goal_completed: {
+    // bayraq ikonu — təlim məqsədi tamamlandı
+    path: 'M5 21V4m0 1h11l-2 4 2 4H5',
+    className: 'ntf-success',
+  },
+  bilo_question_new: {
+    // sual baloncuğu ikonu — Bilo-ya yeni sual gəldi
+    path: 'M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4-.8L3 21l1.9-3.8A7.32 7.32 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+    className: 'ntf-purple',
+  },
+  bilo_question_answered: {
+    // check baloncuğu — sualın cavablandırıldı
+    path: 'M5 13l4 4L19 7m-8 13a9 9 0 110-18 9 9 0 010 18z',
+    className: 'ntf-success',
+  },
 }
 
 /** Relative vaxt: <1 dəq "indi", sonra dəq/saat/gün əvvəl.

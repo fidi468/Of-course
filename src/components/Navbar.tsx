@@ -102,6 +102,23 @@ export default function Navbar() {
           </div>
         )}
 
+        {/* Qonaq — kataloqa baxmaq üçün Bacarıqlar düyməsi (giriş pəncərəsinə yönəlir) */}
+        {!user && !loading && (
+          <div className="hidden items-center gap-1 md:flex">
+            <Link
+              to="/skills"
+              aria-current={location.pathname === '/skills' ? 'page' : undefined}
+              className={`rounded-lg px-4 py-2 text-base transition-colors ${
+                location.pathname === '/skills'
+                  ? 'bg-[var(--nav-active-bg)] font-semibold text-[var(--primary)]'
+                  : 'font-medium text-[var(--text-primary)] hover:bg-[var(--bg-soft)]'
+              }`}
+            >
+              {t('nav.skills')}
+            </Link>
+          </div>
+        )}
+
         {/* Sağ tərəf — ardıcıllıq: tema, zəng, balans, paylaş, avatar, dil.
             Mobil (<sm): balans çipi və "paylaş" gizlidir (MobilNav/Pulqabı və
             Profil səhifəsindən çatdır) — 390px-ə sığır, üfüqi daşma yoxdur */}

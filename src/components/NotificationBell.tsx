@@ -29,6 +29,7 @@ import {
 } from '../lib/notifications'
 import type { AppNotification } from '../lib/notifications'
 
+
 export default function NotificationBell() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()

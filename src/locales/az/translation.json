@@ -752,7 +752,18 @@
       "colReason": "Səbəb",
       "colWhen": "Tarix",
       "attempt": "cəhd (nömrə yoxdur)"
-    }
+    },
+    "biloQuestionsTitle": "Bilo sualları",
+    "noBiloQuestions": "Hazırda cavab gözləyən sual yoxdur.",
+    "biloFaqNote": "Bilo-ya yazılan, əvvəlcədən hazır olmayan suallar buraya düşür. Cavablandırdıqdan sonra sual avtomatik Bilo-nun hazır suallar siyahısına yerləşdirilir.",
+    "biloPending": "Cavab gözləyir",
+    "biloBy": "Sualı yazıb",
+    "biloGuest": "Qonaq (giriş etməyib)",
+    "biloAnswerPlaceholder": "Cavabını yaz…",
+    "biloAnswerBtn": "Cavabla və hazır suallara əlavə et",
+    "biloAnsweredNow": "Cavab verildi və hazır suallara əlavə olundu.",
+    "biloAnsweredTitle": "Son cavablandırılanlar",
+    "biloAnsweredBy": "Cavab verildi"
   },
   "notifications": {
     "title": "Bildirişlər",
@@ -778,7 +789,10 @@
       "skill_proposal_new": "{{name}} yeni bacarıq təklifi göndərdi",
       "skill_proposal_approved": "Bacarıq təklifin təsdiqləndi — artıq siyahıdadır",
       "skill_proposal_rejected": "Bacarıq təklifin rədd edildi",
-      "achievement_earned": "Yeni nailiyyət qazandın — profildə bax"
+      "achievement_earned": "Yeni nailiyyət qazandın — profildə bax",
+      "goal_completed": "Təlim məqsədinə çatdın — əla!",
+      "bilo_question_new": "Bilo-ya yeni sual göndərildi",
+      "bilo_question_answered": "Bilo sualın cavablandırıldı — hazır suallara bax"
     },
     "pageTitle": "Bildirişlər",
     "allRead": "Bütün bildirişlər oxunub",
@@ -1053,7 +1067,14 @@
       "balance": "Balansım niyə azalıb?"
     },
     "faq.q6Action": "Seanslara keç",
-    "faq.q7Action": "Seanslara keç"
+    "faq.q7Action": "Seanslara keç",
+    "askTitle": "Sual ver",
+    "askPlaceholder": "Sualını yaz — hazır cavab varsa dərhal deyərəm, yoxdursa komandaya çatdıraram…",
+    "askSend": "Göndər",
+    "askSending": "Göndərilir…",
+    "askPrepared": "Hazır cavab",
+    "askSent": "Sualın komandaya göndərildi! Cavablandıqdan sonra hazır suallar arasında görünəcək.",
+    "askError": "Sual göndərilə bilmədi — bir az sonra yenidən cəhd et."
   },
   "availCal": {
     "prevMonth": "Əvvəlki ay",

@@ -752,7 +752,18 @@
       "colReason": "Sebep",
       "colWhen": "Tarih",
       "attempt": "deneme (numara yok)"
-    }
+    },
+    "biloQuestionsTitle": "Bilo soruları",
+    "noBiloQuestions": "Şu anda cevap bekleyen soru yok.",
+    "biloFaqNote": "Bilo'ya yazılan ve önceden hazırlanmamış sorular buraya düşer. Cevaplandıktan sonra soru otomatik olarak Bilo'nun hazır sorular listesine eklenir.",
+    "biloPending": "Cevap bekliyor",
+    "biloBy": "Soran",
+    "biloGuest": "Konuk (giriş yapmadı)",
+    "biloAnswerPlaceholder": "Cevabını yaz…",
+    "biloAnswerBtn": "Cevapla ve hazır sorulara ekle",
+    "biloAnsweredNow": "Cevap verildi ve hazır sorulara eklendi.",
+    "biloAnsweredTitle": "Son cevaplananlar",
+    "biloAnsweredBy": "Cevaplandı"
   },
   "notifications": {
     "title": "Bildirimler",
@@ -778,7 +789,10 @@
       "skill_proposal_new": "{{name}} yeni bir beceri önerdi",
       "skill_proposal_approved": "Beceri önerin onaylandı — artık listede",
       "skill_proposal_rejected": "Beceri önerin reddedildi",
-      "achievement_earned": "Yeni bir başarı kazandın — profilinde gör"
+      "achievement_earned": "Yeni bir başarı kazandın — profilinde gör",
+      "goal_completed": "Öğrenme hedefine ulaştın — harika!",
+      "bilo_question_new": "Bilo'ya yeni soru gönderildi",
+      "bilo_question_answered": "Bilo sorun cevaplandı — hazır sorulara bak"
     },
     "pageTitle": "Bildirimler",
     "allRead": "Tüm bildirimler okundu",
@@ -1050,7 +1064,14 @@
       "order": "Seans nasıl ayarlanır?",
       "addSkill": "Beceri nasıl eklenir?",
       "balance": "Bakiyem neden azalıyor?"
-    }
+    },
+    "askTitle": "Soru sor",
+    "askPlaceholder": "Sorunu yaz — hazır cevap varsa hemen söylerim, yoksa ekibe iletirim…",
+    "askSend": "Gönder",
+    "askSending": "Gönderiliyor…",
+    "askPrepared": "Hazır cevap",
+    "askSent": "Sorun ekibe gönderildi! Cevaplandığında hazır sorular arasında görünecek.",
+    "askError": "Soru gönderilemedi — birazdan tekrar dene."
   },
   "availCal": {
     "prevMonth": "Önceki ay",

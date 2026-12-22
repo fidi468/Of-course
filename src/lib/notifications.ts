@@ -25,6 +25,9 @@ export type NotificationType =
   | 'skill_proposal_approved'
   | 'skill_proposal_rejected'
   | 'achievement_earned'
+  | 'goal_completed'
+  | 'bilo_question_new'
+  | 'bilo_question_answered'
 
 export type AppNotification = {
   id: number
@@ -95,6 +98,11 @@ export function notificationLink(
     return '/skills'
   // Nailiyyət bildirişi → profil səhifəsindəki nailiyyətlər bölməsi
   if (type === 'achievement_earned') return '/profile'
+
+  // Bilo sualı — admini panelə, sual sahibini Bilo panelinə yönləndirir
+  // (panel widget olduğundan ayrıca səhifəsi yoxdur — keçid yoxdur)
+  if (type === 'bilo_question_new') return '/admin'
+  if (type === 'bilo_question_answered') return null
 
   if (lessonRequestId === null) return null
 

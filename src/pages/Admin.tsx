@@ -171,6 +171,14 @@ export default function Admin() {
         <SkillProposalsSection t={t} />
       </section>
 
+      {/* Bilo sualları — hazır olmayan sualları cavablandır (migration 41) */}
+      <section className="mt-8">
+        <h2 className="text-lg font-bold text-[#281078]">
+          {t('admin.biloQuestionsTitle')}
+        </h2>
+        <BiloQuestionsSection t={t} />
+      </section>
+
       {/* Reports section — filtrlər + daxili qeydlər (migration 32) */}
       <section className="mt-8">
         <h2 className="text-lg font-bold text-[#281078]">
@@ -773,6 +781,209 @@ function SkillProposalsSection({ t }: { t: (key: string) => string }) {
           </div>
         </article>
       ))}
+    </div>
+  )
+}
+
+// =====================================================================
+// BiloQuestionsSection — Bilo köməkçisinə yazılan, əvvəlcədən hazır
+// olmayan suallar (migration 30). Cavablandıqdan sonra sual avtomatik
+// bilo_faq cədvəlinə düşür — Bilo panelində "hazır suallar" arasında
+// hamıya görünür. RLS: admin bütün sualları görür; status yalnız
+// answer_bilo_question SECURITY DEFINER RPC ilə dəyişir.
+// =====================================================================
+
+type BiloQuestionRow = {
+  id: number
+  question: string
+  lang: string
+  answer: string | null
+  status: string
+  created_at: string
+  answered_at: string | null
+  asker?: { full_name: string | null } | null
+}
+
+const BILO_Q_SELECT = `
+  id,
+  question,
+  lang,
+  answer,
+  status,
+  created_at,
+  answered_at,
+  asker:profiles!bilo_questions_user_id_fkey ( full_name )
+`
+
+function BiloQuestionsSection({ t }: { t: (key: string) => string }) {
+  const [pending, setPending] = useState<BiloQuestionRow[]>([])
+  const [answered, setAnswered] = useState<BiloQuestionRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [drafts, setDrafts] = useState<Record<number, string>>({})
+  const [sending, setSending] = useState<number | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadQuestions() {
+      // Pending + son cavablandırılanlar paralel çəkilir
+      const [{ data: pend, error: errPend }, { data: ans, error: errAns }] =
+        await Promise.all([
+          supabase
+            .from('bilo_questions')
+            .select(BILO_Q_SELECT)
+            .eq('status', 'pending')
+            .order('created_at', { ascending: true }),
+          supabase
+            .from('bilo_questions')
+            .select(BILO_Q_SELECT)
+            .eq('status', 'answered')
+            .order('answered_at', { ascending: false })
+            .limit(8),
+        ])
+
+      if (cancelled) return
+
+      const firstError = errPend ?? errAns
+      if (firstError) {
+        setError(firstError.message)
+      } else {
+        setPending((pend ?? []) as unknown as BiloQuestionRow[])
+        setAnswered((ans ?? []) as unknown as BiloQuestionRow[])
+      }
+      setLoading(false)
+    }
+
+    void loadQuestions()
+
+    return () => {
+      cancelled = true
+    }
+  }, [success])
+
+  async function handleAnswer(id: number) {
+    const answer = (drafts[id] ?? '').trim()
+    if (!answer || sending === id) return
+
+    setSending(id)
+    setError('')
+    setSuccess('')
+
+    const { error: err } = await supabase.rpc('answer_bilo_question', {
+      p_question_id: id,
+      p_answer: answer,
+    })
+
+    if (err) {
+      setError(err.message)
+    } else {
+      // success dəyişəndə effect siyahını yenidən çəkir
+      setSuccess(t('admin.biloAnsweredNow'))
+      setDrafts(prev => ({ ...prev, [id]: '' }))
+    }
+    setSending(null)
+  }
+
+  if (loading) return <p className="mt-3 text-sm text-[#8065a8]">{t('common.loading')}</p>
+
+  return (
+    <div className="mt-3">
+      <p className="mb-3 text-[11px] text-[#8065a8]">{t('admin.biloFaqNote')}</p>
+
+      {error && (
+        <div className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-600">
+          {error}
+        </div>
+      )}
+      {success && (
+        <div className="mb-3 rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-700">
+          {success}
+        </div>
+      )}
+
+      {/* Cavab gözləyən suallar */}
+      {pending.length === 0 ? (
+        <p className="text-sm text-[#8065a8]">{t('admin.noBiloQuestions')}</p>
+      ) : (
+        <div className="space-y-3">
+          {pending.map(q => (
+            <article
+              key={q.id}
+              className="rounded-xl border border-[#ead0f6] bg-white p-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="max-w-[70%] text-sm font-semibold text-[#281078]">
+                  {q.question}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded-full bg-[#f4e1fb] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#8b20d5]">
+                    {q.lang}
+                  </span>
+                  <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                    {t('admin.biloPending')}
+                  </span>
+                </div>
+              </div>
+
+              <p className="mt-1.5 text-[10px] text-[#a18bb8]">
+                {t('admin.biloBy')}: {q.asker?.full_name?.trim() || t('admin.biloGuest')} ·{' '}
+                {new Date(q.created_at).toLocaleString()}
+              </p>
+
+              <div className="mt-3">
+                <textarea
+                  value={drafts[q.id] ?? ''}
+                  onChange={e =>
+                    setDrafts(prev => ({ ...prev, [q.id]: e.target.value }))
+                  }
+                  rows={3}
+                  maxLength={2000}
+                  placeholder={t('admin.biloAnswerPlaceholder')}
+                  aria-label={t('admin.biloAnswerPlaceholder')}
+                  className="w-full resize-y rounded-xl border border-[#ead0f6] bg-white px-3 py-2 text-xs text-[#3b3155] outline-none transition placeholder:text-[#b49ac5] focus:border-purple-400 dark:border-[#3d2f66] dark:bg-[#2a2048] dark:text-[#d4c9ec]"
+                />
+                <div className="mt-2 flex justify-end">
+                  <button
+                    disabled={sending === q.id || !(drafts[q.id] ?? '').trim()}
+                    onClick={() => void handleAnswer(q.id)}
+                    className="rounded-lg bg-green-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {sending === q.id
+                      ? t('common.loading')
+                      : `✓ ${t('admin.biloAnswerBtn')}`}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* Son cavablandırılanlar */}
+      {answered.length > 0 && (
+        <div className="mt-6">
+          <h3 className="text-[10px] font-bold uppercase tracking-wide text-[#a18bb8]">
+            {t('admin.biloAnsweredTitle')}
+          </h3>
+          <div className="mt-2 space-y-2">
+            {answered.map(q => (
+              <article
+                key={q.id}
+                className="rounded-xl border border-green-100 bg-green-50/50 p-3"
+              >
+                <p className="text-xs font-semibold text-[#281078]">{q.question}</p>
+                <p className="mt-1 text-xs text-[#604c85]">{q.answer}</p>
+                <p className="mt-1.5 text-[10px] text-[#a18bb8]">
+                  {t('admin.biloAnsweredBy')}:{' '}
+                  {new Date(q.answered_at ?? q.created_at).toLocaleString()}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

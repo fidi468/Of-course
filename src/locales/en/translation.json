@@ -752,7 +752,18 @@
       "colReason": "Reason",
       "colWhen": "Date",
       "attempt": "attempt (no number)"
-    }
+    },
+    "biloQuestionsTitle": "Bilo questions",
+    "noBiloQuestions": "There are no questions waiting for an answer right now.",
+    "biloFaqNote": "Questions written to Bilo that were not prepared in advance arrive here. Once you answer, the question is automatically placed in Bilo's ready-questions list.",
+    "biloPending": "Awaiting answer",
+    "biloBy": "Asked by",
+    "biloGuest": "Guest (not logged in)",
+    "biloAnswerPlaceholder": "Write your answer…",
+    "biloAnswerBtn": "Answer & add to ready questions",
+    "biloAnsweredNow": "Answered and added to the ready questions.",
+    "biloAnsweredTitle": "Recently answered",
+    "biloAnsweredBy": "Answered"
   },
   "notifications": {
     "title": "Notifications",
@@ -778,7 +789,10 @@
       "skill_proposal_new": "{{name}} proposed a new skill",
       "skill_proposal_approved": "Your skill proposal was approved — it is now in the list",
       "skill_proposal_rejected": "Your skill proposal was rejected",
-      "achievement_earned": "You earned a new achievement — see your profile"
+      "achievement_earned": "You earned a new achievement — see your profile",
+      "goal_completed": "You reached your learning goal — great job!",
+      "bilo_question_new": "A new question was sent to Bilo",
+      "bilo_question_answered": "Your Bilo question was answered — check the ready questions"
     },
     "pageTitle": "Notifications",
     "allRead": "All notifications read",
@@ -1050,7 +1064,14 @@
       "order": "How do I book a session?",
       "addSkill": "How do I add a skill?",
       "balance": "Why is my balance going down?"
-    }
+    },
+    "askTitle": "Ask a question",
+    "askPlaceholder": "Type your question — if a ready answer exists I reply instantly, otherwise I pass it to the team…",
+    "askSend": "Send",
+    "askSending": "Sending…",
+    "askPrepared": "Ready answer",
+    "askSent": "Your question was sent to the team! Once answered, it will appear among the ready questions.",
+    "askError": "The question could not be sent — please try again in a moment."
   },
   "availCal": {
     "prevMonth": "Previous month",
