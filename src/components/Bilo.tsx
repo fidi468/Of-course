@@ -77,7 +77,11 @@ function writeOnboarding(state: OnboardingState) {
 function readDismissed(): string[] {
   try {
     const raw = localStorage.getItem(DISMISSED_KEY)
-    return raw ? (JSON.parse(raw) as string[]) : []
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    // Sərt yoxlama: saxta/əski format (məs. "true") massiv deyilsə, bütün tətbiq
+    // çökür (dismissed.includes funksiya deyil). Bu halda dəyər sıfırlanır.
+    return Array.isArray(parsed) ? parsed.filter(x => typeof x === 'string') : []
   } catch {
     return []
   }
