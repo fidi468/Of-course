@@ -417,6 +417,12 @@ insert into public.moderation_terms (term, lang, category) values
   ('poveshu','ru','threat'),
   -- bütün dillər — şübhəli (pending): seksual məzmun
   ('sex','az_tr','sexual'),('seks','az_tr','sexual'),
+  -- AZ 'soyuş' slang (soyunmaq tələb forması, cinsi təcavüz konteksti):
+  -- ş→s normalizasiyası 'soyuş'→'soyus' qaytarır; 5 hərf → substring match
+  -- 'soyush/soyuşmaq/soyusam' də tutulur. FP yoxdur: 'soyuq', 'soyuducu',
+  -- 'soyunma otağı' 'soyus' ehtiva etmir → approved qalır.
+  -- Prod: id=513 (2026-12-23, real test ilə təsdiqlənib).
+  ('soyus','az_tr','sexual'),
   ('sex','en','sexual'),('porn','en','sexual'),('porno','en','sexual'),
   ('nude','en','sexual'),('nudes','en','sexual'),
   ('seks','ru','sexual'),('sex','ru','sexual'),('porn','ru','sexual'),
