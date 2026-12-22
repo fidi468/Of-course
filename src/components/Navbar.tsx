@@ -1,9 +1,9 @@
 /**
  * Navbar — qlobal naviqasiya (72px, token əsaslı).
  *
- * Sol: loqo + əsas menyu (Bacarıqlar · Təqvim · İstəklər · Seanslarım · Pulqabı)
+ * Sol: loqo + əsas menyu (Bacarıqlar · Təqvim · İstəklər · Seanslarım · Rəylər · Pulqabı)
  * Sağ (gap 12px): tema düyməsi · bildiriş zəngi · balans həbi ·
- * "Bacarıq paylaş" · avatar · dil seçicisi
+ * "Bacarıq əlavə et" · avatar · dil seçicisi
  *
  * - Aktiv menyu elementi cari marşrutdan törəyir (route-a görə)
  * - Loqo ağ fona malikdir — qaranlıqda .logo-wrap örtüyü ilə oxunaqlı qalır
@@ -154,16 +154,19 @@ export default function Navbar() {
                 )}
               </Link>
 
-              {/* 4) Bacarıq paylaş — mobilde gizlidir (Profil → "Bacarıq əlavə et").
-                  Qeyd: .of-btn qatlanmamış (unlayered) `display:inline-flex` qoyur →
-                  adi `hidden` utiliti işləmir, `hidden!` vacib modifikatoru lazımdır */}
+              {/* 4) Bacarıq əlavə et — hər ekranda görünür: mobildə kompakt "×" əvəzinə
+                  "+" ikonu (390px-ə sığır), ≥sm tam mətnli düymə. Profil səhifəsinin
+                  "Bacarıq əlavə et" formasını açır (?add=1). Qeyd: .of-btn qatlanmamış
+                  (unlayered) `display:inline-flex` qoyur → gizlətmək olsaydı
+                  `hidden!` lazım olardı, burada hər zaman görünür */}
               <Link
                 to="/profile?add=1"
-                title={t('nav.shareSkill')}
-                aria-label={t('nav.shareSkill')}
-                className="of-btn of-btn-primary hidden! h-10 px-4 text-sm sm:inline-flex"
+                title={t('nav.addSkill')}
+                aria-label={t('nav.addSkill')}
+                className="of-btn of-btn-primary h-10 w-10 p-0 text-xl sm:w-auto sm:px-4 sm:text-sm"
               >
-                {t('nav.shareSkill')}
+                <span aria-hidden="true" className="sm:hidden">+</span>
+                <span className="hidden sm:inline">{t('nav.addSkill')}</span>
               </Link>
 
               {/* 5) Profil avatarı */}

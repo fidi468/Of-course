@@ -601,8 +601,11 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
       {/* Köməkçi paneli — söhbət formatında */}
       {open && (
         <div className="fixed bottom-[164px] right-4 z-40 flex w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[24px] border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)] lg:bottom-[108px] lg:right-8 lg:w-[380px] lg:h-[520px] max-h-[calc(100vh-210px)]">
-          {/* Başlıq — qradiyent */}
-          <div className="flex shrink-0 items-center gap-3 bg-[var(--brand-gradient)] px-5 py-4">
+          {/* Başlıq — qradiyent. QEYD: `bg-[image:...]` tipli seçici vacibdir —
+              adi `bg-[var(--brand-gradient)]` Tailwind-də `background-color`
+              kimi derlənir, qradiyent dəyəri isə background-color üçün etibarsızdır →
+              fon şəffaf olur və aydın rejimdə ağ ✕/mətn görünmür */}
+          <div className="flex shrink-0 items-center gap-3 bg-[image:var(--brand-gradient)] px-5 py-4">
             <CrowAvatar size={40} />
 
             <div className="min-w-0 flex-1">
