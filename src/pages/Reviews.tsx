@@ -14,6 +14,11 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
+import {
+  moderationPendingMessage,
+  moderationRejectedMessage,
+  precheckModeration,
+} from '../lib/moderationClient'
 
 type FeedbackRow = {
   id: number
@@ -22,6 +27,8 @@ type FeedbackRow = {
   comment: string | null
   status: string
   hidden_reason: string | null
+  moderation_status?: string | null
+  moderation_reason?: string | null
   created_at: string
   author: { id: string; full_name: string; avatar_url: string | null } | null
 }
@@ -89,12 +96,17 @@ export default function Reviews() {
   const [reportText, setReportText] = useState('')
   const [reportDone, setReportDone] = useState(false)
 
+  // göndərişdən dərhal sonra göstərilən moderasiya bildirışı (reload-dan sonra
+  // öz satırın moderation_status sahəsi mənbə olur)
+  const [submittedPending, setSubmittedPending] = useState(false)
+
   const fetchReviews = useCallback(async () => {
     // yayımlanmış rəylər + öz rəyi (gizlədilibsə görmək üçün)
     let query = supabase
       .from('user_feedback')
       .select(`
-        id, user_id, rating, comment, status, hidden_reason, created_at,
+        id, user_id, rating, comment, status, hidden_reason,
+        moderation_status, moderation_reason, created_at,
         author:profiles!user_feedback_user_id_fkey ( id, full_name, avatar_url )
       `)
       .order('created_at', { ascending: sort === 'old' })
@@ -175,27 +187,49 @@ export default function Reviews() {
     setSubmitting(true)
     setFormError('')
 
-    if (myReview) {
-      const { error } = await supabase
-        .from('user_feedback')
-        .update({ rating, comment: comment.trim() || null })
-        .eq('id', myReview.id)
+    // Önbaxış (UX): rədd ediləcək mətn bazaya yazılmadan lokalizə mesaj
+    // göstərilir. RPC xətası → null → davam edir: server trigger yenə mütləq
+    // qərar verir (fail-safe).
+    const verdict = await precheckModeration(comment)
+    if (verdict?.status === 'rejected') {
       setSubmitting(false)
-      if (error) {
-        setFormError(error.message)
-        return
-      }
-    } else {
-      const { error } = await supabase
-        .from('user_feedback')
-        .insert({ user_id: user?.id, rating, comment: comment.trim() || null })
-      setSubmitting(false)
-      if (error) {
-        setFormError(error.message)
-        return
-      }
+      setFormError(moderationRejectedMessage(verdict.reason, t))
+      return
     }
 
+    const payload = { rating, comment: comment.trim() || null }
+
+    // .select() — BEFORE trigger moderation_status-u hesablayır; qayidan satır
+    // (PostgREST RETURNING) dəqiq qərarı verir.
+    const { data, error } = myReview
+      ? await supabase
+          .from('user_feedback')
+          .update(payload)
+          .eq('id', myReview.id)
+          .select('moderation_status, moderation_reason')
+          .maybeSingle()
+      : await supabase
+          .from('user_feedback')
+          .insert({ ...payload, user_id: user?.id })
+          .select('moderation_status, moderation_reason')
+          .maybeSingle()
+
+    setSubmitting(false)
+
+    if (error) {
+      setFormError(error.message)
+      return
+    }
+
+    const st = data?.moderation_status ?? verdict?.status ?? 'approved'
+    if (st === 'rejected') {
+      // Server trigger rədd etdi (satır yarandı, amma ictimaiyyət görmür)
+      setFormError(moderationRejectedMessage(data?.moderation_reason ?? null, t))
+      void reload()
+      return
+    }
+
+    setSubmittedPending(st === 'pending_review')
     setFormOpen(false)
     setConfirming(false)
     void reload()
@@ -223,6 +257,11 @@ export default function Reviews() {
   }
 
   const publishedRows = rows.filter(r => r.status === 'published')
+
+  // Öz rəyin moderasiya vəziyyəti — banner mənbəyi: satırın mövcud
+  // moderation_status-u, satır hələ yenilənməyibsə submittedPending
+  const myModStatus = myReview?.moderation_status ?? (submittedPending ? 'pending_review' : null)
+  const myModReason = myReview?.moderation_reason ?? null
 
   return (
     <main className="min-h-screen bg-[#fbf9ff] px-4 py-10 text-[#291078]">
@@ -462,11 +501,34 @@ export default function Reviews() {
                           ⚑ {t('reviews.report')}
                         </button>
                       )}
+
+                      {/* Öz rəyin moderasiya vəziyyəti — yalnız müəllif görür */}
+                      {mine && row.moderation_status === 'pending_review' && (
+                        <p className="mt-2 rounded-lg bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700">
+                          ⏳ {t('moderation.statusPending')}
+                        </p>
+                      )}
+                      {mine && row.moderation_status === 'rejected' && (
+                        <p className="mt-2 rounded-lg bg-red-50 px-2 py-1 text-[10px] font-semibold text-red-600">
+                          ⚠ {t('moderation.statusRejected')}
+                        </p>
+                      )}
                     </article>
                   )
                 })}
               </div>
             )}
+
+            {/* Öz rəyin moderasiya vəziyyəti */}
+            {myModStatus === 'rejected' ? (
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] leading-5 text-red-700">
+                {moderationRejectedMessage(myModReason, t)}
+              </div>
+            ) : myModStatus === 'pending_review' ? (
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-800">
+                ⏳ {moderationPendingMessage(t)}
+              </div>
+            ) : null}
 
             {/* Gizlədilmiş öz rəyi — səbəb göstər */}
             {myReview && myReview.status === 'hidden' && (

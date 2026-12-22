@@ -284,7 +284,13 @@
       "processing": "Fotoğraf işleniyor...",
       "invalidFile": "Sadece görüntü dosyaları (JPG, PNG, WEBP) seçilebilir.",
       "tooLarge": "Görüntü çok büyük. En fazla 10 MB.",
-      "processingError": "Görüntü işlenemedi. Başka bir tane seç."
+      "processingError": "Görüntü işlenemedi. Başka bir tane seç.",
+      "moderationNote": "Görseller yayınlanmadan önce moderasyon kontrolünden geçer.",
+      "pendingModeration": "Yeni görsel inceleniyor — onaylanana kadar eski görsel kalır",
+      "rejectedModeration": "Son yüklediğiniz görsel kurallara uymadı — eski görsel kalır",
+      "externalUrlNote": "Güvenlik nedeniyle harici bağlantılar artık kabul edilmiyor. Lütfen görseli galeri veya kamera düğmeleriyle yükleyin.",
+      "externalUrlBlocked": "Moderasyon politikası gereği harici bağlantılar kabul edilmiyor. Lütfen görseli galeri/kamera düğmeleriyle yükleyin.",
+      "moderationRequired": "Profil görseli yalnızca moderasyon onayından sonra değiştirilebilir."
     },
     "levelLabel": "Seviye",
     "activateSkill": "Beceriyi etkinleştir",
@@ -731,7 +737,23 @@
         "other": "Diğer"
       },
       "reportResolved": "Çözüldü",
-      "reportDismissed": "Reddedildi"
+      "reportDismissed": "Reddedildi",
+      "modFilterLabel": "Moderasyon",
+      "modFilterAll": "Tümü",
+      "modFilterPending": "Bekleyen",
+      "modFilterRejected": "Reddedilenler",
+      "modFilterApproved": "Onaylananlar",
+      "modStatus": {
+        "pending_review": "Moderasyon bekliyor",
+        "rejected": "Reddedildi",
+        "approved": "Onaylandı"
+      },
+      "approve": "Onayla",
+      "reject": "Reddet",
+      "pendingBtn": "Kuyuya geri al",
+      "rejectReasonPrompt": "Ret sebebini yazın (en az 3 karakter):",
+      "remoderate": "Tümünü yeniden kontrol et",
+      "remoderateDone": "{{count}} yorum yeniden kontrol edildi."
     },
     "phone": {
       "viewButton": "Telefon",
@@ -764,7 +786,18 @@
     "biloAnswerBtn": "Cevapla ve hazır sorulara ekle",
     "biloAnsweredNow": "Cevap verildi ve hazır sorulara eklendi.",
     "biloAnsweredTitle": "Son cevaplananlar",
-    "biloAnsweredBy": "Cevaplandı"
+    "biloAnsweredBy": "Cevaplandı",
+    "avatarQueue": {
+      "title": "Profil görseli moderasyonu",
+      "subtitle": "Yeni yüklenen görseller onay bekler — onaylanana kadar eski görsel kalır.",
+      "tabPending": "Bekleyen",
+      "tabRejected": "Reddedilenler",
+      "tabApproved": "Onaylananlar",
+      "empty": "Bu durumda görsel yok.",
+      "approve": "Onayla",
+      "reject": "Reddet",
+      "rejectReasonPrompt": "Ret sebebini yazın (en az 3 karakter):"
+    }
   },
   "notifications": {
     "title": "Bildirimler",
@@ -1366,6 +1399,23 @@
       "notConfigured": "Daily henüz yapılandırılmadı (DAILY_API_KEY tanımlı değil). Jitsi ana sağlayıcı olarak çalışıyor — yöneticiyle iletişime geç.",
       "denied": "Bu ders odasına erişimin yok",
       "roomTitle": "Daily ders odası"
+    }
+  },
+  "moderation": {
+    "statusPending": "İncelemede",
+    "statusRejected": "Reddedildi",
+    "pendingText": "Yorumunuz moderasyon incelemesinde. Topluluk kurallarına uygunsa kısa süre içinde yayınlanacak.",
+    "rejectedText": "Yorumunuzda uygun olmayan ifadeler tespit edildi ({{category}}). Lütfen metni düzenleyip tekrar gönderin.",
+    "categories": {
+      "profanity": "küfürler",
+      "insult": "hakaretler",
+      "hate": "nefret söylemi",
+      "threat": "tehditler",
+      "sexual": "uygunsuz içerik",
+      "spam": "spam",
+      "caps": "aşırı BÜYÜK harfler",
+      "admin": "moderatör kararı",
+      "inappropriate": "uygunsuz içerik"
     }
   }
 }

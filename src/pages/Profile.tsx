@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { authErrorKey } from '../lib/authErrors'
 import { fileToAvatarDataUrl } from '../lib/avatarImage'
+import { avatarModerationErrorText } from '../lib/moderationClient'
 import SkillModals, {
   type SkillData,
   type SkillProposal,
@@ -171,6 +172,34 @@ function initialsOf(fullName: string) {
     .join('') || 'U'
 }
 
+/**
+ * Avatar moderasiya vəziyyəti piltəsi — yalnız sahibin öz profilində görünür.
+ * Yoxdur/null → heç nə göstərilmir (adi istifadəçini narahat etmir).
+ */
+function AvatarModBadge({
+  status,
+  t,
+}: {
+  status: string | null
+  t: (key: string) => string
+}) {
+  if (status === 'pending_review') {
+    return (
+      <p className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700">
+        ⏳ {t('profile.avatar.pendingModeration')}
+      </p>
+    )
+  }
+  if (status === 'rejected') {
+    return (
+      <p className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-semibold text-red-600">
+        ⚠ {t('profile.avatar.rejectedModeration')}
+      </p>
+    )
+  }
+  return null
+}
+
 // Səviyyənin DB dəyərini i18n açarına çevirir (beginner → profile.levelBeginner)
 function levelKey(level: string) {
   if (level === 'beginner') return 'profile.levelBeginner'
@@ -235,6 +264,13 @@ function Profile() {
   const [avatarBusy, setAvatarBusy] = useState(false)
   const [avatarError, setAvatarError] = useState('')
 
+  // Avatar moderasiya vəziyyəti (42_content_moderation.sql):
+  // avatar_moderations-da ən son namizədin statusu — sahibi RLS ilə görür
+  const [avatarMod, setAvatarMod] = useState<{
+    status: string
+    reason: string | null
+  } | null>(null)
+
   const [editSkill, setEditSkill] = useState<MySkill | null>(null)
   const [editLevel, setEditLevel] = useState('')
   const [editDescription, setEditDescription] = useState('')
@@ -297,7 +333,7 @@ function Profile() {
       setPageError('')
 
       try {
-        const [profileRes, skillsRes, statsRes, sessionsRes, reviewsRes, portfolioRes] =
+        const [profileRes, skillsRes, statsRes, sessionsRes, reviewsRes, portfolioRes, avatarModRes] =
           await Promise.all([
             fetchProfile(userId),
             fetchMySkills(userId),
@@ -305,6 +341,13 @@ function Profile() {
             fetchCompletedSessionCount(userId),
             fetchMyReviews(userId),
             fetchPortfolio(userId),
+            // Avatar moderasiya namizədi — cədvəl mövcud deyilsə xəta etibarsızdır
+            supabase
+              .from('avatar_moderations')
+              .select('status, moderation_reason, created_at')
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle(),
           ])
 
         if (ignore) return
@@ -342,6 +385,14 @@ function Profile() {
             ? []
             : ((portfolioRes.data ?? []) as unknown as PortfolioItem[])
         )
+
+        // Avatar moderasiya vəziyyəti (pending/rejected — köhnə şəkil qalır)
+        if (!avatarModRes.error && avatarModRes.data) {
+          const m = avatarModRes.data as { status: string; moderation_reason: string | null }
+          setAvatarMod({ status: m.status, reason: m.moderation_reason })
+        } else if (!avatarModRes.error) {
+          setAvatarMod(null)
+        }
       } catch (err: unknown) {
         if (ignore) return
 
@@ -460,22 +511,60 @@ function Profile() {
 
     if (!user || !profile) return
 
+    const newAvatar = editAvatarUrl.trim()
+    const oldAvatar = profile.avatar_url ?? ''
+    const avatarChanged = newAvatar !== oldAvatar
+
     setProfileSaving(true)
     setProfileError('')
 
     try {
+      let avatarToSave: string | null = newAvatar || null
+      let pendingAvatar = false
+
+      if (avatarChanged && newAvatar && !newAvatar.startsWith('data:')) {
+        // Xarici linklər moderasiya keçə bilməz (həqiqətən host olunan məzmunu
+        // yoxlamaq mümkün deyil) → guard trigger də bloklayır; aydın mesaj
+        setProfileError(t('profile.avatar.externalUrlBlocked'))
+        return
+      }
+
+      if (avatarChanged && newAvatar.startsWith('data:')) {
+        // Yeni şəkil → PRIVATE staging (server: format + MAGIC BYTES + ölçü).
+        // FAIL-SAFE: təsdiq olunana qədər köhnə şəkil qalır.
+        const { data: mod, error: modError } = await supabase.rpc(
+          'submit_avatar_for_moderation',
+          { p_image_data_url: newAvatar }
+        )
+
+        if (modError) {
+          setProfileError(avatarModerationErrorText(modError.message, t))
+          return
+        }
+
+        const st =
+          (mod as { status?: string } | null)?.status ?? 'pending_review'
+        if (st === 'pending_review') {
+          pendingAvatar = true
+          // profiles.avatar_url DƏYİŞMİR — köhnə şəkil yayında qalır
+          avatarToSave = oldAvatar || null
+        }
+        // st === 'approved' (eyni şəkil əvvəllər təsdiqlənib) → RPC avatar_url-i
+        // artıq yazdı; avatarToSave = newAvatar DB-dəki ilə eynidir → guard keçir
+      }
+
       const { error } = await supabase
         .from('profiles')
         .update({
           full_name: editFullName.trim(),
           bio: editBio.trim() || null,
-          avatar_url: editAvatarUrl.trim() || null,
+          avatar_url: avatarToSave,
           university: editUniversity.trim() || null,
         })
         .eq('id', user.id)
 
       if (error) {
-        setProfileError(error.message)
+        setProfileError(avatarModerationErrorText(error.message, t))
         return
       }
 
@@ -483,10 +572,24 @@ function Profile() {
         ...profile,
         full_name: editFullName.trim(),
         bio: editBio.trim() || null,
-        avatar_url: editAvatarUrl.trim() || null,
+        avatar_url: avatarToSave,
         university: editUniversity.trim() || null,
       })
       setProfileModal(false)
+
+      if (pendingAvatar) {
+        // Namizəd statusunu yenidən oxu — profil başlığında ⏳ not göstəriləcək
+        const { data: modRow } = await supabase
+          .from('avatar_moderations')
+          .select('status, moderation_reason, created_at')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
+        if (modRow) {
+          const m = modRow as { status: string; moderation_reason: string | null }
+          setAvatarMod({ status: m.status, reason: m.moderation_reason })
+        }
+      }
     } catch (err: unknown) {
       setProfileError(
         err instanceof Error ? err.message : t('profile.unexpected')
@@ -943,6 +1046,11 @@ function Profile() {
               <h2 className="text-2xl font-bold">
                 {profile?.full_name || t('profile.user')}
               </h2>
+
+              {/* Avatar moderasiya vəziyyəti — yalnız sahibi üçün */}
+              <div className="mt-1 md:mt-0">
+                <AvatarModBadge status={avatarMod?.status ?? null} t={t} />
+              </div>
 
               {profile?.university && (
                 <p className="text-[#89859A]">
@@ -1463,6 +1571,11 @@ function Profile() {
                           {t('profile.avatar.processing')}
                         </p>
                       )}
+
+                      {/* Moderasiya siyasəti qeydi (migration 42) */}
+                      <p className="text-[10px] leading-4 text-[#89859A]">
+                        {t('profile.avatar.moderationNote')}
+                      </p>
                     </div>
                   </div>
 
@@ -1490,20 +1603,12 @@ function Profile() {
                   )}
                 </div>
 
-                {/* Xarici link yalnız data URL deyilsə göstərilir (qalereya/kamera seçiləndə boşluq bulanmasın) */}
+                {/* Xarici link sahəsi — moderasiya siyasətinə görə artıq qəbul olunmur.
+                    Köhnə xarici linkli avatarlar saxlanılır, amma YENİ link əlavə edilə bilməz:
+                    linkin arxasındakı məzmunu server tərəfindən yoxlamaq mümkün deyil. */}
                 {!editAvatarUrl.startsWith('data:') && (
-                  <div>
-                    <label htmlFor="pf-avatar" className="mb-1 block text-xs font-semibold text-[#29243A]">
-                      {t('profile.avatarUrlLabel')}
-                    </label>
-                    <input
-                      id="pf-avatar"
-                      type="url"
-                      value={editAvatarUrl}
-                      onChange={e => setEditAvatarUrl(e.target.value)}
-                      placeholder="https://..."
-                      className="w-full rounded-xl border border-purple-100 px-3 py-2.5 text-sm text-[#29243A] outline-none focus:border-purple-400"
-                    />
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] leading-5 text-amber-800">
+                    {t('profile.avatar.externalUrlNote')}
                   </div>
                 )}
 

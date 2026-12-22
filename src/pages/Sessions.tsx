@@ -10,6 +10,11 @@ import { formatDayMonthYear, formatTimeHM, formatTimeRange } from '../lib/azDate
 import { downloadIcs, openGoogleCalendar } from '../lib/calendarExport'
 import SingleDateFilter from '../components/SingleDateFilter'
 import { dayRange } from '../lib/dateFilter'
+import {
+  moderationPendingMessage,
+  moderationRejectedMessage,
+  precheckModeration,
+} from '../lib/moderationClient'
 
 /**
  * Seanslarım — planlaşdırılan və tamamlanan dərs SEANSLARI.
@@ -215,6 +220,8 @@ function Sessions() {
   const [reviewLoading, setReviewLoading] = useState(false)
   const [reviewError, setReviewError] = useState('')
   const [reviewDone, setReviewDone] = useState(false)
+  // Server trigger-in qərarı (modalın təşəkkür mətni buna görə dəyişir)
+  const [reviewModeration, setReviewModeration] = useState<'approved' | 'pending_review' | 'rejected'>('approved')
 
   // Şikayət modalı vəziyyəti
   const [reportTarget, setReportTarget] = useState<SessionRow | null>(null)
@@ -560,14 +567,28 @@ function Sessions() {
     setReviewLoading(true)
     setReviewError('')
 
-    const { error } = await supabase.from('reviews').insert({
-      lesson_request_id: reviewTarget.id,
-      reviewer_id: user.id,
-      teacher_id: reviewTarget.teacher_id,
-      rating: reviewRating,
-      comment: reviewComment.trim() || null,
-      skill_id: reviewTarget.skill?.id ?? null,
-    })
+    // Önbaxış (UX): rədd ediləcək mətn bazaya yazılmadan lokalizə mesaj.
+    // RPC xətası → null → davam: server trigger yenə mütləq qərar verir.
+    const verdict = await precheckModeration(reviewComment)
+    if (verdict?.status === 'rejected') {
+      setReviewLoading(false)
+      setReviewError(moderationRejectedMessage(verdict.reason, t))
+      return
+    }
+
+    // .select() — BEFORE trigger moderation_status-u hesablayır; RETURNING dəqiq qərarı verir
+    const { data, error } = await supabase
+      .from('reviews')
+      .insert({
+        lesson_request_id: reviewTarget.id,
+        reviewer_id: user.id,
+        teacher_id: reviewTarget.teacher_id,
+        rating: reviewRating,
+        comment: reviewComment.trim() || null,
+        skill_id: reviewTarget.skill?.id ?? null,
+      })
+      .select('moderation_status, moderation_reason')
+      .maybeSingle()
 
     setReviewLoading(false)
 
@@ -581,6 +602,15 @@ function Sessions() {
       return
     }
 
+    const st = (data?.moderation_status ?? verdict?.status ?? 'approved') as
+      'approved' | 'pending_review' | 'rejected'
+    if (st === 'rejected') {
+      // Trigger rədd etdi — rəy yayımlanmayacaq; formada lokalizə mesaj
+      setReviewError(moderationRejectedMessage(data?.moderation_reason ?? null, t))
+      return
+    }
+
+    setReviewModeration(st)
     setMyReviews(prev => {
       const next = new Map(prev)
       next.set(reviewTarget.id, {
@@ -1504,7 +1534,9 @@ function Sessions() {
                     {t('sessions.review.thanks')}
                   </h3>
                   <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                    {t('sessions.review.thanksText')}
+                    {reviewModeration === 'pending_review'
+                      ? `⏳ ${moderationPendingMessage(t)}`
+                      : t('sessions.review.thanksText')}
                   </p>
                   <button
                     onClick={() => setReviewTarget(null)}

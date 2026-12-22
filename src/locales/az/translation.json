@@ -284,7 +284,13 @@
       "processing": "Şəkil emal olunur...",
       "invalidFile": "Yalnız şəkil faylları (JPG, PNG, WEBP) seçilə bilər.",
       "tooLarge": "Şəkil çox böyükdür. Maksimum 10 MB.",
-      "processingError": "Şəkli emal etmək mümkün olmadı. Başqa şəkil seç."
+      "processingError": "Şəkli emal etmək mümkün olmadı. Başqa şəkil seç.",
+      "moderationNote": "Şəkillər yerləşdirilməzdən əvvəl moderasiya yoxlamasından keçir.",
+      "pendingModeration": "Yeni şəkil yoxlanılır — təsdiq olunana qədər köhnə şəkil qalır",
+      "rejectedModeration": "Son yüklədiyiniz şəkil qaydalara uyğun gəlmədi — köhnə şəkil qalır",
+      "externalUrlNote": "Xarici linklər təhlükəsizlik üçün artıq qəbul olunmur. Zəhmət olmasa şəkli qalereya və ya kamera düymələri ilə yükləyin.",
+      "externalUrlBlocked": "Xarici linklər moderasiya siyasətinə görə qəbul olunmur. Zəhmət olmasa şəkli qalereya/kamera düymələri ilə yükləyin.",
+      "moderationRequired": "Profil şəkli yalnız moderasiya təsdiqindən sonra dəyişdirilə bilər."
     },
     "levelLabel": "Səviyyə",
     "activateSkill": "Bacarığı aktivləşdir",
@@ -731,7 +737,23 @@
         "other": "Digər"
       },
       "reportResolved": "Həll edildi",
-      "reportDismissed": "Əsassız"
+      "reportDismissed": "Əsassız",
+      "modFilterLabel": "Moderasiya",
+      "modFilterAll": "Hamısı",
+      "modFilterPending": "Gözləyən",
+      "modFilterRejected": "Rədd edilənlər",
+      "modFilterApproved": "Təsdiqlənənlər",
+      "modStatus": {
+        "pending_review": "Moderasiya gözləyir",
+        "rejected": "Rədd edilib",
+        "approved": "Təsdiqlənib"
+      },
+      "approve": "Təsdiq et",
+      "reject": "Rədd et",
+      "pendingBtn": "Gözləməyə qaytar",
+      "rejectReasonPrompt": "Rədd səbəbini yazın (ən azı 3 simvol):",
+      "remoderate": "Hamısını yenidən yoxla",
+      "remoderateDone": "{{count}} rəy yenidən yoxlandı."
     },
     "phone": {
       "viewButton": "Telefon",
@@ -764,7 +786,18 @@
     "biloAnswerBtn": "Cavabla və hazır suallara əlavə et",
     "biloAnsweredNow": "Cavab verildi və hazır suallara əlavə olundu.",
     "biloAnsweredTitle": "Son cavablandırılanlar",
-    "biloAnsweredBy": "Cavab verildi"
+    "biloAnsweredBy": "Cavab verildi",
+    "avatarQueue": {
+      "title": "Profil şəkillərinin moderasiyası",
+      "subtitle": "Yeni yüklənən şəkillər təsdiq gözləyir — təsdiqlənənə qədər köhnə şəkil qalır.",
+      "tabPending": "Gözləyən",
+      "tabRejected": "Rədd edilənlər",
+      "tabApproved": "Təsdiqlənənlər",
+      "empty": "Bu statusda şəkil yoxdur.",
+      "approve": "Təsdiq et",
+      "reject": "Rədd et",
+      "rejectReasonPrompt": "Rədd səbəbini yazın (ən azı 3 simvol):"
+    }
   },
   "notifications": {
     "title": "Bildirişlər",
@@ -1369,6 +1402,23 @@
       "notConfigured": "Daily hələ konfiqurasiya edilməyib (DAILY_API_KEY təyin olunmayıb). Jitsi əsas provayder kimi işləyir — admin ilə əlaqə saxla.",
       "denied": "Bu dərs otağına icazən yoxdur",
       "roomTitle": "Daily dərs otağı"
+    }
+  },
+  "moderation": {
+    "statusPending": "Yoxlanılır",
+    "statusRejected": "Rədd edilib",
+    "pendingText": "Rəyiniz moderasiya yoxlamasındadır. Qaydalara uyğun olarsa, qısa müddət ərzində yayımlanacaq.",
+    "rejectedText": "Rəyinizdə uyğun olmayan ifadələr aşkarlandı ({{category}}). Zəhmət olmasa mətni düzəldib yenidən göndərin.",
+    "categories": {
+      "profanity": "qəbahət sözlər",
+      "insult": "təhqir",
+      "hate": "nifrət dilindən istifadə",
+      "threat": "təhdid",
+      "sexual": "uyğunsuz məzmun",
+      "spam": "spam",
+      "caps": "həddindən artıq BÖYÜK hərflər",
+      "admin": "moderator qərarı",
+      "inappropriate": "uyğunsuz məzmun"
     }
   }
 }

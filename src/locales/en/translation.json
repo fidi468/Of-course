@@ -284,7 +284,13 @@
       "processing": "Processing image...",
       "invalidFile": "Only image files (JPG, PNG, WEBP) can be selected.",
       "tooLarge": "The image is too large. Maximum 10 MB.",
-      "processingError": "The image could not be processed. Choose another one."
+      "processingError": "The image could not be processed. Choose another one.",
+      "moderationNote": "Images are checked by moderation before they appear.",
+      "pendingModeration": "Your new image is under review — the old one stays until approval",
+      "rejectedModeration": "Your latest upload didn't follow the rules — the old image stays",
+      "externalUrlNote": "External links are no longer accepted for security reasons. Please upload an image using the gallery or camera buttons.",
+      "externalUrlBlocked": "External links are not accepted under the moderation policy. Please upload an image with the gallery/camera buttons.",
+      "moderationRequired": "A profile image can only be changed after moderation approval."
     },
     "levelLabel": "Level",
     "activateSkill": "Activate skill",
@@ -731,7 +737,23 @@
         "other": "Other"
       },
       "reportResolved": "Resolved",
-      "reportDismissed": "Dismissed"
+      "reportDismissed": "Dismissed",
+      "modFilterLabel": "Moderation",
+      "modFilterAll": "All",
+      "modFilterPending": "Awaiting",
+      "modFilterRejected": "Rejected",
+      "modFilterApproved": "Approved",
+      "modStatus": {
+        "pending_review": "Awaiting moderation",
+        "rejected": "Rejected",
+        "approved": "Approved"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "pendingBtn": "Back to queue",
+      "rejectReasonPrompt": "Enter the rejection reason (min 3 characters):",
+      "remoderate": "Re-check all",
+      "remoderateDone": "{{count}} reviews re-checked."
     },
     "phone": {
       "viewButton": "Phone",
@@ -764,7 +786,18 @@
     "biloAnswerBtn": "Answer & add to ready questions",
     "biloAnsweredNow": "Answered and added to the ready questions.",
     "biloAnsweredTitle": "Recently answered",
-    "biloAnsweredBy": "Answered"
+    "biloAnsweredBy": "Answered",
+    "avatarQueue": {
+      "title": "Profile image moderation",
+      "subtitle": "Newly uploaded images await approval — the old image stays until then.",
+      "tabPending": "Awaiting",
+      "tabRejected": "Rejected",
+      "tabApproved": "Approved",
+      "empty": "No images with this status.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectReasonPrompt": "Enter the rejection reason (min 3 characters):"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -1366,6 +1399,23 @@
       "notConfigured": "Daily is not configured yet (DAILY_API_KEY missing). Jitsi remains the primary provider — please contact the admin.",
       "denied": "You do not have access to this lesson room",
       "roomTitle": "Daily lesson room"
+    }
+  },
+  "moderation": {
+    "statusPending": "Under review",
+    "statusRejected": "Rejected",
+    "pendingText": "Your review is awaiting moderation. If it follows the community guidelines, it will be published shortly.",
+    "rejectedText": "Your review contains inappropriate language ({{category}}). Please edit the text and try again.",
+    "categories": {
+      "profanity": "profanity",
+      "insult": "insults",
+      "hate": "hate speech",
+      "threat": "threats",
+      "sexual": "inappropriate content",
+      "spam": "spam",
+      "caps": "excessive CAPITALS",
+      "admin": "moderator decision",
+      "inappropriate": "inappropriate content"
     }
   }
 }

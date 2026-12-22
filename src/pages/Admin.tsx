@@ -288,6 +288,13 @@ export default function Admin() {
         <AdminFeedbackSection t={t} />
       </section>
 
+      {/* Avatar moderasiya kuyu — profil şəkilləri (migration 42) */}
+      <section className="mt-10">
+        <h2 className="text-lg font-bold text-[#281078]">{t('admin.avatarQueue.title')}</h2>
+        <p className="mt-1 text-xs text-[#8065a8]">{t('admin.avatarQueue.subtitle')}</p>
+        <AdminAvatarModerationSection t={t} />
+      </section>
+
       {/* Telefon baxış audit jurnalı (Feature 2 — migration 36) */}
       <section className="mt-10">
         <h2 className="text-lg font-bold text-[#281078]">{t('admin.phone.logTitle')}</h2>
@@ -1382,6 +1389,9 @@ type AdminFeedbackRow = {
   comment: string | null
   status: string
   hidden_reason: string | null
+  moderation_status: string | null
+  moderation_reason: string | null
+  moderation_at: string | null
   created_at: string
   report_count: number
 }
@@ -1391,15 +1401,20 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('')
+  // Moderasiya filtri (migration 42): '' | pending_review | rejected | approved
+  const [modFilter, setModFilter] = useState<string>('')
   const [busyId, setBusyId] = useState<number | null>(null)
+  const [remoderating, setRemoderating] = useState(false)
+  const [remoderatedCount, setRemoderatedCount] = useState<number | null>(null)
 
   const fetchFeedback = useCallback(async () => {
     const { data, error: err } = await supabase.rpc('admin_get_feedback', {
       p_status: statusFilter || null,
+      p_moderation: modFilter || null,
     })
     if (err) return { rows: null as AdminFeedbackRow[] | null, error: err }
     return { rows: (data ?? []) as AdminFeedbackRow[], error: null }
-  }, [statusFilter])
+  }, [statusFilter, modFilter])
 
   useEffect(() => {
     let ignore = false
@@ -1471,6 +1486,46 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
     if (!err) void reload()
   }
 
+  // Moderasiya qərarı: approve | reject | pending (migration 42)
+  async function moderate(row: AdminFeedbackRow, action: 'approve' | 'reject' | 'pending') {
+    let reason: string | null = null
+    if (action === 'reject') {
+      reason = window.prompt(t('admin.feedback.rejectReasonPrompt'))
+      if (!reason || reason.trim().length < 3) return
+    }
+
+    setBusyId(row.id)
+    const { error: err } = await supabase.rpc('admin_review_feedback', {
+      p_feedback_id: row.id,
+      p_action: action,
+      p_reason: reason,
+    })
+    setBusyId(null)
+
+    if (err) {
+      setError(err.message)
+      return
+    }
+    setError('')
+    void reload()
+  }
+
+  // Mövcud məzmunu mühərriklə yenidən yoxla (backfill-approved satırlar üçün)
+  async function remoderate() {
+    setRemoderating(true)
+    setError('')
+    const { data, error: err } = await supabase.rpc('admin_remoderate_content', {
+      p_table: 'user_feedback',
+    })
+    setRemoderating(false)
+    if (err) {
+      setError(err.message)
+      return
+    }
+    setRemoderatedCount(Number(data ?? 0))
+    void reload()
+  }
+
   if (loading) {
     return <p className="mt-3 text-sm text-[#8065a8]">{t('common.loading')}</p>
   }
@@ -1492,6 +1547,45 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
           </button>
         ))}
       </div>
+
+      {/* Moderasiya vəziyyəti filtri (migration 42) */}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-[#a18bb8]">
+          {t('admin.feedback.modFilterLabel')}:
+        </span>
+        {[
+          ['', 'admin.feedback.modFilterAll'],
+          ['pending_review', 'admin.feedback.modFilterPending'],
+          ['rejected', 'admin.feedback.modFilterRejected'],
+          ['approved', 'admin.feedback.modFilterApproved'],
+        ].map(([val, key]) => (
+          <button
+            key={val}
+            onClick={() => setModFilter(val)}
+            className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
+              modFilter === val
+                ? 'bg-[#861bd2] text-white'
+                : 'border border-[#ead0f6] text-[#8065a8] hover:bg-[#faf4fd]'
+            }`}
+          >
+            {t(key)}
+          </button>
+        ))}
+
+        <button
+          onClick={() => void remoderate()}
+          disabled={remoderating}
+          className="ml-auto rounded-full border border-[#ead0f6] px-3 py-1.5 text-[10px] font-semibold text-[#8065a8] transition hover:bg-[#faf4fd] disabled:opacity-60"
+        >
+          {remoderating ? t('common.loading') : `↻ ${t('admin.feedback.remoderate')}`}
+        </button>
+      </div>
+
+      {remoderatedCount !== null && (
+        <p className="mb-3 rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-700">
+          {t('admin.feedback.remoderateDone').replace('{{count}}', String(remoderatedCount))}
+        </p>
+      )}
 
       {error && (
         <p className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>
@@ -1520,6 +1614,16 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
                       🚫 {t('admin.feedback.hiddenReason')}: {row.hidden_reason}
                     </p>
                   )}
+                  {row.moderation_status && row.moderation_status !== 'approved' && (
+                    <p className={`mt-1 rounded-lg px-2 py-1 text-[10px] ${
+                      row.moderation_status === 'pending_review'
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-red-50 text-red-600'
+                    }`}>
+                      🛡 {t(`admin.feedback.modStatus.${row.moderation_status}`)}
+                      {row.moderation_reason ? ` — ${row.moderation_reason}` : ''}
+                    </p>
+                  )}
                   <p className="mt-1 text-[9px] text-[#a18bb8]">
                     {new Date(row.created_at).toLocaleDateString(undefined, {
                       day: '2-digit', month: '2-digit', year: 'numeric',
@@ -1532,24 +1636,57 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 gap-1.5">
-                  {row.status === 'published' ? (
-                    <button
-                      onClick={() => void setStatus(row, 'hidden')}
-                      disabled={busyId === row.id}
-                      className="rounded-lg bg-red-600 px-2.5 py-1.5 text-[9px] font-semibold text-white hover:bg-red-700 disabled:opacity-60"
-                    >
-                      {t('admin.feedback.hide')}
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => void setStatus(row, 'published')}
-                      disabled={busyId === row.id}
-                      className="rounded-lg bg-green-600 px-2.5 py-1.5 text-[9px] font-semibold text-white hover:bg-green-700 disabled:opacity-60"
-                    >
-                      {t('admin.feedback.publish')}
-                    </button>
-                  )}
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  <div className="flex gap-1.5">
+                    {row.status === 'published' ? (
+                      <button
+                        onClick={() => void setStatus(row, 'hidden')}
+                        disabled={busyId === row.id}
+                        className="rounded-lg bg-red-600 px-2.5 py-1.5 text-[9px] font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                      >
+                        {t('admin.feedback.hide')}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => void setStatus(row, 'published')}
+                        disabled={busyId === row.id}
+                        className="rounded-lg bg-green-600 px-2.5 py-1.5 text-[9px] font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                      >
+                        {t('admin.feedback.publish')}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Moderasiya qərarları (migration 42) */}
+                  <div className="flex gap-1.5">
+                    {row.moderation_status !== 'approved' && (
+                      <button
+                        onClick={() => void moderate(row, 'approve')}
+                        disabled={busyId === row.id}
+                        className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[9px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                      >
+                        ✓ {t('admin.feedback.approve')}
+                      </button>
+                    )}
+                    {row.moderation_status !== 'rejected' && (
+                      <button
+                        onClick={() => void moderate(row, 'reject')}
+                        disabled={busyId === row.id}
+                        className="rounded-lg border border-red-200 px-2.5 py-1.5 text-[9px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+                      >
+                        ✕ {t('admin.feedback.reject')}
+                      </button>
+                    )}
+                    {row.moderation_status !== 'pending_review' && (
+                      <button
+                        onClick={() => void moderate(row, 'pending')}
+                        disabled={busyId === row.id}
+                        className="rounded-lg border border-[#ead0f6] px-2.5 py-1.5 text-[9px] font-semibold text-[#8065a8] hover:bg-[#faf4fd] disabled:opacity-60"
+                      >
+                        ⏳ {t('admin.feedback.pendingBtn')}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -1631,6 +1768,180 @@ function PendingReportsOfFeedback({
           </div>
         </div>
       ))}
+    </div>
+  )
+}
+
+// =====================================================================
+// AdminAvatarModerationSection — profil şəkillərinin moderasiya kuyu
+// (migration 42): submit_avatar_for_moderation ilə staging-ə düşən
+// namizədlər admin təsdiqindən sonra profiles.avatar_url-a keçir.
+// RLS + RPC admin yoxlaması: non-admin bu bölmədə yalnız xəta görür.
+// =====================================================================
+
+type AdminAvatarRow = {
+  id: number
+  user_id: string
+  author_name: string | null
+  image_data: string
+  image_hash: string
+  status: string
+  moderation_reason: string | null
+  created_at: string
+  moderated_at: string | null
+}
+
+function AdminAvatarModerationSection({ t }: { t: (key: string) => string }) {
+  const [rows, setRows] = useState<AdminAvatarRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [statusTab, setStatusTab] = useState<string>('pending_review')
+  const [busyId, setBusyId] = useState<number | null>(null)
+
+  const fetchQueue = useCallback(async (tab: string) => {
+    const { data, error: err } = await supabase.rpc('admin_get_pending_avatars', {
+      p_status: tab,
+    })
+    if (err) return { rows: null as AdminAvatarRow[] | null, error: err }
+    return { rows: (data ?? []) as AdminAvatarRow[], error: null }
+  }, [])
+
+  useEffect(() => {
+    let ignore = false
+
+    async function load() {
+      setLoading(true)
+      const { rows: nextRows, error: err } = await fetchQueue(statusTab)
+      if (ignore) return
+
+      setLoading(false)
+      if (err) {
+        // cədvəl yoxdursa (42 işlədilməyibsə) boş göstər; admin-deyilsə xəta
+        if (err.code === '42P01' || err.message.includes('does not exist')) {
+          setRows([])
+          setError('')
+        } else {
+          setRows([])
+          setError(err.message)
+        }
+        return
+      }
+      setError('')
+      setRows(nextRows)
+    }
+
+    void load()
+    return () => {
+      ignore = true
+    }
+  }, [fetchQueue, statusTab])
+
+  async function review(row: AdminAvatarRow, action: 'approve' | 'reject') {
+    let reason: string | null = null
+    if (action === 'reject') {
+      reason = window.prompt(t('admin.avatarQueue.rejectReasonPrompt'))
+      if (!reason || reason.trim().length < 3) return
+    }
+
+    setBusyId(row.id)
+    const { error: err } = await supabase.rpc('admin_review_avatar', {
+      p_avatar_id: row.id,
+      p_action: action,
+      p_reason: reason,
+    })
+    setBusyId(null)
+
+    if (err) {
+      setError(err.message)
+      return
+    }
+    setError('')
+    const { rows: nextRows } = await fetchQueue(statusTab)
+    setRows(nextRows ?? [])
+  }
+
+  return (
+    <div className="mt-3">
+      {/* status tabları */}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {[
+          ['pending_review', 'admin.avatarQueue.tabPending'],
+          ['rejected', 'admin.avatarQueue.tabRejected'],
+          ['approved', 'admin.avatarQueue.tabApproved'],
+        ].map(([val, key]) => (
+          <button
+            key={val}
+            onClick={() => setStatusTab(val)}
+            className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
+              statusTab === val
+                ? 'bg-[#861bd2] text-white'
+                : 'border border-[#ead0f6] text-[#8065a8] hover:bg-[#faf4fd]'
+            }`}
+          >
+            {t(key)}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <p className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>
+      )}
+
+      {loading ? (
+        <p className="text-sm text-[#8065a8]">{t('common.loading')}</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-[#8065a8]">{t('admin.avatarQueue.empty')}</p>
+      ) : (
+        <div className="space-y-3">
+          {rows.map(row => (
+            <div key={row.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-[#ead0f6] bg-white px-4 py-3">
+              <img
+                src={row.image_data}
+                alt=""
+                className="h-16 w-16 shrink-0 rounded-full bg-[#f1e4ff] object-cover ring-2 ring-purple-100"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-[#281078]">
+                  {row.author_name || '—'}
+                  <span className="ml-2 font-normal text-[#a18bb8]">
+                    {row.user_id.slice(0, 8)}…
+                  </span>
+                </p>
+                <p className="mt-0.5 text-[9px] text-[#a18bb8]">
+                  {new Date(row.created_at).toLocaleString(undefined, {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit',
+                  })}
+                  {row.status === 'rejected' && row.moderation_reason && (
+                    <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 font-semibold text-red-600">
+                      {row.moderation_reason}
+                    </span>
+                  )}
+                </p>
+              </div>
+
+              {statusTab === 'pending_review' && (
+                <div className="flex shrink-0 gap-1.5">
+                  <button
+                    onClick={() => void review(row, 'approve')}
+                    disabled={busyId === row.id}
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[9px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    ✓ {t('admin.avatarQueue.approve')}
+                  </button>
+                  <button
+                    onClick={() => void review(row, 'reject')}
+                    disabled={busyId === row.id}
+                    className="rounded-lg bg-red-600 px-3 py-1.5 text-[9px] font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                  >
+                    ✕ {t('admin.avatarQueue.reject')}
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
