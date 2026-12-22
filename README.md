@@ -96,6 +96,9 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **39** | **39_user_feedback.sql** | **Platforma rəyləri: user_feedback (1 istifadəçi=1 rəy), feedback_reports, admin moderasiyası + audit, anon üçün profiles icazəsi (YENİ)** |
 | **40** | **40_disable_phone_gates.sql** | **Telefon OTP qapılarının MÜVƏQQƏTİ ləğvi: lesson_requests RLS (09), respond_to_request (09), set_user_plan (22); user_phones və RPC-lər QALIR — geri qaytarmaq asan (YENİ)** |
 | **41** | **41_bilo_questions.sql** | **Bilo sualları: istifadəçi sualı → admin cavabı → hazır suallar (YENİ)** |
+| **42** | **42_content_moderation.sql** | **Məzmun moderasiyası: moderation_terms/whitelist, admin_review_feedback RPC (YENİ)** |
+| **43** | **43_availability_dates.sql** | **Müsaitlik günləri: user_availability_dates (YENİ)** |
+| **44** | **44_admin_deletes.sql** | **Admin silmə: admin_delete_bilo_question (+FAQ kaskadı) + admin_delete_feedback (səbəb mütləq), hər ikisi audit jurnalına yazılır (YENİ)** |
 
 ## Deploy
 
