@@ -754,7 +754,9 @@
       "pendingBtn": "Gözləməyə qaytar",
       "rejectReasonPrompt": "Rədd səbəbini yazın (ən azı 3 simvol):",
       "remoderate": "Hamısını yenidən yoxla",
-      "remoderateDone": "{{count}} rəy yenidən yoxlandı."
+      "remoderateDone": "{{count}} rəy yenidən yoxlandı.",
+      "delete": "Sil",
+      "deleteReasonPrompt": "Rəyi KALICI silmək üçün səbəb yazın (audit jurnalına yazılır):"
     },
     "phone": {
       "viewButton": "Telefon",
@@ -798,7 +800,10 @@
       "approve": "Təsdiq et",
       "reject": "Rədd et",
       "rejectReasonPrompt": "Rədd səbəbini yazın (ən azı 3 simvol):"
-    }
+    },
+    "biloDeleteBtn": "Sil",
+    "biloDeleteConfirm": "Bu sual silinsin? Cavablandırılıbsa, ondan yaranmış FAQ qeydi də silinəcək. Əməliyyat audit jurnalına yazılır.",
+    "biloDeletedNow": "Sual silindi."
   },
   "notifications": {
     "title": "Bildirişlər",

@@ -754,7 +754,9 @@
       "pendingBtn": "Kuyuya geri al",
       "rejectReasonPrompt": "Ret sebebini yazın (en az 3 karakter):",
       "remoderate": "Tümünü yeniden kontrol et",
-      "remoderateDone": "{{count}} yorum yeniden kontrol edildi."
+      "remoderateDone": "{{count}} yorum yeniden kontrol edildi.",
+      "delete": "Sil",
+      "deleteReasonPrompt": "Yorumu KALICI olarak silmek için sebep yazın (denetim günlüğüne yazılır):"
     },
     "phone": {
       "viewButton": "Telefon",
@@ -798,7 +800,10 @@
       "approve": "Onayla",
       "reject": "Reddet",
       "rejectReasonPrompt": "Ret sebebini yazın (en az 3 karakter):"
-    }
+    },
+    "biloDeleteBtn": "Sil",
+    "biloDeleteConfirm": "Bu soru silinsin mi? Cevaplandıysa, ondan oluşturulan SSS kaydı da silinecek. İşlem denetim günlüğüne yazılır.",
+    "biloDeletedNow": "Soru silindi."
   },
   "notifications": {
     "title": "Bildirimler",

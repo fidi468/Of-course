@@ -754,7 +754,9 @@
       "pendingBtn": "Back to queue",
       "rejectReasonPrompt": "Enter the rejection reason (min 3 characters):",
       "remoderate": "Re-check all",
-      "remoderateDone": "{{count}} reviews re-checked."
+      "remoderateDone": "{{count}} reviews re-checked.",
+      "delete": "Delete",
+      "deleteReasonPrompt": "Reason for permanently deleting this review (written to audit log):"
     },
     "phone": {
       "viewButton": "Phone",
@@ -798,7 +800,10 @@
       "approve": "Approve",
       "reject": "Reject",
       "rejectReasonPrompt": "Enter the rejection reason (min 3 characters):"
-    }
+    },
+    "biloDeleteBtn": "Delete",
+    "biloDeleteConfirm": "Delete this question? If answered, the FAQ entry created from it will also be deleted. The action is written to the audit log.",
+    "biloDeletedNow": "Question deleted."
   },
   "notifications": {
     "title": "Notifications",

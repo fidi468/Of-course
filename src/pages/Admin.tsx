@@ -831,6 +831,7 @@ function BiloQuestionsSection({ t }: { t: (key: string) => string }) {
   const [success, setSuccess] = useState('')
   const [drafts, setDrafts] = useState<Record<number, string>>({})
   const [sending, setSending] = useState<number | null>(null)
+  const [deleting, setDeleting] = useState<number | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -894,6 +895,27 @@ function BiloQuestionsSection({ t }: { t: (key: string) => string }) {
     setSending(null)
   }
 
+  async function handleDelete(id: number) {
+    if (deleting === id) return
+    if (!window.confirm(t('admin.biloDeleteConfirm'))) return
+
+    setDeleting(id)
+    setError('')
+    setSuccess('')
+
+    const { error: err } = await supabase.rpc('admin_delete_bilo_question', {
+      p_question_id: id,
+    })
+
+    if (err) {
+      setError(err.message)
+    } else {
+      // success dəyişəndə effect siyahını yenidən çəkir
+      setSuccess(t('admin.biloDeletedNow'))
+    }
+    setDeleting(null)
+  }
+
   if (loading) return <p className="mt-3 text-sm text-[#8065a8]">{t('common.loading')}</p>
 
   return (
@@ -932,6 +954,14 @@ function BiloQuestionsSection({ t }: { t: (key: string) => string }) {
                   <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-700">
                     {t('admin.biloPending')}
                   </span>
+                  <button
+                    onClick={() => void handleDelete(q.id)}
+                    disabled={deleting === q.id}
+                    title={t('admin.biloDeleteBtn')}
+                    className="rounded-lg border border-red-200 px-2 py-1 text-[10px] font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                  >
+                    {deleting === q.id ? '…' : `🗑 ${t('admin.biloDeleteBtn')}`}
+                  </button>
                 </div>
               </div>
 
@@ -981,12 +1011,24 @@ function BiloQuestionsSection({ t }: { t: (key: string) => string }) {
                 key={q.id}
                 className="rounded-xl border border-green-100 bg-green-50/50 p-3"
               >
-                <p className="text-xs font-semibold text-[#281078]">{q.question}</p>
-                <p className="mt-1 text-xs text-[#604c85]">{q.answer}</p>
-                <p className="mt-1.5 text-[10px] text-[#a18bb8]">
-                  {t('admin.biloAnsweredBy')}:{' '}
-                  {new Date(q.answered_at ?? q.created_at).toLocaleString()}
-                </p>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#281078]">{q.question}</p>
+                    <p className="mt-1 text-xs text-[#604c85]">{q.answer}</p>
+                    <p className="mt-1.5 text-[10px] text-[#a18bb8]">
+                      {t('admin.biloAnsweredBy')}:{' '}
+                      {new Date(q.answered_at ?? q.created_at).toLocaleString()}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => void handleDelete(q.id)}
+                    disabled={deleting === q.id}
+                    title={t('admin.biloDeleteBtn')}
+                    className="shrink-0 rounded-lg border border-red-200 bg-white px-2 py-1 text-[10px] font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                  >
+                    {deleting === q.id ? '…' : `🗑 ${t('admin.biloDeleteBtn')}`}
+                  </button>
+                </div>
               </article>
             ))}
           </div>
@@ -1479,6 +1521,26 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
     void reload()
   }
 
+  // KALICI silmə (migration 44): səbəb mütləq, audit jurnalına yazılır
+  async function handleDelete(row: AdminFeedbackRow) {
+    const reason = window.prompt(t('admin.feedback.deleteReasonPrompt'))
+    if (!reason || reason.trim().length < 3) return
+
+    setBusyId(row.id)
+    const { error: err } = await supabase.rpc('admin_delete_feedback', {
+      p_feedback_id: row.id,
+      p_reason: reason,
+    })
+    setBusyId(null)
+
+    if (err) {
+      setError(err.message)
+      return
+    }
+    setError('')
+    void reload()
+  }
+
   async function resolveReport(reportId: number, status: 'resolved' | 'dismissed') {
     const { error: err } = await supabase.rpc('admin_resolve_feedback_report', {
       p_report_id: reportId,
@@ -1654,6 +1716,14 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
                         {t('admin.feedback.publish')}
                       </button>
                     )}
+                    <button
+                      onClick={() => void handleDelete(row)}
+                      disabled={busyId === row.id}
+                      title={t('admin.feedback.delete')}
+                      className="rounded-lg border border-red-200 px-2.5 py-1.5 text-[9px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+                    >
+                      🗑 {t('admin.feedback.delete')}
+                    </button>
                   </div>
 
                   {/* Moderasiya qərarları (migration 42) */}
