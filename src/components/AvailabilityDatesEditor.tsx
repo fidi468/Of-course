@@ -97,7 +97,8 @@ export default function AvailabilityDatesEditor() {
       return m
     })
 
-    let dbError: string | null = null
+    // bütün qollar mütləq mənimsədir — ilkin dəyər lazım deyil (lint)
+    let dbError: string | null
 
     if (next === undefined) {
       const { error: delError } = await supabase

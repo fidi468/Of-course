@@ -216,7 +216,7 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
 
   const msgId = useRef(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
 
   // Sual pipeline — hazır cavabı olmayan suallar admin panelinə göndərilir
   const [askSending, setAskSending] = useState(false)
@@ -633,7 +633,7 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
           {/* Mesajlar sahəsi */}
           <div className="flex-1 space-y-3 overflow-y-auto p-4">
             {/* İlk mesaj */}
-            <div className="max-w-[85%] rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]">
+            <div className="max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]">
               {t('bilo.chat.greeting')}
             </div>
 
@@ -644,7 +644,7 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
                   key={chipKey}
                   type="button"
                   onClick={() => handleChipClick(faq)}
-                  className="rounded-full border-2 border-[var(--primary)] bg-[var(--bg-card)] px-3.5 py-2 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
+                  className="max-w-full break-words rounded-full border-2 border-[var(--primary)] bg-[var(--bg-card)] px-3.5 py-2 text-left text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
                 >
                   {t(chipKey)}
                 </button>
@@ -656,7 +656,7 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
                   key={item.id}
                   type="button"
                   onClick={() => handleDynamicChip(item)}
-                  className="rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
+                  className="max-w-full break-words rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-left text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
                 >
                   {item.question}
                 </button>
@@ -664,13 +664,13 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
             </div>
 
             {/* Kontekst mesajı — cari səhifəyə görə */}
-            <div className="max-w-[85%] rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]">
+            <div className="max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]">
               {t(contextKey)}
             </div>
 
             {/* Ağıllı tövsiyələr */}
             {suggestions.map(s => (
-              <div key={s.id} className="max-w-[85%] rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]">
+              <div key={s.id} className="max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]">
                 <p>{t(s.textKey)}</p>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <Link
@@ -692,7 +692,7 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
 
             {/* Başlanğıc dərsliyi kartı */}
             {currentStep && (
-              <div className="of-card max-w-[92%] p-4">
+              <div className="of-card max-w-[92%] break-words p-4">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">
                   {t('bilo.onboardingTitle')} ·{' '}
                   {t('bilo.onboarding.stepOf', {
@@ -770,14 +770,14 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
               msg.role === 'user' ? (
                 <div
                   key={msg.id}
-                  className="ml-auto max-w-[85%] rounded-2xl rounded-br-[4px] bg-[var(--primary)] px-3.5 py-3 text-[15px] leading-5 text-white"
+                  className="ml-auto max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-br-[4px] bg-[var(--primary)] px-3.5 py-3 text-[15px] leading-5 text-white"
                 >
                   {msg.text}
                 </div>
               ) : (
                 <div
                   key={msg.id}
-                  className="max-w-[85%] rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]"
+                  className="max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]"
                 >
                   {msg.text}
                   {msg.faq && (
@@ -798,20 +798,34 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Yazı sahəsi */}
+          {/* Yazı sahəsi — avto-böyüyən textarea: uzun sual yazanda mətn
+              xanadan kənara daşmır, hər şey görünür (Enter → göndər) */}
           <form
             onSubmit={handleSubmit}
-            className="flex shrink-0 items-center gap-2 border-t-2 border-[var(--border)] p-4"
+            className="flex shrink-0 items-end gap-2 border-t-2 border-[var(--border)] p-4"
           >
-            <input
+            <textarea
               ref={inputRef}
-              type="text"
               value={draft}
-              onChange={event => setDraft(event.target.value)}
+              onChange={event => {
+                setDraft(event.target.value)
+                // Avto-hündürlük: məzmunla böyüyür, maksimum 5 sətirə qədər
+                const el = event.target
+                el.style.height = 'auto'
+                el.style.height = `${Math.min(el.scrollHeight, 120)}px`
+              }}
+              onKeyDown={event => {
+                // Enter → göndər; Shift+Enter → yeni sətir
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault()
+                  event.currentTarget.form?.requestSubmit()
+                }
+              }}
               placeholder={t('bilo.chat.inputPlaceholder')}
               aria-label={t('bilo.chat.inputPlaceholder')}
               maxLength={300}
-              className="of-input h-12 min-w-0 flex-1 px-4 text-[15px]"
+              rows={1}
+              className="of-input max-h-[120px] min-h-12 w-full min-w-0 flex-1 resize-none px-4 py-3 text-[15px] leading-5"
             />
             <button
               type="submit"

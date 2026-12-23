@@ -7,7 +7,13 @@ import { useTranslation } from 'react-i18next'
 import { authErrorKey } from '../lib/authErrors'
 import { formatDMY } from '../lib/azDate'
 import { fileToAvatarDataUrl } from '../lib/avatarImage'
-import { avatarModerationErrorText } from '../lib/moderationClient'
+import { skillName, skillCategory } from '../lib/skillI18n'
+import {
+  avatarModerationErrorText,
+  precheckDisplayName,
+  nameRejectedMessage,
+  nameModerationErrorText,
+} from '../lib/moderationClient'
 import SkillModals, {
   type SkillData,
   type SkillProposal,
@@ -513,6 +519,15 @@ function Profile() {
     setProfileError('')
 
     try {
+      // AD MODERASİYASI ÖNBAXIŞI (45_name_moderation.sql): qərar server
+      // tərəfindədir (guard trigger); burada yalnız aydın mesaj göstərilir.
+      if (editFullName.trim() !== profile.full_name) {
+        const nameVerdict = await precheckDisplayName(editFullName)
+        if (nameVerdict && nameVerdict.status === 'rejected') {
+          setProfileError(nameRejectedMessage(nameVerdict, t))
+          return
+        }
+      }
       let avatarToSave: string | null = newAvatar || null
       let pendingAvatar = false
 
@@ -558,7 +573,13 @@ function Profile() {
         .eq('id', user.id)
 
       if (error) {
-        setProfileError(avatarModerationErrorText(error.message, t))
+        // Guard trigger ad rəddi → aydın lokalizə mesaj (migrasiya 45)
+        const serverMsg = typeof error.message === 'string' ? error.message : ''
+        if (serverMsg.includes('ofcourse_name_rejected')) {
+          setProfileError(nameModerationErrorText(serverMsg, t))
+        } else {
+          setProfileError(avatarModerationErrorText(serverMsg, t))
+        }
         return
       }
 
@@ -1165,8 +1186,10 @@ function Profile() {
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold">
-                          {item.skills?.name ?? t('profile.skill')}
+                        <h3 className="break-words font-semibold">
+                          {item.skills
+                            ? skillName(item.skills.name, t)
+                            : t('profile.skill')}
                         </h3>
                         {item.skills?.category && (
                           <span
@@ -1176,7 +1199,7 @@ function Profile() {
                                 : 'bg-[#FCE7F3] text-pink-700'
                             }`}
                           >
-                            {item.skills.category}
+                            {skillCategory(item.skills.category, t)}
                           </span>
                         )}
                         {!item.is_active && (
@@ -1458,7 +1481,9 @@ function Profile() {
 
                   {review.skill?.name && (
                     <span className="mt-2 inline-block rounded-full bg-[#FCE7F3] px-2.5 py-1 text-[10px] font-semibold text-pink-700">
-                      {t('profile.sessionTag', { name: review.skill.name })}
+                      {t('profile.sessionTag', {
+                        name: skillName(review.skill.name, t),
+                      })}
                     </span>
                   )}
                 </div>
@@ -1687,7 +1712,9 @@ function Profile() {
                 id="edit-skill-title"
                 className="text-xl font-bold text-[#29243A]"
               >
-                {t('profile.editSkillTitle', { name: editSkill.skills?.name ?? '' })}
+                {t('profile.editSkillTitle', {
+                  name: skillName(editSkill.skills?.name ?? '', t),
+                })}
               </h2>
 
               <form onSubmit={handleSaveSkill} className="mt-4 space-y-4">

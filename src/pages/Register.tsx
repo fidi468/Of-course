@@ -8,6 +8,11 @@ import { logEvent } from '../lib/analytics'
 import Turnstile from '../components/Turnstile'
 import LegalConsentModal from '../components/LegalConsentModal'
 import { buildConsentPayload } from '../lib/legal'
+import {
+  precheckDisplayName,
+  nameRejectedMessage,
+  nameModerationErrorText,
+} from '../lib/moderationClient'
 
 // Yenidən kod göndərmələri arasındaki gözləmə (san)
 const RESEND_COOLDOWN = 60
@@ -66,7 +71,14 @@ function Register() {
 
       if (result.error) {
         console.error('Registration error:', result.error)
-        setError(t(authErrorKey(result.error)))
+        // Ad moderasiyası guard xətası → aydın lokalizə mesaj (migrasiya 45)
+        const serverMsg =
+          typeof result.error.message === 'string' ? result.error.message : ''
+        if (serverMsg.includes('ofcourse_name_rejected')) {
+          setError(nameModerationErrorText(serverMsg, t))
+        } else {
+          setError(t(authErrorKey(result.error)))
+        }
       } else if (
         result.data.user &&
         result.data.user.identities?.length === 0
@@ -156,6 +168,22 @@ function Register() {
       return
     }
 
+    // AD MODERASİYASI ÖNBAXIŞI (45_name_moderation.sql):
+    // qərar server tərəfindədir (guard trigger); burada yalnız istifadəçiyə
+    // rədd ediləcək adı formu göndərmədən aydın mesaj göstərilir.
+    const nameVerdict = await precheckDisplayName(fullName)
+    if (nameVerdict && nameVerdict.status === 'rejected') {
+      setError(nameRejectedMessage(nameVerdict, t))
+      // Xəta mesajı formanın altında olduğundan görüntüyə gətir
+      // (setTimeout — React DOM-u yeniləyəndən SONRA çağrılsın)
+      window.setTimeout(() => {
+        document
+          .querySelector('p[role="alert"]')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 60)
+      return
+    }
+
     // CAPTCHA token yoxla (əgər aktivdirsə)
     if (import.meta.env.VITE_TURNSTILE_SITE_KEY && !turnstileToken) {
       setError(t('register.captchaRequired'))
@@ -212,6 +240,9 @@ function Register() {
                     required
                     className="w-full h-[60px] px-5 rounded-xl border-2 border-[#edc4fa] focus:outline-none focus:border-[#9225d8]"
                   />
+                  <p className="text-[11px] leading-4 text-[#8065a8] mt-2">
+                    {t('register.nameHelper')}
+                  </p>
                 </div>
 
                 <div>

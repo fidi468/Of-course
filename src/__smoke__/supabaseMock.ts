@@ -427,7 +427,30 @@ const supabaseMock = {
   auth,
   from: (table: string) => makeQuery(table, tableResult(table)),
   // Bildiriş sistemi və digər RPC-lər üçün no-op rpc
-  rpc: async (fn?: string) => {
+  rpc: async (fn?: string, args?: Row) => {
+    // AD MODERASİYASI smoke mock-u (migrasiya 45_name_moderation.sql):
+    // qəbahətli/rəqəmli test adları rədd, digərləri təsdiqlənir
+    if (fn === 'validate_display_name') {
+      const name = String(args?.p_name ?? '').toLowerCase()
+      const banned = ['siktir', 'nigger', 'sik ', 'amk', 'donuz', 'user123', 'spam.com']
+      if (banned.some(b => name.includes(b))) {
+        return {
+          data: {
+            status: 'rejected',
+            reason: 'moderation:profanity:az_tr:sik',
+            category: 'profanity',
+          },
+          error: null,
+        }
+      }
+      if (/[0-9]/.test(name)) {
+        return {
+          data: { status: 'rejected', reason: 'format:chars', category: 'format' },
+          error: null,
+        }
+      }
+      return { data: { status: 'approved', reason: null, category: null }, error: null }
+    }
     // Dərs otağı smoke axını (UX #5 — Daily test provayderi daxil)
     if (fn === 'ensure_lesson_room') {
       return { data: 'of-course-9001-smoke-room', error: null }

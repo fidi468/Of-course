@@ -43,9 +43,10 @@ export default function Navbar() {
       className="w-full border-b-2 border-[var(--border)] bg-[var(--bg-card)]"
       aria-label={t('nav.mainMenu')}
     >
-      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
 
-        {/* Loqo — ağ fonlu şəkil qaranlıqda .logo-wrap örtüyü ilə qalır */}
+        {/* Loqo — ağ fonlu şəkil qaranlıqda .logo-wrap örtüyü ilə qalır.
+            <sm: kompakt (h-6 + text-sm) — 390px ekranda sağ klasterə yer qazanır */}
         <Link
           to={user ? '/skills' : '/'}
           className="flex shrink-0 items-center gap-2"
@@ -55,11 +56,11 @@ export default function Navbar() {
             <img
               src="/logo.png"
               alt="Of Course"
-              className="h-7 w-7 object-contain"
+              className="h-6 w-6 object-contain sm:h-7 sm:w-7"
             />
           </span>
 
-          <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+          <span className="text-sm font-bold tracking-tight text-[var(--text-primary)] sm:text-base">
             Of Course
           </span>
         </Link>
@@ -89,7 +90,7 @@ export default function Navbar() {
                   to={item.path}
                   id={tourId}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-lg px-4 py-2 text-base transition-colors ${
+                  className={`rounded-lg px-2.5 py-2 text-sm transition-colors ${
                     active
                       ? 'bg-[var(--nav-active-bg)] font-semibold text-[var(--primary)]'
                       : 'font-medium text-[var(--text-primary)] hover:bg-[var(--bg-soft)]'
@@ -120,9 +121,9 @@ export default function Navbar() {
         )}
 
         {/* Sağ tərəf — ardıcıllıq: tema, zəng, balans, paylaş, avatar, dil.
-            Mobil (<sm): balans çipi və "paylaş" gizlidir (MobilNav/Pulqabı və
-            Profil səhifəsindən çatdır) — 390px-ə sığır, üfüqi daşma yoxdur */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:gap-3">
+            Mobil (<sm): kiçik ikonlar (h-9) + sıx aralıqlar — 390px-ə sığır,
+            üfüqi daşma yoxdur; sm+ ölçülər bərpa olunur */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:gap-3">
 
           {/* 1) Aydın/Qaranlıq rejim */}
           <ThemeToggle />
@@ -136,19 +137,19 @@ export default function Navbar() {
               {/* 2) Bildiriş zəngi */}
               <NotificationBell />
 
-              {/* 3) Kredit balansı həbi — mobil ekranlarda gizlidir
-                  (MobilNav-da Pulqabı düyməsi var) */}
+              {/* 3) Kredit balansı həbi — yalnız xl-dən (≥1280px) görünür; lg
+                  aralığında Pulqabı menyu keçidi balansı əvəz edir */}
               <Link
                 to="/wallet"
                 id="tour-balance"
                 title={t('nav.wallet')}
-                className="hidden rounded-full bg-[var(--success-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--success-text)] transition hover:brightness-95 sm:block"
+                className="hidden rounded-full bg-[var(--success-bg)] px-3 py-2 text-xs font-semibold text-[var(--success-text)] transition hover:brightness-95 xl:block"
               >
                 {creditsLoading ? (
                   <span className="text-xs">…</span>
                 ) : (
                   <span className="whitespace-nowrap">
-                    <span className="hidden sm:inline">{t('common.balance')}: </span>
+                    <span className="hidden xl:inline">{t('common.balance')}: </span>
                     {balance ?? 0} {t('common.hours')}
                   </span>
                 )}
@@ -163,19 +164,19 @@ export default function Navbar() {
                 to="/profile?add=1"
                 title={t('nav.addSkill')}
                 aria-label={t('nav.addSkill')}
-                className="of-btn of-btn-primary h-10 w-10 p-0 text-xl sm:w-auto sm:px-4 sm:text-sm"
+                className="of-btn of-btn-primary h-9 w-9 p-0 text-xl sm:h-10 sm:w-auto sm:px-4 sm:text-sm"
               >
                 <span aria-hidden="true" className="sm:hidden">+</span>
                 <span className="hidden sm:inline">{t('nav.addSkill')}</span>
               </Link>
 
-              {/* 5) Profil avatarı */}
+              {/* 5) Profil avatarı — mobildə h-9, sm+ h-10 */}
               <button
                 id="tour-profile-btn"
                 onClick={() => navigate('/profile')}
                 title={t('nav.profile')}
                 aria-label={t('nav.profile')}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-[var(--primary-contrast)] transition hover:brightness-110"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-[var(--primary-contrast)] transition hover:brightness-110 sm:h-10 sm:w-10"
               >
                 {userInitial}
               </button>

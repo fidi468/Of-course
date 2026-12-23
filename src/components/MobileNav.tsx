@@ -103,7 +103,7 @@ export default function MobileNav() {
               key={item.path}
               to={item.path}
               id={`mnav-${item.icon}`}
-              className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[9px] font-semibold transition-colors ${
+              className={`flex flex-col items-center gap-0.5 px-0.5 py-2.5 text-[8.5px] font-semibold transition-colors ${
                 active
                   ? 'text-[var(--primary)]'
                   : 'text-[var(--text-secondary)]'
@@ -118,7 +118,7 @@ export default function MobileNav() {
               >
                 <ItemIcon icon={item.icon} />
               </span>
-              <span className="max-w-full truncate">{t(item.labelKey)}</span>
+              <span className="w-full truncate text-center">{t(item.labelKey)}</span>
             </Link>
           )
         })}

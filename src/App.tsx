@@ -1,9 +1,11 @@
 
+import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 import MainLayout from './layouts/MainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import PublicRoute from './components/PublicRoute'
+import { installLocalizedFormValidation } from './lib/formValidation'
 
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -33,6 +35,11 @@ import Reviews from './pages/Reviews'
 import RecoveryRedirect from './components/RecoveryRedirect'
 
 function App() {
+  // Qlobal: native forma yoxlaması mesajları saytın dilinə uyğunlaşdırılır
+  // (boş xana / qısa mətn / yanlış e-poçt — "Please fill out this field"
+  // ingiliscə çıxmasın)
+  useEffect(() => installLocalizedFormValidation(), [])
+
   return (
     <BrowserRouter>
       <RecoveryRedirect />

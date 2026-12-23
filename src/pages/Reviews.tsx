@@ -20,6 +20,7 @@ import {
   moderationRejectedMessage,
   precheckModeration,
 } from '../lib/moderationClient'
+import { dbErrorText } from '../lib/formValidation'
 
 type FeedbackRow = {
   id: number
@@ -218,7 +219,8 @@ export default function Reviews() {
     setSubmitting(false)
 
     if (error) {
-      setFormError(error.message)
+      // Postgres xam mesajı (ingiliscə) → cari dilə çevrilmiş mesaj
+      setFormError(dbErrorText(error, t))
       return
     }
 
@@ -412,7 +414,7 @@ export default function Reviews() {
                     <p className="text-[10px] font-bold text-[#8065a8]">{t('reviews.confirmTitle')}</p>
                     <div className="mt-2"><Stars value={rating} /></div>
                     {comment.trim() && (
-                      <p className="mt-2 whitespace-pre-wrap text-sm text-[#4a3a6b]">
+                      <p className="mt-2 break-words whitespace-pre-wrap text-sm text-[#4a3a6b]">
                         “{comment.trim()}”
                       </p>
                     )}
@@ -480,7 +482,7 @@ export default function Reviews() {
                       </div>
 
                       {row.comment && (
-                        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#4a3a6b]">
+                        <p className="mt-3 break-words whitespace-pre-wrap text-sm leading-6 text-[#4a3a6b]">
                           {row.comment}
                         </p>
                       )}

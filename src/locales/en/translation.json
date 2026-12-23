@@ -87,6 +87,7 @@
     "subtitle": "Sign up and receive 3 starter credit hours.",
     "name": "Full name",
     "namePlaceholder": "Your first and last name",
+    "nameHelper": "Letters, spaces, hyphens and apostrophes only. Digits, @, links and banned words are not accepted.",
     "email": "Email",
     "password": "Password",
     "passwordPlaceholder": "Enter your password",
@@ -398,7 +399,31 @@
     "noAvailability": "The teacher has not added availability windows yet — you can suggest any time.",
     "viewProfile": "View profile",
     "pickSlotHint": "You can click a free slot on the calendar to pick it automatically (optional).",
-    "slotPicked": "Picked: {{value}} — you can fine-tune it if needed."
+    "slotPicked": "Picked: {{value}} — you can fine-tune it if needed.",
+    "names": {
+      "ingilis-dili": "English",
+      "alman-dili": "German",
+      "rus-dili": "Russian",
+      "qrafik-dizayn": "Graphic design",
+      "ui-ux-dizayn": "UI/UX design",
+      "gitara": "Guitar",
+      "piano": "Piano",
+      "python": "Python",
+      "veb-inkisaf": "Web development",
+      "riyaziyyat": "Mathematics",
+      "react-development": "React development"
+    },
+    "categories": {
+      "dil": "Language",
+      "dizayn": "Design",
+      "musiqi": "Music",
+      "proqramlasdirma": "Programming",
+      "elm": "Science",
+      "idman": "Sport",
+      "biznes": "Business",
+      "yaradiciliq": "Creativity",
+      "tesirrufat": "Cooking"
+    }
   },
   "requests": {
     "eyebrow": "Of Course · Lesson management",
@@ -618,7 +643,14 @@
     "invalidOtp": "The code is incorrect or expired. Request a new one.",
     "network": "Network error. Check your internet connection and try again.",
     "generic": "Something went wrong. Please try again.",
-    "cooldown": "Wait {{seconds}}s before requesting a new code."
+    "cooldown": "Wait {{seconds}}s before requesting a new code.",
+    "fieldRequired": "Please fill in this field.",
+    "fieldRequiredCheckbox": "Please check this box.",
+    "tooShort": "Please enter at least {{min}} characters.",
+    "invalidUrl": "Please enter a valid URL.",
+    "captchaError": "CAPTCHA error — please refresh the page.",
+    "duplicate": "This record already exists.",
+    "permission": "You don't have permission for this action."
   },
   "liveLesson": {
     "join": "Join video lesson",
@@ -663,6 +695,10 @@
     "verify": "Verify",
     "suspend": "Suspend",
     "unsuspend": "Unsuspend",
+    "renameButton": "Rename",
+    "renamePrompt": "New name:",
+    "renameReasonPrompt": "Reason (required)?",
+    "renameSuccess": "User's name has been changed",
     "resolve": "Resolve",
     "dismiss": "Dismiss",
     "suspendReasonPrompt": "Suspension reason?",
@@ -1412,6 +1448,7 @@
     "statusPending": "Under review",
     "statusRejected": "Rejected",
     "pendingText": "Your review is awaiting moderation. If it follows the community guidelines, it will be published shortly.",
+    "nameRejected": "This name cannot be used ({{category}}). Please change your name.",
     "rejectedText": "Your review contains inappropriate language ({{category}}). Please edit the text and try again.",
     "categories": {
       "profanity": "profanity",
@@ -1422,6 +1459,7 @@
       "spam": "spam",
       "caps": "excessive CAPITALS",
       "admin": "moderator decision",
+      "format": "invalid name format",
       "inappropriate": "inappropriate content"
     }
   },

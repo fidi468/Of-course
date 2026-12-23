@@ -1,6 +1,8 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { skillName, skillCategory } from '../lib/skillI18n'
+import { dbErrorText } from '../lib/formValidation'
 
 export type SkillMode = 'teach' | 'learn'
 
@@ -164,11 +166,8 @@ export default function SkillModals({
       // Uğur — bağla və sıfırla
       closeAll()
     } catch (err: unknown) {
-      setMainError(
-        err instanceof Error && err.message
-          ? err.message
-          : t('skillModals.errorGeneric')
-      )
+      console.error('save skill error:', err)
+      setMainError(dbErrorText(err, t, 'skillModals.errorGeneric'))
     } finally {
       setSaving(false)
     }
@@ -307,7 +306,9 @@ export default function SkillModals({
                   aria-expanded={dropdownOpen}
                 >
                   <span>
-                    {selectedSkill?.name ?? t('skillModals.skillPlaceholder')}
+                    {selectedSkill
+                      ? skillName(selectedSkill.name, t)
+                      : t('skillModals.skillPlaceholder')}
                   </span>
                   <span className="text-purple-600" aria-hidden="true">⌄</span>
                 </button>
@@ -326,7 +327,7 @@ export default function SkillModals({
                     {groupedCatalog.map(([category, items]) => (
                       <div key={category} className="mb-2">
                         <p className="px-3 py-2 text-xs font-bold text-purple-600">
-                          {category}
+                          {skillCategory(category, t)}
                         </p>
 
                         {items.map(item => (
@@ -345,7 +346,7 @@ export default function SkillModals({
                                 : 'text-gray-700'
                             }`}
                           >
-                            {item.name}
+                            {skillName(item.name, t)}
                           </button>
                         ))}
                       </div>
@@ -521,7 +522,7 @@ export default function SkillModals({
                 >
                   {categories.map(category => (
                     <option key={category} value={category}>
-                      {category}
+                      {skillCategory(category, t)}
                     </option>
                   ))}
                 </select>

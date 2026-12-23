@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import CrowAvatar from '../components/CrowAvatar'
 import { formatDMY, formatTimeRange } from '../lib/azDate'
 import { formatRelativeTime, TIME_LOCALES } from '../lib/notificationBits'
+import { skillName } from '../lib/skillI18n'
 
 type RequestStatus =
   | 'pending'
@@ -443,8 +444,11 @@ function Requests() {
                     </div>
 
                     {/* Başlıq — bacarıq adı */}
-                    <h2 className="text-[22px] font-bold leading-tight text-[var(--text-primary)]">
-                      {request.skill?.name ?? t('requests.lesson')}
+                    <h2 className="break-words text-[22px] font-bold leading-tight text-[var(--text-primary)]">
+                      {skillName(
+                        request.skill?.name ?? t('requests.lesson'),
+                        t
+                      )}
                     </h2>
 
                     {/* Məlumat sətri */}

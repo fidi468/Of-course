@@ -1,0 +1,128 @@
+/**
+ * formValidation — brauzerin daxili (native) forma yoxlaması mesajlarını
+ * saytın seçilmiş dilinə çevirir.
+ *
+ * Problem: `required`, `minLength`, `type="email"` kimi xüsusiyyətlər
+ * brauzerin ÖZ dilində mesaj göstərir ("Please fill out this field").
+ * Sayt Azərbaycan dilində olsa da, ingilis brauzerdə xəta ingiliscə
+ * çıxırdı. Bu qlobal qat `invalid` hadisəsini tutub mesajı i18next ilə
+ * cari dilə uyğunlaşdırır.
+ *
+ * İş prinsipi:
+ * - `invalid` hadisəsi bubble OLmur → capture mərhələsində document-ə
+ *   qoşulur (bütün formalar, dinamik elementlər daxil)
+ * - valueMissing / tooShort / typeMismatch → lokalizə mesaj
+ * - `input`/`change` hadisəsində köhnə customValidity təmizlənir ki,
+ *   istifadəçi sahəni düzəltdikdə yoxlama yenidən işə düşsün
+ */
+
+import type { TFunction } from 'i18next'
+
+import i18n from '../i18n'
+
+type ValidityTarget = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+
+function localizedMessage(el: ValidityTarget): string {
+  const v = el.validity
+
+  if (v.valueMissing) {
+    // Checkbox/radio üçün fərqli, daha dəqiq mesaj
+    if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) {
+      return i18n.t('errors.fieldRequiredCheckbox')
+    }
+    return i18n.t('errors.fieldRequired')
+  }
+
+  if (v.tooShort) {
+    const min =
+      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+        ? el.minLength
+        : 0
+    if (min > 0) return i18n.t('errors.tooShort', { min })
+  }
+
+  if (v.typeMismatch) {
+    if (el instanceof HTMLInputElement && el.type === 'url') {
+      return i18n.t('errors.invalidUrl')
+    }
+    return i18n.t('errors.invalidEmail')
+  }
+
+  // Qalan hallar (rangeOverflow və s.) — brauzer mesajı qalsın
+  return ''
+}
+
+function onInvalid(event: Event): void {
+  const el = event.target as ValidityTarget | null
+  if (!el || !('validity' in el) || !('setCustomValidity' in el)) return
+
+  // Başqa kod tərəfindən qoyulmuş customValidity-yə toxunmur
+  if (el.dataset.customValidity === '1') return
+
+  const message = localizedMessage(el)
+  el.setCustomValidity(message)
+}
+
+function clearCustomValidity(event: Event): void {
+  const el = event.target as ValidityTarget | null
+  if (!el || !('setCustomValidity' in el)) return
+  if (el.dataset.customValidity === '1') return
+
+  el.setCustomValidity('')
+}
+
+/** qlobal dinləyiciləri qoşur; cleanup funksiyası qaytarır */
+export function installLocalizedFormValidation(): () => void {
+  document.addEventListener('invalid', onInvalid, true)
+  document.addEventListener('input', clearCustomValidity, true)
+  document.addEventListener('change', clearCustomValidity, true)
+
+  return () => {
+    document.removeEventListener('invalid', onInvalid, true)
+    document.removeEventListener('input', clearCustomValidity, true)
+    document.removeEventListener('change', clearCustomValidity, true)
+  }
+}
+
+/**
+ * dbErrorText — Supabase/Postgres-in xam ingiliscə xətalarını istifadəçiyə
+ * başa düşülən mesaja çevirir. `t` — useTranslation-dən gələn tərcümə
+ * funksiyası; xəta tanınmırsa generic mesaj qaytarır.
+ */
+export function dbErrorText(
+  error: unknown,
+  t: TFunction<'translation', undefined>,
+  fallbackKey = 'errors.generic'
+): string {
+  const raw =
+    typeof error === 'string'
+      ? error
+      : error && typeof error === 'object' && 'message' in error
+        ? String((error as { message?: unknown }).message ?? '')
+        : ''
+  const message = raw.toLowerCase()
+
+  if (!message) return t(fallbackKey)
+
+  if (
+    message.includes('duplicate key') ||
+    message.includes('unique constraint') ||
+    message.includes('already exists')
+  ) {
+    return t('errors.duplicate')
+  }
+
+  if (
+    message.includes('row-level security') ||
+    message.includes('permission denied') ||
+    message.includes('violates row-level')
+  ) {
+    return t('errors.permission')
+  }
+
+  if (message.includes('network') || message.includes('fetch')) {
+    return t('errors.network')
+  }
+
+  return t(fallbackKey)
+}

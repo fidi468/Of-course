@@ -87,6 +87,7 @@
     "subtitle": "Kayıt ol ve 3 saat başlangıç kredisi kazan.",
     "name": "Ad ve Soyad",
     "namePlaceholder": "Adın ve soyadın",
+    "nameHelper": "Yalnızca harfler, boşluk, tire ve kesme işareti. Rakam, @, bağlantı ve yasak kelimeler kabul edilmez.",
     "email": "E-posta",
     "password": "Şifre",
     "passwordPlaceholder": "Şifrenizi girin",
@@ -398,7 +399,31 @@
     "noAvailability": "Öğretmen henüz uygunluk saatlerini eklemedi — istediğin saati önerabilirsin.",
     "viewProfile": "Profili görüntüle",
     "pickSlotHint": "Takvimdeki boş saate tıklayarak otomatik seçebilirsiniz (isteğe bağlı).",
-    "slotPicked": "Seçildi: {{value}} — gerekirse ince ayar yapabilirsiniz."
+    "slotPicked": "Seçildi: {{value}} — gerekirse ince ayar yapabilirsiniz.",
+    "names": {
+      "ingilis-dili": "İngilizce",
+      "alman-dili": "Almanca",
+      "rus-dili": "Rusça",
+      "qrafik-dizayn": "Grafik tasarım",
+      "ui-ux-dizayn": "UI/UX tasarımı",
+      "gitara": "Gitar",
+      "piano": "Piyano",
+      "python": "Python",
+      "veb-inkisaf": "Web geliştirme",
+      "riyaziyyat": "Matematik",
+      "react-development": "React geliştirme"
+    },
+    "categories": {
+      "dil": "Dil",
+      "dizayn": "Tasarım",
+      "musiqi": "Müzik",
+      "proqramlasdirma": "Programlama",
+      "elm": "Bilim",
+      "idman": "Spor",
+      "biznes": "İş",
+      "yaradiciliq": "Yaratıcılık",
+      "tesirrufat": "Mutfak"
+    }
   },
   "requests": {
     "eyebrow": "Of Course · Ders yönetimi",
@@ -618,7 +643,14 @@
     "invalidOtp": "Kod yanlış veya süresi geçmiş. Yeni kod iste.",
     "network": "Ağ hatası. İnternet bağlantını kontrol et ve tekrar dene.",
     "generic": "İşlem sırasında bir hata oluştu. Lütfen tekrar dene.",
-    "cooldown": "Yeni kod istemeden önce {{seconds}} saniye bekle."
+    "cooldown": "Yeni kod istemeden önce {{seconds}} saniye bekle.",
+    "fieldRequired": "Bu alanı doldurun.",
+    "fieldRequiredCheckbox": "Bu kutuyu işaretleyin.",
+    "tooShort": "En az {{min}} karakter girin.",
+    "invalidUrl": "Geçerli bir bağlantı girin.",
+    "captchaError": "CAPTCHA hatası — sayfayı yenileyin.",
+    "duplicate": "Bu kayıt zaten mevcut.",
+    "permission": "Bu işlem için yetkiniz yok."
   },
   "liveLesson": {
     "join": "Video derse katıl",
@@ -663,6 +695,10 @@
     "verify": "Doğrula",
     "suspend": "Askıya al",
     "unsuspend": "Geri al",
+    "renameButton": "Adı değiştir",
+    "renamePrompt": "Yeni ad:",
+    "renameReasonPrompt": "Sebep (zorunlu)?",
+    "renameSuccess": "Kullanıcının adı değiştirildi",
     "resolve": "Çöz",
     "dismiss": "Reddet",
     "suspendReasonPrompt": "Askıya alma sebebi?",
@@ -1412,6 +1448,7 @@
     "statusPending": "İncelemede",
     "statusRejected": "Reddedildi",
     "pendingText": "Yorumunuz moderasyon incelemesinde. Topluluk kurallarına uygunsa kısa süre içinde yayınlanacak.",
+    "nameRejected": "Bu ad kullanılamaz ({{category}}). Lütfen adınızı değiştirin.",
     "rejectedText": "Yorumunuzda uygun olmayan ifadeler tespit edildi ({{category}}). Lütfen metni düzenleyip tekrar gönderin.",
     "categories": {
       "profanity": "küfürler",
@@ -1422,6 +1459,7 @@
       "spam": "spam",
       "caps": "aşırı BÜYÜK harfler",
       "admin": "moderatör kararı",
+      "format": "geçersiz ad formatı",
       "inappropriate": "uygunsuz içerik"
     }
   },

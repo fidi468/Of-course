@@ -119,7 +119,7 @@ export default function NotificationBell() {
         title={t('notifications.title')}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="of-btn h-10 w-10 rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
+        className="of-btn h-9 w-9 rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] text-[var(--primary)] transition hover:bg-[var(--bg-soft)] sm:h-10 sm:w-10"
       >
         <svg
           className="h-5 w-5"

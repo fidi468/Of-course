@@ -87,6 +87,7 @@
     "subtitle": "Qeydiyyatdan keç və 3 saat başlanğıc krediti qazan.",
     "name": "Ad və Soyad",
     "namePlaceholder": "Adın və soyadın",
+    "nameHelper": "Yalnız hərflər, boşluq, tire və apastrof. Rəqəm, @, link və qadağan sözlər qəbul edilmir.",
     "email": "E-poçt",
     "password": "Şifrə",
     "passwordPlaceholder": "Şifrənizi daxil edin",
@@ -398,7 +399,9 @@
     "noAvailability": "Müəllim hələ müsaitlik vaxtlarını göstərməyib — istənilən vaxt təklif edə bilərsən.",
     "viewProfile": "Profili bax",
     "pickSlotHint": "Teqvimdəki müsait vaxta klikləyərək avtomatik seçə bilərsiniz (istəyə bağlı).",
-    "slotPicked": "Seçildi: {{value}} — lazım olsa dəqiqləşdirə bilərsiniz."
+    "slotPicked": "Seçildi: {{value}} — lazım olsa dəqiqləşdirə bilərsiniz.",
+    "names": {},
+    "categories": {}
   },
   "requests": {
     "eyebrow": "Of Course · Dərs idarəetməsi",
@@ -618,7 +621,14 @@
     "invalidOtp": "Kod yanlışdır və ya vaxtı keçib. Yeni kod istə.",
     "network": "Şəbəkə xətası. İnternet bağlantısını yoxla və yenidən cəhd et.",
     "generic": "Əməliyyat zamanı xəta baş verdi. Zəhmət olmasa, yenidən cəhd et.",
-    "cooldown": "Yeni kod istəməzdən əvvəl {{seconds}} saniyə gözlə."
+    "cooldown": "Yeni kod istəməzdən əvvəl {{seconds}} saniyə gözlə.",
+    "fieldRequired": "Bu xana boş qala bilməz.",
+    "fieldRequiredCheckbox": "Bu xana mütləq seçilməlidir.",
+    "tooShort": "Ən azı {{min}} simvol yazın.",
+    "invalidUrl": "Düzgün link yazın.",
+    "captchaError": "CAPTCHA xətası — səhifəni yeniləyin.",
+    "duplicate": "Bu qeyd artıq mövcuddur.",
+    "permission": "Bu əməliyyat üçün icazəniz yoxdur."
   },
   "liveLesson": {
     "join": "Video dərsə qoşul",
@@ -663,6 +673,10 @@
     "verify": "Təsdiqlə",
     "suspend": "Dayandır",
     "unsuspend": "Bərpa et",
+    "renameButton": "Adı dəyiş",
+    "renamePrompt": "Yeni ad:",
+    "renameReasonPrompt": "Səbəb (mütləqdir)?",
+    "renameSuccess": "İstifadəçinin adı dəyişdirildi",
     "resolve": "Həll et",
     "dismiss": "Rədd et",
     "suspendReasonPrompt": "Dayandırma səbəbi?",
@@ -1415,6 +1429,7 @@
     "statusPending": "Yoxlanılır",
     "statusRejected": "Rədd edilib",
     "pendingText": "Rəyiniz moderasiya yoxlamasındadır. Qaydalara uyğun olarsa, qısa müddət ərzində yayımlanacaq.",
+    "nameRejected": "Bu addan istifadə mümkün deyil ({{category}}). Zəhmət olmasa adınızı dəyişin.",
     "rejectedText": "Rəyinizdə uyğun olmayan ifadələr aşkarlandı ({{category}}). Zəhmət olmasa mətni düzəldib yenidən göndərin.",
     "categories": {
       "profanity": "qəbahət sözlər",
@@ -1425,6 +1440,7 @@
       "spam": "spam",
       "caps": "həddindən artıq BÖYÜK hərflər",
       "admin": "moderator qərarı",
+      "format": "düzgün olmayan ad formatı",
       "inappropriate": "uyğunsuz məzmun"
     }
   },

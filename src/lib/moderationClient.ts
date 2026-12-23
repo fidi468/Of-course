@@ -103,3 +103,79 @@ export async function precheckModeration(text: string): Promise<ModerationVerdic
     return null
   }
 }
+
+/**
+ * --------------------------------------------------------------------------
+ * AD MODERASİYASI (migrasiya 45_name_moderation.sql)
+ * --------------------------------------------------------------------------
+ * Qərar server tərəfindədir (guard trigger), klient yalnız önbaxış edir:
+ * rədd ediləcək ad formu göndərilmədən istifadəçiyə aydın mesaj göstərilir.
+ */
+
+export type NameVerdict = {
+  status: 'approved' | 'rejected'
+  reason: string | null
+  category: string | null
+}
+
+/** Adın qəbul kateqoriyasının lokalizə adı (mesaja qoyulur). */
+export function nameCategoryText(verdict: NameVerdict, t: Localizer): string {
+  const reason = (verdict.reason ?? '').trim()
+  const category = (verdict.category ?? '').trim()
+  // format:too_long, format:chars ... → format kateqoriyası
+  if (reason.startsWith('format:') || category === 'format') {
+    return t('moderation.categories.format')
+  }
+  // moderation:profanity:az_tr:sik → mövcud kateqoriya mətni
+  return moderationCategoryText(reason.replace(/^moderation:/, ''), t)
+}
+
+/** Rədd edilən ad üçün lokalizə mesaj. */
+export function nameRejectedMessage(verdict: NameVerdict, t: Localizer): string {
+  return t('moderation.nameRejected', { category: nameCategoryText(verdict, t) })
+}
+
+/** Server guard xətasını (ofcourse_name_rejected:reason) mesaja çevirir. */
+export function nameModerationErrorText(message: string, t: Localizer): string {
+  const m = message || ''
+  if (m.includes('ofcourse_name_rejected')) {
+    return nameRejectedMessage(
+      {
+        status: 'rejected',
+        reason: m.includes('ofcourse_name_rejected:')
+          ? m.slice(m.indexOf('ofcourse_name_rejected:') + 'ofcourse_name_rejected:'.length)
+          : 'format:invalid',
+        category: null,
+      },
+      t
+    )
+  }
+  return m
+}
+
+/**
+ * Ad önbaxışı (validate_display_name RPC — anon kontekstində də işləyir,
+ * yəni qeydiyyatdan əvvəl çağırıla bilər).
+ * FAIL-SAFE: RPC xəta versə null qaytarır — server trigger yenə qərar verir.
+ */
+export async function precheckDisplayName(
+  name: string
+): Promise<NameVerdict | null> {
+  const trimmed = name.trim()
+  if (!trimmed) return null
+  try {
+    const { data, error } = await supabase.rpc('validate_display_name', {
+      p_name: trimmed,
+    })
+    if (error || !data) return null
+    const v = (Array.isArray(data) ? data[0] : data) as Partial<NameVerdict> | undefined
+    if (!v || !v.status) return null
+    return {
+      status: v.status,
+      reason: v.reason ?? null,
+      category: v.category ?? null,
+    }
+  } catch {
+    return null
+  }
+}

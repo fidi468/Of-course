@@ -16,11 +16,12 @@
  * Env var:
  *   VITE_TURNSTILE_SITE_KEY — Cloudflare Turnstile dashboard-dan alın
  *
- * Əgər VITE_TURNSTILE_SITE_KEY təyin edilməyibsə, komponent render olunmur
- * (CAPTCHA opsional — test üçün keçid olur).
+ * Əgər VITE_TURNSTILE_SITE_KEY təyin edilməyibsə, komponent HİÇ NƏ göstərmir
+ * (CAPTCHA opsionaldır — "deaktivdir" mesajı istifadəçiyə göstərilmir).
  */
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 declare global {
   interface Window {
@@ -74,6 +75,7 @@ function loadTurnstileScript(): Promise<void> {
 export default function Turnstile({ onToken, onError }: TurnstileProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<string | null>(null)
+  const { t } = useTranslation()
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'disabled'>('loading')
 
   useEffect(() => {
@@ -130,19 +132,17 @@ export default function Turnstile({ onToken, onError }: TurnstileProps) {
     }
   }, [onToken, onError])
 
+  // CAPTCHA konfiqurasiya olunmayıbsa istifadəçiyə HEÇ NƏ göstərilmir —
+  // "CAPTCHA deaktivdir" kimi daxili/tekniki mesaj görünmür
   if (status === 'disabled') {
-    return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700">
-        CAPTCHA deaktivdir — VITE_TURNSTILE_SITE_KEY təyin edilməyib.
-      </div>
-    )
+    return null
   }
 
   return (
     <div className="flex items-center gap-2">
       <div ref={containerRef} className="turnstile-container" />
       {status === 'error' && (
-        <p className="text-xs text-red-600">CAPTCHA xətası — yeniləyin</p>
+        <p className="text-xs text-red-600">{t('errors.captchaError')}</p>
       )}
     </div>
   )

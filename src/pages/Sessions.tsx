@@ -8,6 +8,7 @@ import LessonMaterials from '../components/LessonMaterials'
 import CrowAvatar from '../components/CrowAvatar'
 import { formatDMY, formatTimeHM, formatTimeRange } from '../lib/azDate'
 import { downloadIcs, openGoogleCalendar } from '../lib/calendarExport'
+import { skillName } from '../lib/skillI18n'
 import DatePicker from '../components/DatePicker'
 import { dayRange } from '../lib/dateFilter'
 import {
@@ -685,7 +686,7 @@ function Sessions() {
   /* Təqvimə əlavə (Google / .ics) — Təqvim səhifəsi ilə ortaq helper */
   function exportSession(event: SessionRow, way: 'google' | 'ics') {
     const other = getOtherPerson(event)
-    const title = `${event.skill?.name ?? t('sessions.session')}`
+    const title = `${skillName(event.skill?.name ?? t('sessions.session'), t)}`
     const withWhom = t('calendar.exportWith', {
       role: isUserTeacher(event)
         ? t('sessions.roleStudent')
@@ -795,8 +796,8 @@ function Sessions() {
         </div>
 
         {/* Başlıq */}
-        <h3 className="text-[22px] font-bold leading-tight text-[var(--text-primary)]">
-          {session.skill?.name ?? t('sessions.session')}
+        <h3 className="break-words text-[22px] font-bold leading-tight text-[var(--text-primary)]">
+          {skillName(session.skill?.name ?? t('sessions.session'), t)}
         </h3>
 
         {/* Məlumat sətri */}
@@ -982,7 +983,7 @@ function Sessions() {
                 id: session.id,
                 teacher_id: session.teacher_id,
                 requester_id: session.requester_id,
-                skillName: session.skill?.name ?? t('sessions.session'),
+                skillName: skillName(session.skill?.name ?? t('sessions.session'), t),
               })
             }
             className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
@@ -1075,8 +1076,8 @@ function Sessions() {
           {creditNode}
         </div>
 
-        <h3 className="text-[22px] font-bold leading-tight text-[var(--text-primary)]">
-          {row.skill?.name ?? t('sessions.session')}
+        <h3 className="break-words text-[22px] font-bold leading-tight text-[var(--text-primary)]">
+          {skillName(row.skill?.name ?? t('sessions.session'), t)}
         </h3>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--text-secondary)]">
@@ -1122,7 +1123,7 @@ function Sessions() {
                 id: row.id,
                 teacher_id: row.teacher_id,
                 requester_id: row.requester_id,
-                skillName: row.skill?.name ?? t('sessions.session'),
+                skillName: skillName(row.skill?.name ?? t('sessions.session'), t),
               })
             }
             className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
@@ -1161,8 +1162,8 @@ function Sessions() {
       <div className="of-grad-card flex flex-col gap-3 p-6">
         <p className="text-sm font-medium text-white/80">{t('sessions.nextSession')}</p>
 
-        <h3 className="text-[24px] font-bold leading-tight text-white">
-          {nextSession.skill?.name ?? t('sessions.session')}
+        <h3 className="break-words text-[24px] font-bold leading-tight text-white">
+          {skillName(nextSession.skill?.name ?? t('sessions.session'), t)}
         </h3>
 
         <p className="text-sm text-white/90">
@@ -1551,8 +1552,8 @@ function Sessions() {
                   <h3 className="text-xl font-bold text-[var(--text-primary)]">
                     {t('sessions.review.title')}
                   </h3>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                    {reviewTarget.skill?.name ?? t('sessions.session')} ·{' '}
+                  <p className="mt-1 break-words text-sm text-[var(--text-secondary)]">
+                    {skillName(reviewTarget.skill?.name ?? t('sessions.session'), t)} ·{' '}
                     {getOtherPerson(reviewTarget)?.full_name}
                   </p>
 

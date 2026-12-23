@@ -87,7 +87,7 @@ export default function ReviewsSection() {
           >
             <Stars value={row.rating} />
             {row.comment && (
-              <p className="mt-3 line-clamp-4 text-sm leading-6 text-[#60477f]">
+              <p className="mt-3 line-clamp-4 break-words text-sm leading-6 text-[#60477f]">
                 “{row.comment}”
               </p>
             )}

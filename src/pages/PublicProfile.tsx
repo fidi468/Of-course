@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
 import ReportModal from '../components/ReportModal'
 import { formatDMY } from '../lib/azDate'
+import { skillName, skillCategory } from '../lib/skillI18n'
 
 type PublicProfileRow = {
   id: string
@@ -405,11 +406,11 @@ export default function PublicProfile() {
                   className="flex min-h-[130px] flex-col rounded-xl border border-[#eac8f5] bg-white p-4 dark:border-[#3d2f66] dark:bg-[#2a2048]"
                 >
                   <span className="w-fit rounded-full bg-[#f4e1fb] px-2.5 py-1 text-[9px] font-semibold text-[#8b20d5] dark:bg-[#4b3177] dark:text-[#e2c2fb]">
-                    {skill.skills!.category}
+                    {skillCategory(skill.skills!.category, t)}
                   </span>
 
-                  <h3 className="mt-2.5 text-sm font-bold">
-                    {skill.skills!.name}
+                  <h3 className="mt-2.5 break-words text-sm font-bold">
+                    {skillName(skill.skills!.name, t)}
                   </h3>
 
                   {skill.level && levelKey(skill.level) && (
@@ -448,7 +449,7 @@ export default function PublicProfile() {
                   key={skill.id}
                   className="rounded-full border border-[#e0d5f5] px-3 py-1.5 text-[10px] font-medium text-[#604c85] dark:border-[#3d2f66] dark:text-[#c4b5e4]"
                 >
-                  {skill.skills!.name}
+                  {skillName(skill.skills!.name, t)}
                 </span>
               ))}
             </div>
@@ -525,8 +526,10 @@ export default function PublicProfile() {
                         {review.reviewer?.full_name || t('skills.user')}
                       </p>
                       <p className="text-[9px] text-[#a58ab9] dark:text-[#8d7cb4]">
-                        {review.skill?.name} ·{' '}
-                        {formatDMY(new Date(review.created_at))}
+                        {review.skill
+                          ? skillName(review.skill.name, t)
+                          : ''}{' '}
+                        · {formatDMY(new Date(review.created_at))}
                       </p>
                     </div>
                     <span

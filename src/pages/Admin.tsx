@@ -20,6 +20,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { formatDMY } from '../lib/azDate'
 import { useTranslation } from 'react-i18next'
+import { nameModerationErrorText } from '../lib/moderationClient'
 import PlatformStatsSection from '../components/PlatformStatsSection'
 
 type ProfileRow = {
@@ -98,6 +99,32 @@ export default function Admin() {
       setActionError(error.message)
     } else {
       setActionSuccess(t('admin.unsuspendedSuccess'))
+      void loadProfiles()
+    }
+  }
+
+  // Adın moderator tərəfindən dəyişdirilməsi (migrasiya 45):
+  // təhqiramiz/qəbahətli adı server qaydalarına uyğun təmiz adla əvəz edir.
+  // Yeni ad serverdə YENİDƏN yoxlanır; hər əməliyyat audit jurnalına düşür.
+  async function handleRename(userId: string) {
+    const newName = window.prompt(t('admin.renamePrompt'))
+    if (!newName || !newName.trim()) return
+    const reason = window.prompt(t('admin.renameReasonPrompt'))
+    if (!reason || !reason.trim()) return
+
+    setActionError('')
+    setActionSuccess('')
+
+    const { error } = await supabase.rpc('admin_rename_user', {
+      p_user_id: userId,
+      p_new_name: newName.trim(),
+      p_reason: reason.trim(),
+    })
+
+    if (error) {
+      setActionError(nameModerationErrorText(error.message, t))
+    } else {
+      setActionSuccess(t('admin.renameSuccess'))
       void loadProfiles()
     }
   }
@@ -264,6 +291,13 @@ export default function Admin() {
                             ▶ {t('admin.unsuspend')}
                           </button>
                         )}
+                        <button
+                          onClick={() => handleRename(profile.id)}
+                          title={t('admin.renameButton')}
+                          className="rounded-lg border border-purple-200 px-2 py-1 text-[9px] font-semibold text-purple-700 hover:bg-purple-50"
+                        >
+                          ✏️ {t('admin.renameButton')}
+                        </button>
                         {profile.id !== user.id && (
                           <button
                             onClick={() => setPhoneTarget(profile)}
@@ -944,7 +978,7 @@ function BiloQuestionsSection({ t }: { t: (key: string) => string }) {
               className="rounded-xl border border-[#ead0f6] bg-white p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <p className="max-w-[70%] text-sm font-semibold text-[#281078]">
+                <p className="max-w-[70%] min-w-[140px] break-words whitespace-pre-wrap text-sm font-semibold text-[#281078]">
                   {q.question}
                 </p>
                 <div className="flex items-center gap-1.5">
@@ -1013,8 +1047,8 @@ function BiloQuestionsSection({ t }: { t: (key: string) => string }) {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#281078]">{q.question}</p>
-                    <p className="mt-1 text-xs text-[#604c85]">{q.answer}</p>
+                    <p className="break-words whitespace-pre-wrap text-xs font-semibold text-[#281078]">{q.question}</p>
+                    <p className="mt-1 break-words whitespace-pre-wrap text-xs text-[#604c85]">{q.answer}</p>
                     <p className="mt-1.5 text-[10px] text-[#a18bb8]">
                       {t('admin.biloAnsweredBy')}:{' '}
                       {new Date(q.answered_at ?? q.created_at).toLocaleString()}
@@ -1670,7 +1704,7 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
                     </span>
                   </p>
                   {row.comment && (
-                    <p className="mt-1 text-xs leading-5 text-[#604c85]">{row.comment}</p>
+                    <p className="mt-1 break-words whitespace-pre-wrap text-xs leading-5 text-[#604c85]">{row.comment}</p>
                   )}
                   {row.status === 'hidden' && row.hidden_reason && (
                     <p className="mt-1 rounded-lg bg-amber-50 px-2 py-1 text-[10px] text-amber-700">
@@ -1687,7 +1721,7 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
                       {row.moderation_reason ? ` — ${row.moderation_reason}` : ''}
                     </p>
                   )}
-                  <p className="mt-1 text-[9px] text-[#a18bb8]">
+                  <p className="mt-1 break-words text-[9px] text-[#a18bb8]">
                     {formatDMY(new Date(row.created_at))}
                     {row.report_count > 0 && (
                       <span className="ml-2 rounded-full bg-red-50 px-1.5 py-0.5 font-bold text-red-600">

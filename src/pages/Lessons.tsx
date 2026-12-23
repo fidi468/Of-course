@@ -17,6 +17,7 @@ import {
   mondayIndex,
 } from '../lib/azDate'
 import { downloadIcs, openGoogleCalendar } from '../lib/calendarExport'
+import { skillName } from '../lib/skillI18n'
 
 /**
  * Təqvim — İnkişaf Planı IV (Təqvim və dərs planlaşdırılması).
@@ -259,7 +260,7 @@ function Lessons() {
   }
 
   function lessonTitle(event: CalendarEvent) {
-    return `${event.skill?.name ?? t('sessions.session')} — ${otherName(event)}`
+    return `${skillName(event.skill?.name ?? t('sessions.session'), t)} — ${otherName(event)}`
   }
 
   function handleExport(event: CalendarEvent, way: 'google' | 'ics') {
@@ -309,14 +310,14 @@ function Lessons() {
             ? 'bg-success-50 border-[var(--success-text)]'
             : 'bg-[var(--bg-soft)] border-[var(--primary)]'
         }`}
-        aria-label={`${event.skill?.name ?? t('sessions.session')}, ${formatTimeHM(start)}`}
+        aria-label={`${skillName(event.skill?.name ?? t('sessions.session'), t)}, ${formatTimeHM(start)}`}
       >
         <span className={`block text-[13px] font-semibold text-[var(--text-primary)]`}>
           {done && <span aria-hidden className="mr-1 text-[var(--success-text)]">✓</span>}
           {formatTimeHM(start)}
         </span>
         <span className="block truncate text-[13px] text-[var(--text-primary)]">
-          {event.skill?.name ?? t('sessions.session')}
+          {skillName(event.skill?.name ?? t('sessions.session'), t)}
         </span>
         {!compact && (
           <span className="block truncate text-[13px] text-[var(--text-secondary)]">
@@ -645,8 +646,8 @@ function Lessons() {
                   <p className="text-[13px] text-[var(--text-secondary)]">
                     {t('calendar.details')}
                   </p>
-                  <h3 className="mt-1 text-xl font-bold leading-tight text-[var(--text-primary)]">
-                    {selected.skill?.name ?? t('sessions.session')}
+                  <h3 className="mt-1 break-words text-xl font-bold leading-tight text-[var(--text-primary)]">
+                    {skillName(selected.skill?.name ?? t('sessions.session'), t)}
                   </h3>
                 </div>
                 <button

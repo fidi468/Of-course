@@ -7,6 +7,8 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { logEvent } from '../lib/analytics'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
+import { skillName, skillCategory, skillNameSearchVariants } from '../lib/skillI18n'
+import { dbErrorText } from '../lib/formValidation'
 
 type Skill = {
   id: number
@@ -146,7 +148,7 @@ function Skills() {
         if (ignore) return
 
         if (error) {
-          setError(error.message)
+          setError(dbErrorText(error, t))
           setLoading(false)
           return
         }
@@ -221,9 +223,13 @@ function Skills() {
     return skills.filter(skill => {
       const query = search.toLowerCase()
 
+      // Axtarış həm orijinal, həm cari dildə tərcümə olunmuş adla tutuşur
+      const nameVariants = skillNameSearchVariants(skill.name, t)
+      const categoryVariants = skillNameSearchVariants(skill.category, t)
+
       const matchesSearch =
-        skill.name.toLowerCase().includes(query) ||
-        skill.category.toLowerCase().includes(query) ||
+        nameVariants.some(v => v.includes(query)) ||
+        categoryVariants.some(v => v.includes(query)) ||
         skill.teacher.full_name.toLowerCase().includes(query)
 
       const matchesCategory =
@@ -231,7 +237,7 @@ function Skills() {
 
       return matchesSearch && matchesCategory
     })
-  }, [skills, search, category])
+  }, [skills, search, category, t])
 
   const teacherCount = useMemo(
     () => new Set(skills.map(s => s.teacher.id)).size,
@@ -312,7 +318,7 @@ function Skills() {
         if (error.message.includes('BOOKING_CONFLICT')) {
           setRequestError(t('skills.conflictError'))
         } else {
-          setRequestError(error.message)
+          setRequestError(dbErrorText(error, t))
         }
         return
       }
@@ -484,7 +490,7 @@ function Skills() {
                     : 'border-[#e8b9f7] bg-white text-[#57318d] hover:bg-[#f8effd]'
                 }`}
               >
-                {item}
+                {skillCategory(item, t)}
               </button>
             ))}
 
@@ -517,7 +523,7 @@ function Skills() {
 
             {error && (
               <p className="py-12 text-center text-sm text-red-600">
-                {t('skills.errorWithMessage', { message: error })}
+                {error}
               </p>
             )}
 
@@ -550,11 +556,11 @@ function Skills() {
                       className="flex min-h-[205px] flex-col rounded-xl border border-[#eac8f5] bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md"
                     >
                       <span className="w-fit rounded-full bg-[#f4e1fb] px-2.5 py-1 text-[9px] font-semibold text-[#8b20d5]">
-                        {skill.category}
+                        {skillCategory(skill.category, t)}
                       </span>
 
-                      <h3 className="mt-3 text-sm font-bold">
-                        {skill.name}
+                      <h3 className="mt-3 break-words text-sm font-bold">
+                        {skillName(skill.name, t)}
                       </h3>
 
                       <Link
@@ -699,7 +705,7 @@ function Skills() {
                 className="rounded-xl border border-[#ecd1f6] bg-white p-5 text-left transition hover:bg-[#fcf5ff] hover:shadow-sm"
               >
                 <span className="text-xs font-bold text-[#8b20d5]">
-                  {item.name}
+                  {skillCategory(item.name, t)}
                 </span>
 
                 <p className="mt-3 text-[10px] text-[#8065a8]">
@@ -837,8 +843,8 @@ function Skills() {
                 {t('skills.selectedSkill')}
               </p>
 
-              <h3 className="mt-1 text-sm font-bold text-[#8b20d5]">
-                {selectedSkill.name}
+              <h3 className="mt-1 break-words text-sm font-bold text-[#8b20d5]">
+                {skillName(selectedSkill.name, t)}
               </h3>
 
               <p className="mt-1 text-xs text-[#604c85]">
@@ -848,7 +854,7 @@ function Skills() {
               </p>
 
               <p className="mt-1 text-[10px] text-[#8065a8]">
-                {selectedSkill.category}
+                {skillCategory(selectedSkill.category, t)}
               </p>
             </div>
 
