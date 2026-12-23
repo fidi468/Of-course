@@ -1,0 +1,30 @@
+# Of Course — Render.com konfiqurasiyası (Infrastructure as Code)
+#
+# MƏQSƏD (P2): SPA daxili keçidlərinin (/skills, /login, /reviews, ...)
+# SEO-düzgün 200 statusu ilə açılması. Hazırda bu ünvanlar funksional
+# işləyir (public/404.html handoff: 404 statusu + JS yönləndirməsi),
+# amma axtarış motorlarına 404 görünür — sitemap-dəki səhifələr
+# düzgün indekslənmir.
+#
+# QEYD: Xidmət Render-də ƏLLƏ yaradılıbsa, bu fayl avtomatik tətbiq
+# OLUNMUR. Tətbiq etmək üçün:
+#   Render Dashboard -> Of Course xidməti -> Settings ->
+#   "Sync with render.yaml" düyməsi
+# Bundan sonra mövcud olmayan yollar /* /index.html 200 ilə qayıdacaq;
+# real fayllar (robots.txt, sitemap.xml, og-banner.png, /assets/*)
+# öncelikli olaraq özləri xidmət edilir.
+#
+# `name` dashboard-dakı xidmət adı ilə eyni olmalıdır
+# (onrender subdomain: of-course-l5fh).
+
+services:
+  - type: web
+    name: of-course-l5fh
+    runtime: static
+    branch: main
+    buildCommand: npm run build
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+    rewrites:
+      - source: /*
+        destination: /index.html
