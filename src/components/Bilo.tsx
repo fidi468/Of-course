@@ -140,42 +140,79 @@ function contextKeyForPath(pathname: string, hasUser: boolean): string {
 
 type ChatMsg =
   | { id: number; role: 'user'; text: string }
-  | { id: number; role: 'bilo'; text: string; faq?: FaqItem }
+  | { id: number; role: 'bilo'; text: string; faq?: FaqItem; retryText?: string }
 
-/** Sərbəst mətni ən yaxşı tutuşan FAQ-ya uyğunlaşdırır (4 dildə işləyir) */
-function matchFaq(text: string, questions: string[]): number {
-  const tokens = text
+/**
+ * Sual mətnini müqayisə üçün normallaşdırır:
+ *   - lowercase + durğu işarələri silinir
+ *   - AZ/TR diakritikaları birləşdirilir (ə→e, ı→i, ü→u, ö→o, ş→s, ç→c, ğ→g)
+ *     — istifadəçi "hansi" yazsa "hansı" sualı tapılır
+ *   - qısa sözlər (≤2 hərf) çıxılır
+ */
+function normalizeWord(w: string): string {
+  return w
     .toLowerCase()
-    .replace(/[.,!?;:()"]+/g, ' ')
+    .replace(/[.,!?;:()"'’]+/g, ' ')
+    .replace(/[ə]/g, 'e')
+    .replace(/[ıİ]/g, 'i')
+    .replace(/[üÜ]/g, 'u')
+    .replace(/[öÖ]/g, 'o')
+    .replace(/[şŞ]/g, 's')
+    .replace(/[çÇ]/g, 'c')
+    .replace(/[ğĞ]/g, 'g')
+    .trim()
+}
+
+function tokenize(text: string): string[] {
+  return normalizeWord(text)
     .split(/\s+/)
-    .filter(token => token.length >= 4)
+    .filter(w => w.length > 2)
+}
+
+/**
+ * Sərbəst mətni ən yaxşı tutuşan FAQ-ya uyğunlaşdırır (4 dildə işləyir).
+ *
+ * Bug 1 düzəlişi:
+ *   - diakritika normallaşdırması (ə/e, ı/i, ş/s...)
+ *   - AZ/TR şəkilçili sözlər: "kreditimi" → "kredit" — uzun tokenlər
+ *     prefiks üzrə tutuşdurulur (≥5 hərf), bütöv token hər halda dəqiq
+ *   - false positive qoruması: tək qısa token (4-5 hərf) yetərli DEYİL —
+ *     ya 2+ uyğunluq, ya 1 uzun (≥6 hərf) uyğunluq tələb olunur
+ */
+function matchFaq(text: string, questions: string[]): number {
+  const tokens = tokenize(text)
 
   let best = -1
   let bestScore = 0
 
   questions.forEach((question, i) => {
-    const qTokens = question
-      .toLowerCase()
-      .replace(/[.,!?;:()"?]+/g, ' ')
-      .split(/\s+/)
-      .filter(token => token.length >= 4)
-    const score = qTokens.filter(token => tokens.includes(token)).length
-    if (score > bestScore) {
+    const qTokens = tokenize(question)
+    let score = 0
+    qTokens.forEach(qt => {
+      for (const token of tokens) {
+        if (token === qt) {
+          score += 1
+          break
+        }
+        // şəkilçili söz prefiksi: token "kreditimi", qt "kredit" —
+        // ən azı 5 hərfli ortaq prefiks bir uyğunluq sayılır
+        const shared = Math.min(token.length, qt.length)
+        if (shared >= 5 && (token.startsWith(qt.slice(0, shared)) || qt.startsWith(token.slice(0, shared)))) {
+          score += 1
+          break
+        }
+      }
+    })
+
+    // 1 qısa uyğunluq yanlış cavab verir — ancaq güclü tutuşma qəbul edilir
+    const strong = score >= 2 || tokens.some(t => t.length >= 6 && qTokens.some(qt => qt.startsWith(t.slice(0, 6)) || t.startsWith(qt.slice(0, 6))))
+    if (score > bestScore && strong) {
       bestScore = score
       best = i
     }
   })
 
   return bestScore >= 1 ? best : -1
-}
-
-/** Sual mətnini müqayisə üçün normallaşdırır — durğu işarələri və qısa sözlər çıxıl */
-function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .split(/\s+/)
-    .filter(w => w.length > 2)
 }
 
 /** İki sual arasındaki üst-üstə düşmə — 0..1 arası (bilo_faq üçün) */
@@ -536,6 +573,69 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
     return bestItem && best >= 0.5 ? { answer: bestItem.answer } : null
   }
 
+  // Yeni sualın adminə göndərilməsi — handleSubmit və RETRY (Bug 1)
+  // birgə istifadə edir. Xəta olanda cavab mesajına retryText qoyulur:
+  // istifadəçi "Yenidən göndər" düyməsi ilə EYNI sualı təkrar göndərir.
+  async function sendQuestionToAdmin(text: string, retryMsgId?: number) {
+    setAskSending(true)
+    const lang = i18n.resolvedLanguage?.split('-')[0] || 'az'
+    const { error } = await supabase.from('bilo_questions').insert({
+      question: text.slice(0, 500),
+      lang: (UI_LANGS as readonly string[]).includes(lang) ? lang : 'az',
+      ...(user ? { user_id: user.id } : {}),
+    })
+    setAskSending(false)
+
+    if (error) {
+      console.error('bilo_questions insert:', error.message)
+      if (retryMsgId !== undefined) {
+        // Yenidən cəhd də uğursuz — mövcud xəta mesajı qalır
+        setMessages(prev =>
+          prev.map(m =>
+            m.role === 'bilo' && m.id === retryMsgId
+              ? { ...m, text: t('bilo.askError'), retryText: text }
+              : m
+          )
+        )
+      } else {
+        pushBiloMessage(t('bilo.askError'))
+        // Son mesaja retry bağla
+        setMessages(prev => {
+          const copy = [...prev]
+          const last = copy[copy.length - 1]
+          if (last && last.role === 'bilo') {
+            copy[copy.length - 1] = { ...last, retryText: text }
+          }
+          return copy
+        })
+      }
+    } else {
+      if (retryMsgId !== undefined) {
+        // Retry uğurlu — xəta mesajı uğur mesajına çevrilir
+        setMessages(prev =>
+          prev.map(m =>
+            m.role === 'bilo' && m.id === retryMsgId
+              ? { ...m, text: t('bilo.askSent'), retryText: undefined }
+              : m
+          )
+        )
+      } else {
+        pushBiloMessage(t('bilo.askSent'))
+      }
+    }
+  }
+
+  async function handleRetryQuestion(text: string, msgId: number) {
+    if (askSending) return
+    // Xəta mesajı "yazır..." vəziyyətinə keçir
+    setMessages(prev =>
+      prev.map(m =>
+        m.role === 'bilo' && m.id === msgId ? { ...m, text: t('bilo.chat.typing'), retryText: undefined } : m
+      )
+    )
+    await sendQuestionToAdmin(text, msgId)
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     const text = draft.trim()
@@ -553,21 +653,7 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
 
     // Yeni sual — admin panelinə göndərilir (qonaq da yaza bilər).
     // Admin cavablandırdıqdan sonra sual hazır suallar siyahısına düşür.
-    setAskSending(true)
-    const lang = i18n.resolvedLanguage?.split('-')[0] || 'az'
-    const { error } = await supabase.from('bilo_questions').insert({
-      question: text.slice(0, 500),
-      lang: (UI_LANGS as readonly string[]).includes(lang) ? lang : 'az',
-      ...(user ? { user_id: user.id } : {}),
-    })
-    setAskSending(false)
-
-    if (error) {
-      console.error('bilo_questions insert:', error.message)
-      pushBiloMessage(t('bilo.askError'))
-    } else {
-      pushBiloMessage(t('bilo.askSent'))
-    }
+    await sendQuestionToAdmin(text)
   }
 
   /* ---------------- Render ---------------- */
@@ -640,7 +726,7 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
           </div>
 
           {/* Mesajlar sahəsi */}
-          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div className="of-scroll-contain flex-1 space-y-3 overflow-y-auto p-4">
             {/* İlk mesaj */}
             <div className="max-w-[85%] break-words whitespace-pre-wrap rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-3.5 py-3 text-[15px] leading-5 text-[var(--text-primary)]">
               {t('bilo.chat.greeting')}
@@ -800,8 +886,43 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
                       </Link>
                     </div>
                   )}
+                  {/* Bug 1 — göndərmə xətası: "Yenidən göndər" düyməsi EYNI
+                      sualı təkrar göndərir (suallar itmir) */}
+                  {msg.retryText && (
+                    <div className="mt-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleRetryQuestion(msg.retryText!, msg.id)}
+                        disabled={askSending}
+                        className="rounded-full border-2 border-[var(--primary)] px-3 py-1.5 text-[13px] font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-card)] disabled:opacity-60"
+                      >
+                        ↻ {t('bilo.chat.retry')}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )
+            )}
+
+            {/* Bug 1 — loading vəziyyəti: sual adminə göndərilərkən
+                "yazır..." qabarcığı göstərilir (axın görünür, susmur) */}
+            {askSending && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex w-fit items-center gap-2 rounded-2xl rounded-bl-[4px] bg-[var(--bg-soft)] px-4 py-3 text-[14px] text-[var(--text-secondary)]"
+              >
+                {t('bilo.chat.typing')}
+                <span className="flex gap-1" aria-hidden="true">
+                  {[0, 1, 2].map(i => (
+                    <span
+                      key={i}
+                      className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--primary)]"
+                      style={{ animationDelay: `${i * 150}ms` }}
+                    />
+                  ))}
+                </span>
+              </div>
             )}
 
             <div ref={messagesEndRef} />

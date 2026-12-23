@@ -997,6 +997,18 @@ function Profile() {
     [profile]
   )
 
+  // Bug 3 — avatar şəkli yüklənməzsə (köhnə URL, şəbəkə xətası) baş
+  // hərflərli fallback göstərilir; yeni avatar gələndə vəziyyət sıfırlanır.
+  // React "adjust state during rendering" pattern-i (setState-in-effect yox)
+  const [avatarState, setAvatarState] = useState({
+    url: profile?.avatar_url ?? null,
+    failed: false,
+  })
+  if ((profile?.avatar_url ?? null) !== avatarState.url) {
+    setAvatarState({ url: profile?.avatar_url ?? null, failed: false })
+  }
+  const avatarLoadFailed = avatarState.failed
+
   const rating = useMemo(() => {
     if (!reviews || reviews.length === 0) return null
 
@@ -1076,12 +1088,13 @@ function Profile() {
 
         {/* 2. PROFİL BAŞLIQ KARTI */}
         <section className="rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-sm">
-          <div className="flex flex-col gap-5 md:flex-row md:items-center">
+          <div className="flex flex-col items-center gap-5 md:flex-row md:items-center">
 
-            {profile?.avatar_url ? (
+            {profile?.avatar_url && !avatarLoadFailed ? (
               <img
                 src={profile.avatar_url}
                 alt={profile.full_name || t('profile.user')}
+                onError={() => setAvatarState(s => ({ ...s, failed: true }))}
                 className="h-24 w-24 shrink-0 rounded-full object-cover"
               />
             ) : (
@@ -1549,7 +1562,7 @@ function Profile() {
         {/* EDIT PROFILE MODAL */}
         {profileModal && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
+            className="of-scroll-contain fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
             onClick={() => !profileSaving && !avatarBusy && setProfileModal(false)}
           >
             <div
@@ -1725,7 +1738,7 @@ function Profile() {
         {/* EDIT SKILL MODAL */}
         {editSkill && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
+            className="of-scroll-contain fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
             onClick={() => !skillSaving && closeAllSkillModals()}
           >
             <div
@@ -1814,7 +1827,7 @@ function Profile() {
         {/* PORTFOLİO ƏLAVƏ/REDAKTƏ MODALI (İnkişaf Planı II.2) */}
         {portfolioModal && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
+            className="of-scroll-contain fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
             onClick={() => !portfolioSaving && setPortfolioModal(false)}
           >
             <div
@@ -1956,7 +1969,7 @@ function Profile() {
         {/* CHANGE PASSWORD MODAL — köhnə şifrə yoxlaması ilə */}
         {pwdModal && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
+            className="of-scroll-contain fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#29243A]/45 px-4 py-6 backdrop-blur-sm"
             onClick={() => !pwdSaving && setPwdModal(false)}
           >
             <div

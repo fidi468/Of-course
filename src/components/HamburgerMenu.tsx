@@ -84,7 +84,7 @@ export default function HamburgerMenu() {
         aria-expanded={open}
         aria-controls="mobile-hamburger-panel"
         aria-label={open ? t('nav.closeMenu') : t('nav.menu')}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-primary)] transition hover:bg-[var(--bg-soft)]"
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-primary)] transition hover:bg-[var(--bg-soft)] sm:h-9 sm:w-9"
       >
         {/* İkon: 3 xətt / X (vəziyyətə görə) */}
         <svg

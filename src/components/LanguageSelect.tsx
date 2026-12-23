@@ -61,7 +61,7 @@ export default function LanguageSelect() {
         aria-expanded={open}
         aria-label={t('nav.language')}
         title={t('nav.language')}
-        className="of-btn h-9 rounded-lg border-2 border-[var(--border)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-soft)] sm:h-10 sm:px-3 sm:text-sm"
+        className="of-btn h-8 rounded-lg border-2 border-[var(--border)] bg-[var(--bg-card)] px-1.5 text-[11px] font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-soft)] sm:h-10 sm:px-3 sm:text-sm"
       >
         {current.toUpperCase()}
         <span aria-hidden="true" className="text-[10px] leading-none">

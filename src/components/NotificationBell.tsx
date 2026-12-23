@@ -111,7 +111,10 @@ export default function NotificationBell() {
     browserPref
 
   return (
-    <div ref={rootRef} className="relative">
+    // Bug 4 — `relative` YOXDUR: panel (absolute right-0 top-full) navbar-ın
+    // sağ klasterinə bağlanır (Navbar.tsx-də `relative`), zəng düyməsinə yox.
+    // Nəticə: mobilde panel ekran daxilində qalır, soldan kəsilmir
+    <div ref={rootRef}>
       {/* Zəng düyməsi — 40×40 dairə */}
       <button
         onClick={() => setOpen(prev => !prev)}
@@ -119,7 +122,7 @@ export default function NotificationBell() {
         title={t('notifications.title')}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="of-btn h-9 w-9 rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] text-[var(--primary)] transition hover:bg-[var(--bg-soft)] sm:h-10 sm:w-10"
+        className="relative of-btn h-8 w-8 rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] text-[var(--primary)] transition hover:bg-[var(--bg-soft)] sm:h-10 sm:w-10"
       >
         <svg
           className="h-5 w-5"
@@ -152,7 +155,7 @@ export default function NotificationBell() {
           data-testid="notification-dropdown"
           role="menu"
           aria-label={t('notifications.title')}
-          className="absolute right-0 top-full z-50 mt-2 w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)]"
+          className="absolute right-0 top-full z-50 mt-2 w-[360px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)]"
         >
           {/* Başlıq */}
           <div className="flex items-center justify-between border-b-2 border-[var(--border)] px-4 py-3">
@@ -176,7 +179,7 @@ export default function NotificationBell() {
           </div>
 
           {/* Siyahı */}
-          <div className="max-h-80 overflow-y-auto">
+          <div className="of-scroll-contain max-h-80 overflow-y-auto">
             {loading ? (
               <p className="px-4 py-8 text-center text-sm text-[var(--text-secondary)]">
                 {t('common.loading')}

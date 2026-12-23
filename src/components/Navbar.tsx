@@ -44,7 +44,7 @@ export default function Navbar() {
       className="w-full border-b-2 border-[var(--border)] bg-[var(--bg-card)]"
       aria-label={t('nav.mainMenu')}
     >
-      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-2 px-2 sm:gap-3 sm:px-6">
 
         {/* Loqo — ağ fonlu şəkil qaranlıqda .logo-wrap örtüyü ilə qalır.
             <sm: kompakt (h-6 + text-sm) — 390px ekranda sağ klasterə yer qazanır */}
@@ -61,7 +61,7 @@ export default function Navbar() {
             />
           </span>
 
-          <span className="text-sm font-bold tracking-tight text-[var(--text-primary)] sm:text-base">
+          <span className="text-sm font-bold tracking-tight text-[var(--text-primary)] max-[360px]:hidden sm:text-base">
             Of Course
           </span>
         </Link>
@@ -124,7 +124,7 @@ export default function Navbar() {
         {/* Sağ tərəf — ardıcıllıq: HAMBURGER (mobil, Phase 3), tema, zəng, balans,
             paylaş, avatar, dil. Mobil (<sm): kiçik ikonlar (h-9) + sıx aralıqlar
             — 390px-ə sığır, üfüqi daşma yoxdur; sm+ ölçülər bərpa olunur */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:gap-3">
+        <div className="relative flex shrink-0 items-center gap-1 sm:gap-1.5 lg:gap-3">
 
           {/* 0) Hamburger — yalnız <md: mobil qaqda Skills/Login görünmürdü (Phase 3) */}
           <HamburgerMenu />
@@ -168,7 +168,7 @@ export default function Navbar() {
                 to="/profile?add=1"
                 title={t('nav.addSkill')}
                 aria-label={t('nav.addSkill')}
-                className="of-btn of-btn-primary h-9 w-9 p-0 text-xl sm:h-10 sm:w-auto sm:px-4 sm:text-sm"
+                className="of-btn of-btn-primary h-8 w-8 p-0 text-xl sm:h-10 sm:w-auto sm:px-4 sm:text-sm"
               >
                 <span aria-hidden="true" className="sm:hidden">+</span>
                 <span className="hidden sm:inline">{t('nav.addSkill')}</span>
@@ -180,7 +180,7 @@ export default function Navbar() {
                 onClick={() => navigate('/profile')}
                 title={t('nav.profile')}
                 aria-label={t('nav.profile')}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-[var(--primary-contrast)] transition hover:brightness-110 sm:h-10 sm:w-10"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-[var(--primary-contrast)] transition hover:brightness-110 sm:h-10 sm:w-10"
               >
                 {userInitial}
               </button>

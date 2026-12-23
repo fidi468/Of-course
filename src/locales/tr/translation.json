@@ -963,7 +963,8 @@
       "achievement_earned": "Yeni bir başarı kazandın — profilinde gör",
       "goal_completed": "Öğrenme hedefine ulaştın — harika!",
       "bilo_question_new": "Bilo'ya yeni soru gönderildi",
-      "bilo_question_answered": "Bilo sorun cevaplandı — hazır sorulara bak"
+      "bilo_question_answered": "Bilo sorun cevaplandı — hazır sorulara bak",
+      "starting_credits": "Profilini tamamladın — 3 başlangıç kredisi bakiyene eklendi!"
     },
     "unknownUser": "Kullanıcı",
     "unreadCount": "{{count}} okunmamış",
@@ -1110,7 +1111,9 @@
       "greeting": "Merhaba! Ben Bilo. Of Course'da sana yol göstereceğim. Ne öğrenmek istersin?",
       "inputPlaceholder": "Sorunu yaz...",
       "send": "Gönder",
-      "fallback": "Bunun kesin cevabım yok. Aşağıdaki hazır sorulardan birini seç — çoğu yardımcı olur."
+      "fallback": "Bunun kesin cevabım yok. Aşağıdaki hazır sorulardan birini seç — çoğu yardımcı olur.",
+      "typing": "Bilo yazıyor…",
+      "retry": "Yeniden gönder"
     },
     "chips": {
       "credit": "Kredi nasıl çalışır?",

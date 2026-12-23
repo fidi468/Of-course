@@ -90,7 +90,7 @@ export default function ClassroomWarningModal({ userId, onAcknowledged, onLeave 
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#14062e]/95 px-4 py-6"
+      className="of-scroll-contain fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#14062e]/95 px-4 py-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="classroom-warning-title"

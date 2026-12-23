@@ -963,7 +963,8 @@
       "achievement_earned": "You earned a new achievement — see your profile",
       "goal_completed": "You reached your learning goal — great job!",
       "bilo_question_new": "A new question was sent to Bilo",
-      "bilo_question_answered": "Your Bilo question was answered — check the ready questions"
+      "bilo_question_answered": "Your Bilo question was answered — check the ready questions",
+      "starting_credits": "Profile completed — 3 starting credits have been added to your balance!"
     },
     "unknownUser": "User",
     "unreadCount": "{{count}} unread",
@@ -1110,7 +1111,9 @@
       "greeting": "Hi! I'm Bilo. I'll guide you through Of Course. What would you like to learn?",
       "inputPlaceholder": "Type your question...",
       "send": "Send",
-      "fallback": "I don't have an exact answer for that. Pick one of the ready questions below — most of them help."
+      "fallback": "I don't have an exact answer for that. Pick one of the ready questions below — most of them help.",
+      "typing": "Bilo is typing…",
+      "retry": "Retry"
     },
     "chips": {
       "credit": "How do credits work?",

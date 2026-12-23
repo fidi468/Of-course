@@ -178,6 +178,15 @@ html.theme-switching *::after {
   cursor: not-allowed;
 }
 
+/* Bug 7 — uzun mətnli düymələr üçün sətir sınması. Tailwind-in
+   `whitespace-normal` utilities qatında olduğu üçün qatlanmamış .of-btn
+   qaydasını ÜSTƏLƏYƏ BİLMİR (unlayered > layered) — ona görə xüsusi
+   qatlanmamış sinif: geri sayım, e-poçt təsdiqi kimi uzun mətnlər
+   düymə daxilində sənərlərə ayrılır, daşma yoxdur */
+.of-btn-wrap {
+  white-space: normal;
+}
+
 /* Status çipləri — HƏMİŞƏ mətn ilə (rəng yalnız daşıyıcıdır) */
 .of-chip {
   display: inline-flex;
@@ -354,6 +363,18 @@ html.theme-switching *::after {
   height: 100%;
   object-fit: cover;
   object-position: top center;
+}
+
+/* =====================================================================
+   SCROLL CONTAINMENT (Bug 6 — mobil scroll davranışı)
+   Modal overlay-lərin, dropdown siyahılarının və panel daxili scroll
+   sahələrinə tətbiq olunur: toxunuşla scroll konteynerin kənarına
+   çatanda hadisə ARXADAKI SƏHİFƏYƏ ÖTÜRÜLMÜR (scroll chaining bloklanır).
+   Adi səhifə scrolluna təsir ETMİR — yalnız açıq overlay daxilində işləyir.
+   ===================================================================== */
+.of-scroll-contain {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* =====================================================================

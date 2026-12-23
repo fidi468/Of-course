@@ -965,7 +965,7 @@ function Skills() {
 
       {/* SUCCESS MESSAGE */}
       {requestSuccess && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-green-200 bg-[var(--bg-card)] px-5 py-4 shadow-lg">
+        <div className="fixed bottom-[80px] right-3 z-50 rounded-xl border border-green-200 bg-[var(--bg-card)] px-5 py-4 shadow-lg sm:bottom-5 sm:right-5">
           <p className="text-sm font-semibold text-green-700">
             ✓ {requestSuccess}
           </p>
@@ -981,7 +981,7 @@ function Skills() {
       {/* BOOKING MODAL */}
       {selectedSkill && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#24105c]/50 px-4 py-6 backdrop-blur-sm"
+          className="of-scroll-contain fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#24105c]/50 px-4 py-6 backdrop-blur-sm"
           onClick={closeModal}
         >
           <div

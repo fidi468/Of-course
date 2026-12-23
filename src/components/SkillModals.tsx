@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { skillName, skillCategory } from '../lib/skillI18n'
 import { dbErrorText } from '../lib/formValidation'
@@ -83,6 +83,38 @@ export default function SkillModals({
   const [proposalSuccess, setProposalSuccess] = useState(false)
 
   const [dropdownOpen, setDropdownOpen] = useState(false)
+  // Bug 5 — dropdown istiqaməti və maksimal hündürlüyü dinamik: modalın
+  // alt düymələrini örtmür, ekran kənarından keçmir, uzun siyahı daxilə scroll
+  const skillTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const [dropDirection, setDropDirection] = useState<'down' | 'up'>('down')
+  const [dropMaxH, setDropMaxH] = useState(256)
+
+  // Bug 5 — dropdown açılananda mövcud yer ölçülür: aşağıda düymələrə
+  // kifayət qədər yer yoxdursa YUXARI açılır, hündürlük sahəyə görə qısalır.
+  // Nəticə: "Əlavə et / Ləğv et" həmişə görünür və kliklənir, siyahı
+  // ekran kənarından keçmir, uzun kataloq daxilə scroll olunur.
+  function openSkillDropdown() {
+    const el = skillTriggerRef.current
+    if (!el) {
+      setDropDirection('down')
+      setDropMaxH(256)
+      setDropdownOpen(o => !o)
+      return
+    }
+
+    const rect = el.getBoundingClientRect()
+    const spaceBelow = window.innerHeight - rect.bottom
+    const spaceAbove = rect.top
+    // 280px = dropdown minimum praktik hündürlüyü + başlıq/ettiket ehtiyatı
+    if (spaceBelow < 300 && spaceAbove > spaceBelow) {
+      setDropDirection('up')
+      setDropMaxH(Math.max(160, Math.min(256, spaceAbove - 24)))
+    } else {
+      setDropDirection('down')
+      setDropMaxH(Math.max(160, Math.min(256, spaceBelow - 96)))
+    }
+    setDropdownOpen(o => !o)
+  }
   const [proposalOpen, setProposalOpen] = useState(false)
 
   // Kataloq kateqoriyaları (təklif modalının seçim siyahısı üçün)
@@ -220,7 +252,7 @@ export default function SkillModals({
       {/* Əsas bacarıq modalı */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#241044]/60 p-4 backdrop-blur-[2px]"
+          className="of-scroll-contain fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#241044]/60 p-4 backdrop-blur-[2px]"
           onMouseDown={handleBackdrop}
         >
           <div
@@ -300,7 +332,8 @@ export default function SkillModals({
                 <button
                   type="button"
                   id="sm-skill"
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  ref={skillTriggerRef}
+                  onClick={() => openSkillDropdown()}
                   className="flex w-full items-center justify-between rounded-lg border border-purple-200 bg-white px-3 py-3 text-left text-sm text-gray-600 outline-none transition focus:border-purple-500"
                   aria-haspopup="listbox"
                   aria-expanded={dropdownOpen}
@@ -315,7 +348,10 @@ export default function SkillModals({
 
                 {dropdownOpen && (
                   <div
-                    className="absolute left-0 top-full z-20 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-purple-100 bg-white p-2 shadow-xl"
+                    className={`of-scroll-contain absolute left-0 z-20 w-full overflow-y-auto rounded-xl border border-purple-100 bg-white p-2 shadow-xl ${
+                      dropDirection === 'down' ? 'top-full mt-2' : 'bottom-full mb-2'
+                    }`}
+                    style={{ maxHeight: dropMaxH }}
                     role="listbox"
                   >
                     {catalog.length === 0 && (
@@ -470,7 +506,7 @@ export default function SkillModals({
 
       {/* Yeni bacarıq təklifi modalı */}
       {proposalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#241044]/60 p-4 backdrop-blur-[2px]">
+        <div className="of-scroll-contain fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#241044]/60 p-4 backdrop-blur-[2px]">
           <div
             role="dialog"
             aria-modal="true"

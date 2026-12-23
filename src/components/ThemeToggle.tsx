@@ -23,7 +23,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       title={label}
       aria-label={label}
-      className="of-btn h-9 w-9 shrink-0 rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] text-[var(--primary)] transition hover:bg-[var(--bg-soft)] sm:h-10 sm:w-10"
+      className="of-btn h-8 w-8 shrink-0 rounded-full border-2 border-[var(--border)] bg-[var(--bg-card)] text-[var(--primary)] transition hover:bg-[var(--bg-soft)] sm:h-10 sm:w-10"
     >
       {isDark ? (
         /* GÜNƏŞ — qaranlıq rejimdə (klik → aydın) */

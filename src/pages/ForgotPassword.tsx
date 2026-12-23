@@ -73,7 +73,7 @@ function ForgotPassword() {
               <label htmlFor="forgot-email" className="block text-sm mb-2 text-[var(--text-primary)]">{t('common.email')}</label>
               <input id="forgot-email" type="email" placeholder={t('common.emailPlaceholder')} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="of-input w-full h-[58px] px-5 text-base" />
             </div>
-            <button type="submit" disabled={loading || cooldown > 0} className="of-btn of-btn-primary w-full h-[58px]">
+            <button type="submit" disabled={loading || cooldown > 0} className="of-btn of-btn-wrap of-btn-primary w-full min-h-[58px] px-4 py-3 leading-snug">
               {loading
                 ? t('forgot.loading')
                 : cooldown > 0
