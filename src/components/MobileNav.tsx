@@ -91,6 +91,7 @@ export default function MobileNav() {
 
   // Qaq üçün yalnız ictimai səhifələr; istifadəçi üçün tam panel.
   // Qaqda “Qeydiyyat” düyməsi navbar-da, digər keçidlər hamburgerdədir (Phase 3).
+  if (loading) return null // auth yüklənərkən göstərmə — qaq↔istifadəçi “flicker”nin qarşısını alır
   const items = user ? USER_ITEMS : GUEST_ITEMS
 
   return (
