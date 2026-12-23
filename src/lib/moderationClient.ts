@@ -154,8 +154,10 @@ export function nameModerationErrorText(message: string, t: Localizer): string {
 }
 
 /**
- * Ad önbaxışı (validate_display_name RPC — anon kontekstində də işləyir,
+ * Ad önbaxışı (precheck_display_name RPC — anon kontekstində də işləyir,
  * yəni qeydiyyatdan əvvəl çağırıla bilər).
+ * RPC həmçinin rədd edilən cəhdi security_events-ə QALICI yazır
+ * (trigger-dəki audit eyni transaksiyada roll-back olunur).
  * FAIL-SAFE: RPC xəta versə null qaytarır — server trigger yenə qərar verir.
  */
 export async function precheckDisplayName(
@@ -164,7 +166,7 @@ export async function precheckDisplayName(
   const trimmed = name.trim()
   if (!trimmed) return null
   try {
-    const { data, error } = await supabase.rpc('validate_display_name', {
+    const { data, error } = await supabase.rpc('precheck_display_name', {
       p_name: trimmed,
     })
     if (error || !data) return null

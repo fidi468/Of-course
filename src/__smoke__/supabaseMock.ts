@@ -430,7 +430,8 @@ const supabaseMock = {
   rpc: async (fn?: string, args?: Row) => {
     // AD MODERASİYASI smoke mock-u (migrasiya 45_name_moderation.sql):
     // qəbahətli/rəqəmli test adları rədd, digərləri təsdiqlənir
-    if (fn === 'validate_display_name') {
+    // (precheck_display_name = validate_display_name + qalıcı rədd auditi)
+    if (fn === 'validate_display_name' || fn === 'precheck_display_name') {
       const name = String(args?.p_name ?? '').toLowerCase()
       const banned = ['siktir', 'nigger', 'sik ', 'amk', 'donuz', 'user123', 'spam.com']
       if (banned.some(b => name.includes(b))) {

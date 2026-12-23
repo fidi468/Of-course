@@ -102,6 +102,7 @@ declare
   v_tokens text[];      -- adın tokenləri
   v_safe   text[] := array['amanda','amina','niger'];  -- qorunan adlar
   v_check  text;         -- safe-token-lardan təmizlənmiş yoxlama mətni
+  v_term   text;         -- tutulan qısa term
 begin
   v_name := btrim(coalesce(p_name, ''));
   if v_name = '' then
@@ -210,12 +211,94 @@ begin
     return jsonb_build_object('status','rejected','reason',v_reason,'category',v_cat);
   end if;
 
+  -- -----------------------------------------------------------------
+  -- AD-ÜZRƏ QISA-TERM QAPISI (n → 2): moderate_text-in dil aşkarlanması
+  -- marker sözlərə ('və','bu','var'...) güvənir; ad 1-4 sözdən ibarət
+  -- olduğundan demək olar ki, həmişə 'zz' çıxır və ≤4 hərfli terms
+  -- ('pust','ibne','esek','sik'...) dil qapısı ilə bağlanırdı.
+  -- Buna görə: adın YIĞILMIŞ (ss→s) tokenləri üçün dil-qapısız
+  -- tam-söz bərabərliyi. False-positive qoruması: v_safe adları
+  -- ('amanda','amina','niger') + qlobal whitelist moderasiyadan
+  -- çıxarılır (rəy moderasiyası toxunulmaz qalır).
+  -- -----------------------------------------------------------------
+  select t.category, t.term
+    into v_cat, v_term
+    from public.moderation_terms t
+    cross join lateral (
+      select array_agg(distinct regexp_replace(tok,'(.)\1+','\1','g')) as ctoks
+        from unnest(v_tokens) tok
+       where tok <> '' and tok <> all(v_safe)
+    ) agg
+   where char_length(regexp_replace(t.term,'(.)\1+','\1','g')) <= 4
+     and regexp_replace(t.term,'(.)\1+','\1','g') = any(agg.ctoks)
+     and not exists (select 1 from public.moderation_whitelist w
+                      where w.token = regexp_replace(t.term,'(.)\1+','\1','g'))
+   order by case t.category when 'threat' then 1 when 'hate' then 2
+              when 'profanity' then 3 when 'insult' then 4
+              else 5 end, t.term
+   limit 1;
+
+  if found then
+    return jsonb_build_object(
+      'status','rejected',
+      'reason','moderation:' || coalesce(v_cat,'insult') || ':name:' || coalesce(v_term,''),
+      'category', coalesce(v_cat,'insult'));
+  end if;
+
   return jsonb_build_object('status','approved','reason',null,'category',null);
 end;
 $function$;
 
 revoke execute on function public.validate_display_name(text) from public;
 grant execute on function public.validate_display_name(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 2.6) precheck_display_name — önbaxış RPC + QALICI rədd auditi
+--
+--      QEYD: guard trigger-dəki audit yazısı rədd halında eyni
+--      transaksiyada roll-back olunur (Postgres avtonom transaksiya
+--      saxlamır) — yəni trigger yolu heç vaxt name_rejected yazısı
+--      qoymur. Buna görə rədd cəhdləri BURADA, müstəqil transaksiyada
+--      qeyd olunur: frontend precheckDisplayName() məhz bu RPC-ni
+--      çağırır. validate_display_name saf (stable) qalır.
+-- ---------------------------------------------------------------------
+create or replace function public.precheck_display_name(p_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_verdict jsonb;
+begin
+  v_verdict := public.validate_display_name(p_name);
+  if coalesce(v_verdict->>'status','approved') <> 'approved' then
+    begin
+      insert into public.security_events (event_type, user_id, resource_type,
+                                          resource_id, details, severity)
+      values (
+        'name_rejected',
+        auth.uid(),
+        'profile',
+        null,
+        jsonb_build_object(
+          'attempted_name', left(coalesce(p_name, ''), 80),
+          'reason',         v_verdict->>'reason',
+          'category',       v_verdict->>'category',
+          'context',        'precheck'
+        ),
+        'warning'
+      );
+    exception when others then
+      null; -- audit xətası önbaxışı bloklamamalıdır
+    end;
+  end if;
+  return v_verdict;
+end;
+$function$;
+
+revoke execute on function public.precheck_display_name(text) from public;
+grant execute on function public.precheck_display_name(text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
 -- 2.5) Terms seed ƏLAVƏSİ — rasizm / təhqir örtüyünü genişləndir
@@ -237,6 +320,27 @@ insert into public.moderation_terms (term, lang, category) values
   ('kahpe','az_tr','profanity'),
   ('orospu','az_tr','profanity'),
   ('kotuk','az_tr','profanity'),
+  -- AZ/TR — profanity əlavələri (2.5b: real qeydiyyat cəhdi aşkar etdi —
+  -- 42-də 'sikdir' var idi, amma ən yaygın yazılış 'siktir' deyildi və
+  -- 'sik' 3 hərf olduğundan yalnız TAM SÖZ tutur, 'Siktir Oglu' keçirdi)
+  ('siktir','az_tr','profanity'),
+  ('sikti','az_tr','profanity'),      -- 'siktiyim' və s. substring
+  ('siktrim','az_tr','profanity'),
+  ('sikerim','az_tr','profanity'),
+  ('sikis','az_tr','profanity'),
+  ('yarraq','az_tr','profanity'),
+  ('yarrag','az_tr','profanity'),
+  ('dassaq','az_tr','profanity'),      -- daşşaq (ş→s normalizasiyası)
+  ('gotun','az_tr','profanity'),
+  -- AZ/TR — insult əlavələri (substring riski yoxlanılıb: heç bir real
+  -- Azərbaycan adı bu ardıcıllıqları daxilmir)
+  ('peyser','az_tr','insult'),
+  ('pust','az_tr','insult'),           -- puşt (ş→s)
+  ('essek','az_tr','insult'),          -- eşşək
+  ('esek','az_tr','insult'),
+  ('aptal','az_tr','insult'),
+  ('salak','az_tr','insult'),
+  ('ibne','az_tr','insult'),
   -- AZ/TR — hate (irqçi)
   ('zenci','az_tr','hate'),
   -- RU — hate əlavələri ('negr' 4 hərf → TAM SÖZ; 'Nigər' adının
