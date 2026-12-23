@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
+import { Skeleton } from './Skeleton'
+import { cachedFetch } from '../lib/queryCache'
 
 type FeedbackRow = {
   id: number
@@ -32,32 +34,46 @@ export default function ReviewsSection() {
   const { t } = useTranslation()
   const [rows, setRows] = useState<FeedbackRow[]>([])
   const [avg, setAvg] = useState<number | null>(null)
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     let ignore = false
 
     async function load() {
-      // SEÇİLMİŞ rəylər əvvəl, sonra ən yenilər (anon üçün açıq; RLS-qorunan sorğu).
-      // Boş mətnli rəylər server tərəfindən NEQ filtri ilə əvvəldən kənar.
-      const { data } = await supabase
-        .from('user_feedback')
-        .select(`
-          id, rating, comment, is_featured, created_at,
-          author:profiles!user_feedback_user_id_fkey ( full_name, avatar_url )
-        `)
-        .eq('status', 'published')
-        .neq('comment', '')
-        .order('is_featured', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(12)
+      try {
+        // SEÇİLMİŞ rəylər əvvəl, sonra ən yenilər (anon üçün açıq; RLS-qorunan sorğu).
+        // Boş mətnli rəylər server tərəfindən NEQ filtri ilə əvvəldən kənar.
+        // 12 sətir çəkilir → client ən yaxşı 3 kartı seçir (Faza 9).
+        // Bug #5 — kəş (120 saniyə): ana səhifəyə geri qayıdanda ani göstərilir.
+        const result = await cachedFetch('home:reviews', 120_000, async () => {
+          const [{ data }, { data: statsData }] = await Promise.all([
+            supabase
+              .from('user_feedback')
+              .select(`
+                id, rating, comment, is_featured, created_at,
+                author:profiles!user_feedback_user_id_fkey ( full_name, avatar_url )
+              `)
+              .eq('status', 'published')
+              .neq('comment', '')
+              .order('is_featured', { ascending: false })
+              .order('created_at', { ascending: false })
+              .limit(12),
+            supabase.rpc('get_feedback_stats'),
+          ])
 
-      const { data: statsData } = await supabase.rpc('get_feedback_stats')
+          return {
+            rows: (data ?? []) as unknown as FeedbackRow[],
+            avg: (statsData as Array<{ avg_rating: number | null }> | null)?.[0]?.avg_rating ?? null,
+          }
+        })
 
-      if (ignore) return
+        if (ignore) return
 
-      setRows((data ?? []) as unknown as FeedbackRow[])
-      const s = statsData as Array<{ avg_rating: number | null }> | null
-      setAvg(s?.[0]?.avg_rating ?? null)
+        setRows(result.rows)
+        setAvg(result.avg)
+      } finally {
+        if (!ignore) setLoaded(true)
+      }
     }
 
     void load()
@@ -68,6 +84,38 @@ export default function ReviewsSection() {
 
   // İkinci qoruma: boş/qısa mətnli satırlar göstərilmir, ən yaxşı 3 kart seçilir (Faza 9)
   const visible = rows.filter(r => (r.comment ?? '').trim().length >= 15).slice(0, 3)
+
+  // Bug #1 — yüklənmə skeleti: rəy kartları eyni qurulışda placeholder
+  if (!loaded) {
+    return (
+      <section className="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:px-10">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-3 flex max-w-5xl items-center gap-6">
+            <div className="h-px flex-1 bg-[var(--border)]" />
+            <Skeleton className="h-8 w-56" />
+            <div className="h-px flex-1 bg-[var(--border)]" />
+          </div>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <div
+              key={i}
+              className="rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-6"
+            >
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="mt-4 h-3 w-full" />
+              <Skeleton className="mt-2 h-3 w-full" />
+              <Skeleton className="mt-2 h-3 w-2/3" />
+              <div className="mt-4 flex items-center gap-2.5 border-t border-[var(--border)] pt-3">
+                <Skeleton className="h-8 w-8 rounded-full" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   if (visible.length === 0) return null
 
@@ -112,6 +160,8 @@ export default function ReviewsSection() {
                 <img
                   src={row.author.avatar_url}
                   alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="h-8 w-8 rounded-full bg-[var(--bg-soft)] object-cover"
                 />
               ) : (

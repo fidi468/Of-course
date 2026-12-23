@@ -252,7 +252,6 @@
     "avatar": {
       "sectionTitle": "Profil fotoğrafı",
       "gallery": "Galeriden seç",
-      "camera": "Kamerayla çek",
       "remove": "Fotoğrafı sil",
       "processing": "Fotoğraf işleniyor...",
       "invalidFile": "Sadece görüntü dosyaları (JPG, PNG, WEBP) seçilebilir.",
@@ -481,7 +480,11 @@
     "trialOption": "Deneme dersi · 30 dakika · 0.5 kredi",
     "trialHint": "Tanışmak için 30 dakikalık kısa seans — yarım kredi. Her öğretmene bir deneme dersi gönderebilirsiniz (toplam limit: 2).",
     "trialLimit": "Deneme dersi limitiniz bitti (en fazla 2). Artık normal ders talebi gönderebilirsiniz.",
-    "trialTeacherLimit": "Bu öğretmenle zaten bir deneme dersiniz var — normal ders talebi gönderin."
+    "trialTeacherLimit": "Bu öğretmenle zaten bir deneme dersiniz var — normal ders talebi gönderin.",
+    "emptyTitle": "Uygun beceri bulunamadı",
+    "emptyFilteredHint": "Aramanıza veya filtrenize uygun beceri yok. Kriterileri değiştirip yeniden deneyin.",
+    "emptyHint": "Katalog henüz küçük — ilk \"Öğretebilirim\" becerisini siz ekleyin, birlikte büyütelim!",
+    "emptyReset": "Filtreleri temizle"
   },
   "requests": {
     "accept": "Kabul et",
@@ -722,7 +725,8 @@
     "trialTeacherLimit": "Bu öğretmenle zaten bir deneme dersiniz var — normal ders talebi gönderin.",
     "trialDuration": "Deneme dersi yalnızca 30 dakika (0.5 kredi) olabilir",
     "cancelAfterStart": "Seans başladıktan sonra iptal edilemez — bloklanan kredi katılım onayıyla çözülecek",
-    "insufficientCredits": "Kredi bakiyesi yetmiyor — Wallet sayfasından bakiyenizi artırın"
+    "insufficientCredits": "Kredi bakiyesi yetmiyor — Wallet sayfasından bakiyenizi artırın",
+    "googleAuthNotConfigured": "Google ile giriş henüz yapılandırılmamış. E-posta ile kaydolun — Google hesabını daha sonra bağlayabilirsiniz."
   },
   "liveLesson": {
     "accessDenied": "Erişim reddedildi",

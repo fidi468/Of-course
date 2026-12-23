@@ -52,7 +52,17 @@ const listeners = new Set<() => void>()
 function setThemeInternal(next: Theme) {
   if (next === currentTheme) return
   currentTheme = next
+
+  // Bug #8 — ani və vahid keçid: dəyişiklik anında bütün transition-lar
+  // söndürülür (index.css → html.theme-switching). 2 rAF-dan sonra silinir —
+  // yeni rənglər İLK paint-də tam tətbiq olunmuş olur, staggered flash yoxdu.
+  const root = document.documentElement
+  root.classList.add('theme-switching')
   applyToDom(currentTheme)
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => root.classList.remove('theme-switching'))
+  })
+
   try {
     // Funksional: razılıq yoxdursa yalnız sessiya-yaddaşı (diskə yazılmır)
     gatedSetItem('functional', STORAGE_KEY, next)

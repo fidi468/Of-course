@@ -22,6 +22,7 @@ import { NotificationIcon } from '../components/NotificationBits'
 import { TIME_LOCALES, formatRelativeTime } from '../lib/notificationBits'
 import { notificationLink, notificationTextKey } from '../lib/notifications'
 import type { AppNotification } from '../lib/notifications'
+import { SkeletonRow } from '../components/Skeleton'
 
 type Tab = 'all' | 'unread'
 
@@ -135,9 +136,13 @@ export default function Notifications() {
       {/* Siyahı */}
       <div className="mt-4 overflow-hidden rounded-2xl border border-[#ead0f6] bg-white dark:border-[#3d2f66] dark:bg-[#221840]">
         {loading ? (
-          <p className="px-4 py-12 text-center text-sm text-[#8065a8]">
-            {t('common.loading')}
-          </p>
+          /* Bug #1 — skeleton sətirlər (mətn əvəzi) */
+          <div className="space-y-2 p-3" aria-busy="true">
+            <SkeletonRow />
+            <SkeletonRow />
+            <SkeletonRow />
+            <SkeletonRow />
+          </div>
         ) : visible.length === 0 ? (
           <div className="px-4 py-12 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#f4e1fb] dark:bg-[#3b2b63]">

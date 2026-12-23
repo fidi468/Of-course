@@ -18,6 +18,7 @@ import {
 } from '../lib/azDate'
 import { downloadIcs, openGoogleCalendar } from '../lib/calendarExport'
 import { skillName } from '../lib/skillI18n'
+import { Skeleton, SkeletonRow } from '../components/Skeleton'
 
 /**
  * Təqvim — İnkişaf Planı IV (Təqvim və dərs planlaşdırılması).
@@ -329,10 +330,18 @@ function Lessons() {
   }
 
   if (loading) {
+    // Bug #1 — skeleton: təqvim + siyahı Placeholder (mətn əvəzi)
     return (
       <div className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
-        <div className="mx-auto max-w-[1200px]">
-          <p className="text-center text-sm text-[var(--text-secondary)]">{t('common.loading')}</p>
+        <div className="mx-auto max-w-[1200px]" aria-busy="true">
+          <Skeleton className="mx-auto h-10 w-72" />
+          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr),340px]">
+            <Skeleton className="h-[420px] w-full rounded-2xl" />
+            <div className="space-y-3">
+              <SkeletonRow lines={3} />
+              <SkeletonRow lines={3} />
+            </div>
+          </div>
         </div>
       </div>
     )

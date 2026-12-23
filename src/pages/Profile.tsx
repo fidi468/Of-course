@@ -26,6 +26,8 @@ import StartingCreditsBanner from '../components/StartingCreditsBanner'
 import ReferralCard from '../components/ReferralCard'
 import MentorBadgeCard from '../components/MentorBadgeCard'
 import AccountDeletion from '../components/AccountDeletion'
+import { Skeleton, SkeletonRow, SkeletonStatCard } from '../components/Skeleton'
+import { emitDataChanged } from '../lib/dataEvents'
 
 type ProfileRow = {
   full_name: string
@@ -262,9 +264,10 @@ function Profile() {
   const [profileSaving, setProfileSaving] = useState(false)
   const [profileError, setProfileError] = useState('')
 
-  // Profil şəkli yükləmə (qalereya / kamera)
+  // Profil şəkli yükləmə (yalnız qalereya — Bug #4: web-də "Kamera ilə çək"
+  // xarici kameraya giriş dəstəkləmirdi, silindi; mobil cihazda da qalereya
+  // seçimi accept="image/*" ilə işləyir)
   const galleryInputRef = useRef<HTMLInputElement | null>(null)
-  const cameraInputRef = useRef<HTMLInputElement | null>(null)
   const [avatarBusy, setAvatarBusy] = useState(false)
   const [avatarError, setAvatarError] = useState('')
 
@@ -297,7 +300,10 @@ function Profile() {
   const [pwdError, setPwdError] = useState('')
   const [pwdSuccess, setPwdSuccess] = useState('')
 
-  // Bacarıq siyahısını səssiz yeniləyir (əməliyyatlardan sonra)
+  // Bacarıq siyahısını səssiz yeniləyir (əməliyyatlardan sonra).
+  // Bug #7: dəyişiklik bütün səhifəyə xəbər verilir — StartingCreditsBanner
+  // və digər asılı komponentlər DƏRHAL yenilənir, "tamamlanmadı" köhnə
+  // vəziyyəti qalmır.
   const reloadSkills = useCallback(async () => {
     if (!user) return
 
@@ -309,6 +315,7 @@ function Profile() {
     }
 
     setMySkills(((data ?? []) as unknown) as MySkill[])
+    emitDataChanged('skills')
   }, [user])
 
   // Portfolio siyahısını səssiz yeniləyir (əməliyyatlardan sonra)
@@ -461,7 +468,7 @@ function Profile() {
     setProfileModal(true)
   }
 
-  // Qalereya / kamera seçilmiş faylı emal edir və data URL yaratdıqdan
+  // Qalereyadan seçilmiş faylı emal edir və data URL yaratdıqdan
   // sonra redaktə formasına qoyur — save düyməsi basılanda bazaya yazılır
   async function handleAvatarFile(file: File | undefined | null) {
     if (!file) return
@@ -483,7 +490,6 @@ function Profile() {
 
     // Eyni faylı yenidən seçəndə onChange baş işləsin
     if (galleryInputRef.current) galleryInputRef.current.value = ''
-    if (cameraInputRef.current) cameraInputRef.current.value = ''
 
     setAvatarBusy(false)
   }
@@ -595,6 +601,8 @@ function Profile() {
         university: editUniversity.trim() || null,
       })
       setProfileModal(false)
+      // Bug #7: profil (bio/avatar) dəyişdi — banner və s. dərhal yeniləsin
+      emitDataChanged('profile')
 
       if (pendingAvatar) {
         // Namizəd statusunu yenidən oxu — profil başlığında ⏳ not göstəriləcək
@@ -999,9 +1007,30 @@ function Profile() {
   }, [reviews])
 
   if (loading) {
+    // Bug #1 — skeleton: profil başlığı + statistika Placeholder (mətn əvəzi)
     return (
-      <div className="rounded-3xl bg-[#faf9fd] px-4 py-20 text-center sm:px-8">
-        <p className="text-sm text-[#89859A]">{t('profile.loading')}</p>
+      <div className="space-y-4" aria-busy="true">
+        <div className="rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-sm">
+          <div className="flex flex-col items-center gap-5 md:flex-row">
+            <Skeleton className="h-24 w-24 rounded-full" />
+            <div className="flex-1 space-y-2 text-center md:text-left">
+              <Skeleton className="mx-auto h-6 w-48 md:mx-0" />
+              <Skeleton className="mx-auto h-4 w-64 md:mx-0" />
+              <Skeleton className="mx-auto h-3 w-40 md:mx-0" />
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <SkeletonStatCard />
+          <SkeletonStatCard />
+          <SkeletonStatCard />
+          <SkeletonStatCard />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-44 w-full rounded-2xl" />
+          <Skeleton className="h-44 w-full rounded-2xl" />
+        </div>
+        <SkeletonRow lines={3} />
       </div>
     )
   }
@@ -1538,7 +1567,7 @@ function Profile() {
               </h2>
 
               <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
-                {/* PROFİL ŞƏKLİ: qalereya / kamera seçimi */}
+                {/* PROFİL ŞƏKLİ: qalereya seçimi (Bug #4 — kamera silindi) */}
                 <div>
                   <p className="mb-2 block text-xs font-semibold text-[#29243A]">
                     {t('profile.avatar.sectionTitle')}
@@ -1573,19 +1602,6 @@ function Profile() {
                           {t('profile.avatar.gallery')}
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() => cameraInputRef.current?.click()}
-                          disabled={avatarBusy}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-pink-50 px-3 py-2 text-xs font-semibold text-pink-700 transition hover:bg-pink-100 disabled:opacity-60"
-                        >
-                          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" strokeLinejoin="round" />
-                            <circle cx="12" cy="14" r="4" />
-                          </svg>
-                          {t('profile.avatar.camera')}
-                        </button>
-
                         {editAvatarUrl && (
                           <button
                             type="button"
@@ -1611,19 +1627,11 @@ function Profile() {
                     </div>
                   </div>
 
-                  {/* Mobil cihazlarda "accept" qalereyani, "capture" kamerayı açır */}
+                  {/* Qalereya seçimi — "accept" ilə yalnız şəkil faylları */}
                   <input
                     ref={galleryInputRef}
                     type="file"
                     accept="image/*"
-                    className="hidden"
-                    onChange={e => void handleAvatarFile(e.target.files?.[0])}
-                  />
-                  <input
-                    ref={cameraInputRef}
-                    type="file"
-                    accept="image/*"
-                    capture="user"
                     className="hidden"
                     onChange={e => void handleAvatarFile(e.target.files?.[0])}
                   />

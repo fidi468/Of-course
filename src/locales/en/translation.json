@@ -252,7 +252,6 @@
     "avatar": {
       "sectionTitle": "Profile picture",
       "gallery": "Choose from gallery",
-      "camera": "Take with camera",
       "remove": "Remove photo",
       "processing": "Processing image...",
       "invalidFile": "Only image files (JPG, PNG, WEBP) can be selected.",
@@ -481,7 +480,11 @@
     "trialOption": "Trial lesson · 30 min · 0.5 credit",
     "trialHint": "A short 30-minute intro session — half a credit. You can send one trial lesson per teacher (total limit: 2).",
     "trialLimit": "You've used your trial lessons (max 2). You can now send a regular lesson request.",
-    "trialTeacherLimit": "You already have a trial lesson with this teacher — send a regular lesson request instead."
+    "trialTeacherLimit": "You already have a trial lesson with this teacher — send a regular lesson request instead.",
+    "emptyTitle": "No matching skills found",
+    "emptyFilteredHint": "No skills match your search or filter. Try changing the criteria and searching again.",
+    "emptyHint": "The catalog is still small — add the first \"I can teach\" skill and help it grow!",
+    "emptyReset": "Clear filters"
   },
   "requests": {
     "accept": "Accept",
@@ -722,7 +725,8 @@
     "trialTeacherLimit": "You already have a trial lesson with this teacher — send a regular lesson request instead.",
     "trialDuration": "A trial lesson can only be 30 minutes (0.5 credit)",
     "cancelAfterStart": "A session can't be cancelled once started — held credit will be resolved via attendance confirmation",
-    "insufficientCredits": "Not enough credit balance — top up on the Wallet page"
+    "insufficientCredits": "Not enough credit balance — top up on the Wallet page",
+    "googleAuthNotConfigured": "Google sign-in is not configured yet. Please register with email — you can link a Google account later."
   },
   "liveLesson": {
     "accessDenied": "Access denied",

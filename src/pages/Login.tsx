@@ -185,7 +185,13 @@ function Login() {
   async function handleGoogle() {
     setError('')
     const result = await signInWithGoogle(returnTo)
-    if (!result.ok) setError(t('errors.googleAuth'))
+    if (!result.ok) {
+      setError(
+        result.reason === 'notConfigured'
+          ? t('errors.googleAuthNotConfigured')
+          : t('errors.googleAuth')
+      )
+    }
   }
 
   return (

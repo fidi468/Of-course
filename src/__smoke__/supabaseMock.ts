@@ -52,6 +52,7 @@ const DB = {
       description: 'React, hooks və komponent arxitekturası',
       is_active: true,
       skills: { id: 11, name: 'React Development', category: 'Proqramlaşdırma' },
+      profiles: { id: mockUser.id, full_name: 'Fidan Məmmədova', avatar_url: null },
     },
     {
       id: 102,
@@ -60,6 +61,7 @@ const DB = {
       description: 'Başlanğıc səviyyədə Python dərsləri',
       is_active: false,
       skills: { id: 12, name: 'Python', category: 'Proqramlaşdırma' },
+      profiles: { id: mockUser.id, full_name: 'Fidan Məmmədova', avatar_url: null },
     },
     {
       id: 103,
@@ -68,6 +70,7 @@ const DB = {
       description: 'Figma ilə prototip qurmaq',
       is_active: true,
       skills: { id: 13, name: 'UI/UX dizayn', category: 'Dizayn' },
+      profiles: { id: mockUser.id, full_name: 'Fidan Məmmədova', avatar_url: null },
     },
   ],
   skills: [

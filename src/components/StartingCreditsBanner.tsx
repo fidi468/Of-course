@@ -16,6 +16,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
 import { useTranslation } from 'react-i18next'
+import { useDataChanged } from '../lib/dataEvents'
 
 type ProfileGate = {
   avatar_url: string | null
@@ -82,6 +83,11 @@ export default function StartingCreditsBanner() {
       ignore = true
     }
   }, [load])
+
+  // Bug #7 — profil tamamlanması DƏRHAL yenilənsin: istifadəçi bacarıq
+  // əlavə edəndə / bio-avatar saxlayanda StartingCreditsBanner köhnə
+  // "tamamlanmadı" vəziyyətində donmur — dataEvents xəbər verir, yenidən yükləyir.
+  useDataChanged(['profile', 'skills'], load)
 
   if (!user || !gate || gate.starting_credits_granted) return null
 

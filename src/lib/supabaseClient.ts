@@ -11,4 +11,16 @@ if (!supabaseUrl || !supabaseKey) {
   )
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey)
+export const supabase = createClient(supabaseUrl, supabaseKey, {
+  auth: {
+    // PKCE axını — Google OAuth üçün təhlükəsiz və etibarlı standart.
+    // googleAuth.ts signInWithOAuth bu axınla işləyir: callback URL-də
+    // ?code= gəlir, client localStorage-dəki verifier ilə session yaradır.
+    flowType: 'pkce',
+    // Sessiya localStorage-da saxlanılır və token avtomatik yenilənir
+    persistSession: true,
+    autoRefreshToken: true,
+    // OAuth / recovery qayıdışında URL-dən sessioni aşkarla
+    detectSessionInUrl: true,
+  },
+})

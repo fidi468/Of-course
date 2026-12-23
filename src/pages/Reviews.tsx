@@ -22,6 +22,7 @@ import {
 } from '../lib/moderationClient'
 import { dbErrorText } from '../lib/formValidation'
 import Seo from '../components/Seo'
+import { SkeletonRow } from '../components/Skeleton'
 
 // Rəy mətninin MİN uzunluğu (Faza 9) — DB trigger-i ilə üst-üstə düşür
 const MIN_COMMENT_LENGTH = 15
@@ -325,7 +326,12 @@ export default function Reviews() {
 
         {/* Statistika bloku */}
         {loading ? (
-          <p className="mt-8 text-center text-sm text-[#8065a8]">{t('common.loading')}</p>
+          /* Bug #1 — mətn əvəzinə skeleton: kartlar eyni qurulışda Placeholder */
+          <div className="mx-auto mt-8 space-y-3" aria-busy="true">
+            <SkeletonRow lines={3} />
+            <SkeletonRow lines={3} />
+            <SkeletonRow lines={3} />
+          </div>
         ) : loadError ? (
           <p className="mx-auto mt-8 max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-xs text-red-600">
             {loadError}

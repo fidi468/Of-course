@@ -20,7 +20,7 @@ export default function CrowAvatar({
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
-      <img src={SRC} alt="" />
+      <img src={SRC} alt="" loading="lazy" decoding="async" />
     </span>
   )
 }

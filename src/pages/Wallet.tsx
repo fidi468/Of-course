@@ -9,6 +9,7 @@ import { formatDMYTime } from '../lib/azDate'
 import DatePicker from '../components/DatePicker'
 import WalletStats, { type WalletTx } from '../components/WalletStats'
 import SubscriptionCard from '../components/SubscriptionCard'
+import { SkeletonRow } from '../components/Skeleton'
 
 // Bilinməyən transaction tipləri üçün başlıq
 const TX_TYPE_PREFIX = 'txTypes.'
@@ -253,9 +254,12 @@ function Wallet() {
           {/* Əməliyyat siyahısı */}
           <div className="space-y-3">
             {serverLoading && serverItems.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#8065a8]">
-                {t('common.loading')}
-              </p>
+              /* Bug #1 — skeleton sətirləri (mətn əvəzi) */
+              <div className="py-2" aria-busy="true">
+                <SkeletonRow lines={2} />
+                <div className="mt-3"><SkeletonRow lines={2} /></div>
+                <div className="mt-3"><SkeletonRow lines={2} /></div>
+              </div>
             ) : serverItems.length > 0 ? (
               serverItems.map(transaction => {
                 const isEarned = transaction.amount > 0

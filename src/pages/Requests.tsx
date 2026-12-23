@@ -11,6 +11,7 @@ import { formatRelativeTime, TIME_LOCALES } from '../lib/notificationBits'
 import { skillName } from '../lib/skillI18n'
 import { fmtDuration } from '../lib/duration'
 import { dbErrorText } from '../lib/formValidation'
+import { SkeletonRow } from '../components/Skeleton'
 
 type RequestStatus =
   | 'pending'
@@ -381,8 +382,11 @@ function Requests() {
         {/* Sorğu siyahısı */}
         <section className="mt-6">
           {loading ? (
-            <div className="of-soft rounded-2xl border-2 border-[var(--border)] py-16 text-center text-sm text-[var(--text-secondary)]">
-              {t('requests.loading')}
+            /* Bug #1 — skeleton sətirləri (mətn əvəzi) */
+            <div className="space-y-3" aria-busy="true">
+              <SkeletonRow lines={3} />
+              <SkeletonRow lines={3} />
+              <SkeletonRow lines={3} />
             </div>
           ) : pageError ? (
             <div role="alert" className="of-banner of-banner-danger mt-5">

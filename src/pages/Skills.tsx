@@ -7,8 +7,11 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { logEvent } from '../lib/analytics'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
+import { SkeletonSkillGrid } from '../components/Skeleton'
 import { skillName, skillCategory, skillNameSearchVariants, slugifySkill } from '../lib/skillI18n'
 import { dbErrorText } from '../lib/formValidation'
+import { cachedFetch, invalidate } from '../lib/queryCache'
+import { useDataChanged } from '../lib/dataEvents'
 import Seo from '../components/Seo'
 
 type Skill = {
@@ -58,60 +61,66 @@ const DATE_LOCALES: Record<string, string> = {
  *  Bir bacarıq kartı "ideal"dır əgər:
  *   (1) müəllim bu bacarığı ÖYRƏDİR ki, MƏN öyrənmək istəyirəm, VƏ
  *   (2) həmin müəllim ÖYRƏNMƏK İSTƏYİR ki, MƏN öyrədə bilirəm.
- *  Məlumat: user_skills (authenticated SELECT — public katalog). */
-async function fetchAllSkillTypes(): Promise<
+ *  Məlumat: user_skills (authenticated SELECT — public katalog).
+ *  Bug #5: kəşlənir (90 saniyə) — hər səhifə açılışında tam cədvəl oxunmur. */
+function fetchAllSkillTypesCached(): Promise<
   Array<{ user_id: string; type: string; skill_name: string }>
 > {
-  const { data, error } = await supabase
-    .from('user_skills')
-    .select(`
-      user_id,
-      type,
-      skills ( name )
-    `)
+  return cachedFetch('skills:all-types', 90_000, async () => {
+    const { data, error } = await supabase
+      .from('user_skills')
+      .select(`
+        user_id,
+        type,
+        skills ( name )
+      `)
 
-  if (error || !data) return []
+    if (error || !data) return []
 
-  return (data as unknown as Array<{
-    user_id: string
-    type: string
-    skills: { name: string } | null
-  }>)
-    .filter(row => row.skills?.name)
-    .map(row => ({
-      user_id: row.user_id,
-      type: row.type,
-      skill_name: row.skills!.name,
-    }))
+    return (data as unknown as Array<{
+      user_id: string
+      type: string
+      skills: { name: string } | null
+    }>)
+      .filter(row => row.skills?.name)
+      .map(row => ({
+        user_id: row.user_id,
+        type: row.type,
+        skill_name: row.skills!.name,
+      }))
+  })
 }
 
-// Supabase sorğu helper-i (setState yoxdur — komponent xaricində təmiz funksiya)
-async function fetchUserSkills(activeOnly: boolean) {
-  let query = supabase
-    .from('user_skills')
-    .select(`
-      id,
-      level,
-      description,
-      skills (
+// Supabase sorğu helper-i (setState yoxdur — komponent xaricində təmiz funksiya).
+// Bug #5: kəş (60 saniyə) — kataloq SPA daxilində geri/irəli gəzintidə ani açılır.
+function fetchUserSkillsCached(activeOnly: boolean) {
+  return cachedFetch(`skills:catalog:${activeOnly ? 'active' : 'all'}`, 60_000, async () => {
+    let query = supabase
+      .from('user_skills')
+      .select(`
         id,
-        name,
-        category
-      ),
-      profiles (
-        id,
-        full_name,
-        avatar_url
-      )
-    `)
-    .eq('type', 'teach')
+        level,
+        description,
+        skills (
+          id,
+          name,
+          category
+        ),
+        profiles (
+          id,
+          full_name,
+          avatar_url
+        )
+      `)
+      .eq('type', 'teach')
 
-  // Abunəlik limiti: yalnız AKTİV bacarıqlar kataloqda görünür (İnkişaf Planı III.2).
-  // is_active sütunu mövcud deyilsə (22_subscriptions.sql işlədilməyibsə) filtri
-  // ötürüb hamısını göstəririk — səhifə qırılmır.
-  if (activeOnly) query = query.eq('is_active', true)
+    // Abunəlik limiti: yalnız AKTİV bacarıqlar kataloqda görünür (İnkişaf Planı III.2).
+    // is_active sütunu mövcud deyilsə (22_subscriptions.sql işlədilməyibsə) filtri
+    // ötürüb hamısını göstəririk — səhifə qırılmır.
+    if (activeOnly) query = query.eq('is_active', true)
 
-  return query.order('created_at', { ascending: false })
+    return query.order('created_at', { ascending: false })
+  })
 }
 
 // "Hamısı" filtri üçün sentinel — real kateqoriya adları ilə toqquşmasın
@@ -134,6 +143,8 @@ function Skills() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  // Bug #5: kəş təzələmə aktivləşdiricisi — dataChanged gələndə effect yenidən oxuyur
+  const [reloadTick, setReloadTick] = useState(0)
 
   // Booking modal states
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null)
@@ -169,7 +180,7 @@ function Skills() {
     // bütün setState çağırışları await-dən SONRA olur
     async function loadSkills() {
       try {
-        let result = await fetchUserSkills(true)
+        let result = await fetchUserSkillsCached(true)
 
         // is_active sütunu yoxdursa — filtrsiz cəhd et (miqrasiya əvvəli uyğunluq)
         if (
@@ -177,7 +188,7 @@ function Skills() {
           (result.error.code === '42703' ||
             (result.error.message ?? '').includes('is_active'))
         ) {
-          result = await fetchUserSkills(false)
+          result = await fetchUserSkillsCached(false)
         }
 
         const { data, error } = result
@@ -222,7 +233,16 @@ function Skills() {
     return () => {
       ignore = true
     }
-  }, [t])
+  }, [t, reloadTick])
+
+  // Bug #5 — istifadəçi öz bacarıqlarını dəyişəndə kataloq kəşi təzələnir
+  // (Profile səhifəsindən emitDataChanged('skills') gəlir) və siyahı
+  // yenidən oxunur — kəş köhnə məlumatı göstərmir. reloadTick effect-i
+  // yenidən işə salır (cleanup `ignore` axını düzgün qalır).
+  useDataChanged(['skills'], () => {
+    invalidate('skills:')
+    setReloadTick(x => x + 1)
+  })
 
   // SMART MATCH hesablaması — yalnız giriş etmiş istifadəçi üçün.
   // Aysel İngilis dili öyrədir + UI/UX öyrənmək istəyir; Murad əksinə —
@@ -240,7 +260,7 @@ function Skills() {
         return
       }
 
-      const rows = await fetchAllSkillTypes()
+      const rows = await fetchAllSkillTypesCached()
       if (ignore) return
 
       const myTeach = new Set(
@@ -640,11 +660,7 @@ function Skills() {
               </span>
             </div>
 
-            {loading && (
-              <p className="py-12 text-center text-sm text-[var(--text-secondary)]">
-                {t('skills.loading')}
-              </p>
-            )}
+            {loading && <SkeletonSkillGrid count={6} />}
 
             {error && (
               <p className="py-12 text-center text-sm text-red-600">
@@ -653,13 +669,42 @@ function Skills() {
             )}
 
             {!loading && !error && filteredSkills.length === 0 && (
-              <p className="rounded-xl bg-[var(--bg-soft)] py-12 text-center text-sm text-[var(--text-secondary)]">
-                {t('skills.notFound')}
-              </p>
+              /* Boş vəziyyət (Bug #3) — izahat + aksiya: sadə "tapılmadı" yox */
+              <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-12 text-center">
+                <span
+                  aria-hidden="true"
+                  className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--bg-soft)] text-2xl"
+                >
+                  🔍
+                </span>
+
+                <h3 className="text-base font-bold text-[var(--text-primary)]">
+                  {t('skills.emptyTitle')}
+                </h3>
+
+                <p className="max-w-sm text-sm leading-5 text-[var(--text-secondary)]">
+                  {search || category !== ALL_CATEGORIES
+                    ? t('skills.emptyFilteredHint')
+                    : t('skills.emptyHint')}
+                </p>
+
+                {(search || category !== ALL_CATEGORIES) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch('')
+                      navigate('/skills')
+                    }}
+                    className="of-btn of-btn-outline-primary mt-1 px-5 py-2.5 text-xs"
+                  >
+                    {t('skills.emptyReset')}
+                  </button>
+                )}
+              </div>
             )}
 
             {!loading && !error && filteredSkills.length > 0 && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredSkills.map(skill => {
                   const isOwnSkill = user?.id === skill.teacher.id
                   const level = skill.level
@@ -708,6 +753,8 @@ function Skills() {
                             <img
                               src={skill.teacher.avatar_url}
                               alt=""
+                              loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover"
                             />
                           ) : (

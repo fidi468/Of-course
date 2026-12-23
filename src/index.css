@@ -74,38 +74,17 @@ body {
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-/* Yumuşaq tema keçidi — kök elementlərdə (spesifiklik: sinif > element) */
-body,
-nav,
-main,
-footer,
-header,
-aside,
-section,
-article,
-div,
-a,
-button,
-input,
-select,
-textarea,
-span,
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-label,
-li,
-ul,
-table,
-th,
-td {
-  transition-property: background-color, color, border-color;
-  transition-duration: 200ms;
-  transition-timing-function: ease;
+/* Tema keçidi ANİ və VAHİD olmalıdır (Bug #8).
+   Əvvəl: bütün elementlərə 200ms color transition var idi — elementlər
+   fərqli vaxtlarda, tədricən dəyişirdi (staggered flash). İndi: heç bir
+   element-fərqli transition yoxdu; tema dəyişən ANDA useTheme qısamüddətli
+   .theme-switching sinifi qoyur → qalan bütün transition-lar da söndürülür
+   (məs. Tailwind `transition` düymə hover-i), keçid 1 kadrda bitir. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
 
 /* Focus görünüşü — klaviaturada hər düymədə görünür */
@@ -673,6 +652,62 @@ td {
 }
 
 /* =====================================================================
+   Skeleton shimmer (Bug #1) — GPU-tərifli composite animasiya:
+   yalnız transform dəyişir (layout/paint yox), beləcə 60fps qalır.
+   ===================================================================== */
+
+.of-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-soft);
+}
+
+.of-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  animation: of-shimmer 1.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes of-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+[data-theme="dark"] .of-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(244, 238, 255, 0.08),
+    transparent
+  );
+}
+
+/* Hərəkəti azaltmaq istəyənlər üçün */
+@media (prefers-reduced-motion: reduce) {
+  .bilo-float,
+  .ofcourse-teaser,
+  .ofcourse-tour-card {
+    animation: none;
+  }
+
+  .of-skeleton::after {
+    animation: none;
+    transform: translateX(0);
+    opacity: 0.5;
+  }
+}
+
+/* =====================================================================
    Bilo animasiyaları
    ===================================================================== */
 
@@ -706,15 +741,6 @@ td {
 .ofcourse-teaser,
 .ofcourse-tour-card {
   animation: bilo-in 0.35s ease-out;
-}
-
-/* Hərəkəti azaltmaq istəyənlər üçün */
-@media (prefers-reduced-motion: reduce) {
-  .bilo-float,
-  .ofcourse-teaser,
-  .ofcourse-tour-card {
-    animation: none;
-  }
 }
 
 /* === AVTO-XƏRİTƏ (avtomatik yaradılıb) — buradan aşağı dəyişməyin === */

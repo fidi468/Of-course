@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
 import ReviewsSection from '../components/ReviewsSection'
 import Seo from '../components/Seo'
+import { Skeleton } from '../components/Skeleton'
+import { cachedFetch } from '../lib/queryCache'
 import { skillCategory, skillName, slugifySkill } from '../lib/skillI18n'
 
 function BookIcon() {
@@ -58,41 +60,45 @@ function PopularSkillsSection() {
 
     async function load() {
       try {
-        const { data } = await supabase
-          .from('user_skills')
-          .select(`
-            id,
-            skills ( name, category ),
-            profiles ( full_name )
-          `)
-          .eq('type', 'teach')
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .limit(24)
+        // Bug #5 — kəş (120 saniyə): ana səhifəyə geri qayıdan istifadəçi
+        // üçün sorğu yenidən getmir, bölmə ani açılır
+        const picks = await cachedFetch('home:popular-skills', 120_000, async () => {
+          const { data } = await supabase
+            .from('user_skills')
+            .select(`
+              id,
+              skills ( name, category ),
+              profiles ( full_name )
+            `)
+            .eq('type', 'teach')
+            .eq('is_active', true)
+            .order('created_at', { ascending: false })
+            .limit(24)
+
+          const rows = (data ?? []) as unknown as Array<{
+            id: number
+            skills: { name: string; category: string } | null
+            profiles: { full_name: string } | null
+          }>
+
+          // Eyni bacarıqdan tək kart — müxtəliflik üçün
+          const seen = new Set<string>()
+          const result: PopularSkill[] = []
+          for (const row of rows) {
+            if (!row.skills || seen.has(row.skills.name)) continue
+            seen.add(row.skills.name)
+            result.push({
+              id: row.id,
+              name: row.skills.name,
+              category: row.skills.category,
+              teacher_name: row.profiles?.full_name ?? null,
+            })
+            if (result.length >= 6) break
+          }
+          return result
+        })
 
         if (ignore) return
-
-        const rows = (data ?? []) as unknown as Array<{
-          id: number
-          skills: { name: string; category: string } | null
-          profiles: { full_name: string } | null
-        }>
-
-        // Eyni bacarıqdan tək kart — müxtəliflik üçün
-        const seen = new Set<string>()
-        const picks: PopularSkill[] = []
-        for (const row of rows) {
-          if (!row.skills || seen.has(row.skills.name)) continue
-          seen.add(row.skills.name)
-          picks.push({
-            id: row.id,
-            name: row.skills.name,
-            category: row.skills.category,
-            teacher_name: row.profiles?.full_name ?? null,
-          })
-          if (picks.length >= 6) break
-        }
-
         setSkills(picks)
       } catch {
         // qəbul: bölmə boş qalır (real məlumat yoxdursa göstərilmir)
@@ -107,7 +113,32 @@ function PopularSkillsSection() {
     }
   }, [])
 
-  if (!loaded || skills.length === 0) return null
+  // Bug #1 — yüklənmə zamanı məzmun "boşluq" kimi yaranır: bunun yerinə
+  // eyni ölçüdə skeleton kartlar göstərilir (layout titrəməsi yoxdur)
+  if (!loaded) {
+    return (
+      <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+        <div className="mb-7">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="mt-2 h-5 w-80" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div
+              key={i}
+              className="rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] p-5"
+            >
+              <Skeleton className="h-6 w-24 rounded-full" />
+              <Skeleton className="mt-3 h-5 w-3/4" />
+              <Skeleton className="mt-2 h-3 w-1/2" />
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  if (skills.length === 0) return null
 
   return (
     <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10">

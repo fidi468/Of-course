@@ -18,6 +18,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
 import ReportModal from '../components/ReportModal'
+import { Skeleton, SkeletonRow } from '../components/Skeleton'
 import { formatDMY } from '../lib/azDate'
 import { skillName, skillCategory } from '../lib/skillI18n'
 
@@ -208,9 +209,9 @@ export default function PublicProfile() {
 
   if (authLoading) {
     return (
-      <p className="py-10 text-center text-sm text-[#89859A]">
-        {t('common.loading')}
-      </p>
+      <div className="py-10 text-center" aria-busy="true">
+        <Skeleton className="mx-auto h-24 w-24 rounded-full" />
+      </div>
     )
   }
 
@@ -220,10 +221,21 @@ export default function PublicProfile() {
   // Yalnız booking/şikayət kimi hesab-tələb əməliyyatlar giriş istəyir.
 
   if (loading) {
+    // Bug #1 — skeleton: açıq profil Placeholder (mətn əvəzi)
     return (
-      <p className="py-10 text-center text-sm text-[#89859A]">
-        {t('common.loading')}
-      </p>
+      <div className="mx-auto max-w-3xl space-y-4 py-8" aria-busy="true">
+        <div className="rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-sm">
+          <div className="flex flex-col items-center gap-5 md:flex-row">
+            <Skeleton className="h-24 w-24 rounded-full" />
+            <div className="flex-1 space-y-2 text-center md:text-left">
+              <Skeleton className="mx-auto h-6 w-48 md:mx-0" />
+              <Skeleton className="mx-auto h-4 w-64 md:mx-0" />
+            </div>
+          </div>
+        </div>
+        <SkeletonRow lines={3} />
+        <SkeletonRow lines={3} />
+      </div>
     )
   }
 
