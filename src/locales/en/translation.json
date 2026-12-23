@@ -50,7 +50,10 @@
     "saving": "Saving...",
     "search": "Search",
     "showPassword": "Show password",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "durationMinutes": "{{count}} min",
+    "durationHours": "{{count}} hours",
+    "durationHoursMinutes": "{{hours}} h {{minutes}} min"
   },
   "home": {
     "ctaButton": "Sign up now →",
@@ -474,7 +477,9 @@
     "whenLabel": "Preferred date and time",
     "wishEyebrow": "Wish board",
     "wishSubtitle": "Discover skills from different fields.",
-    "wishTitle": "What do young people want to learn?"
+    "wishTitle": "What do young people want to learn?",
+    "trialOption": "Trial lesson · 30 min · 0.5 credit",
+    "trialHint": "A short 30-minute intro session — half a credit. You can send one trial lesson per teacher (total limit: 2)."
   },
   "requests": {
     "accept": "Accept",
@@ -528,7 +533,11 @@
     "wait": "Wait...",
     "wantsToLearn": "Wants to learn from you",
     "whenLabel": "Session time",
-    "yourTeacher": "The teacher you want to learn from"
+    "yourTeacher": "The teacher you want to learn from",
+    "trialBadge": "Trial lesson",
+    "escrowHeldMine": "{{count}} credit held — transfers to the teacher when the session completes, refunded if cancelled",
+    "escrowHeldStudent": "Student's {{count}} credit is held — transfers to you when the session completes",
+    "escrowRefunded": "Held credit refunded to the student"
   },
   "sessions": {
     "addToCalendar": "Add to calendar",
@@ -682,7 +691,9 @@
     "lesson_spent": "Lesson payment",
     "referral": "Referral",
     "signup_bonus": "Signup bonus",
-    "subscription": "Subscription"
+    "subscription": "Subscription",
+    "escrow_hold": "Held for session",
+    "escrow_refund": "Cancelled — credit refunded"
   },
   "errors": {
     "alreadyRegistered": "This email is already registered. Please sign in.",
@@ -702,7 +713,14 @@
     "permission": "You don't have permission for this action.",
     "rateLimit": "The email sending limit has been reached — the built-in mail service can only send 2 emails per hour. Please try again in about an hour.",
     "tooShort": "Please enter at least {{min}} characters.",
-    "weakPassword": "The password is too weak. Choose a longer, more complex password."
+    "weakPassword": "The password is too weak. Choose a longer, more complex password.",
+    "bookingConflict": "One of the participants has another lesson at this time — pick a different slot",
+    "escrowInsufficient": "The student doesn't have enough credit — the request cannot be accepted. Try again after the student earns credits.",
+    "trialLimit": "You've used your trial lessons (max 2). You can now send a regular lesson request.",
+    "trialTeacherLimit": "You already have a trial lesson with this teacher — send a regular lesson request instead.",
+    "trialDuration": "A trial lesson can only be 30 minutes (0.5 credit)",
+    "cancelAfterStart": "A session can't be cancelled once started — held credit will be resolved via attendance confirmation",
+    "insufficientCredits": "Not enough credit balance — top up on the Wallet page"
   },
   "liveLesson": {
     "accessDenied": "Access denied",

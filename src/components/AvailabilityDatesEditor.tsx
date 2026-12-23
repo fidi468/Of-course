@@ -13,7 +13,7 @@
  *   göstərilir (şəxsi məlumat yoxdur — yalnız tarix + status)
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
@@ -37,6 +37,7 @@ export default function AvailabilityDatesEditor() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [savingDay, setSavingDay] = useState<string | null>(null)
+  const [reloadTick, setReloadTick] = useState(0)
   const [cursor, setCursor] = useState(() => ({
     year: today.getFullYear(),
     month: today.getMonth(),
@@ -45,32 +46,40 @@ export default function AvailabilityDatesEditor() {
   const ymd = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-  const load = useCallback(async () => {
-    if (!user) return
-    const { data, error: qError } = await supabase
-      .from('user_availability_dates')
-      .select('id, avail_date, status')
-      .eq('user_id', user.id)
-      .order('avail_date')
-
-    if (qError) {
-      setError(qError.message)
-      setLoading(false)
-      return
-    }
-
-    const map: MarkMap = new Map()
-    for (const row of (data ?? []) as unknown as MarkRow[]) {
-      map.set(String(row.avail_date), row.status)
-    }
-    setMarks(map)
-    setError('')
-    setLoading(false)
-  }, [user])
-
+  // useEffect daxilində async fetch + ignore bayrağı (react-hooks/set-state-in-effect)
   useEffect(() => {
-    void load()
-  }, [load])
+    let ignore = false
+
+    async function run() {
+      if (!user) return
+      const { data, error: qError } = await supabase
+        .from('user_availability_dates')
+        .select('id, avail_date, status')
+        .eq('user_id', user.id)
+        .order('avail_date')
+
+      if (ignore) return
+
+      if (qError) {
+        setError(qError.message)
+        setLoading(false)
+        return
+      }
+
+      const map: MarkMap = new Map()
+      for (const row of (data ?? []) as unknown as MarkRow[]) {
+        map.set(String(row.avail_date), row.status)
+      }
+      setMarks(map)
+      setError('')
+      setLoading(false)
+    }
+
+    void run()
+    return () => {
+      ignore = true
+    }
+  }, [user, reloadTick])
 
   function shiftMonth(delta: number) {
     setCursor(prev => {
@@ -134,7 +143,7 @@ export default function AvailabilityDatesEditor() {
     setSavingDay(null)
     if (dbError) {
       setError(dbError)
-      void load() // revert
+      setReloadTick(x => x + 1) // revert — serverdən yenidən yüklə
     } else {
       setError('')
     }

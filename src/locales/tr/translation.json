@@ -50,7 +50,10 @@
     "saving": "Kaydediliyor...",
     "search": "Ara",
     "showPassword": "Şifreyi göster",
-    "tryAgain": "Tekrar dene"
+    "tryAgain": "Tekrar dene",
+    "durationMinutes": "{{count}} dakika",
+    "durationHours": "{{count}} saat",
+    "durationHoursMinutes": "{{hours}} saat {{minutes}} dak"
   },
   "home": {
     "ctaButton": "Hemen kayıt ol →",
@@ -474,7 +477,9 @@
     "whenLabel": "İstediğin tarih ve saat",
     "wishEyebrow": "İstek panosu",
     "wishSubtitle": "Farklı alanlardan becerileri keşfet.",
-    "wishTitle": "Gençler ne öğrenmek istiyor?"
+    "wishTitle": "Gençler ne öğrenmek istiyor?",
+    "trialOption": "Deneme dersi · 30 dakika · 0.5 kredi",
+    "trialHint": "Tanışmak için 30 dakikalık kısa seans — yarım kredi. Her öğretmene bir deneme dersi gönderebilirsiniz (toplam limit: 2)."
   },
   "requests": {
     "accept": "Kabul et",
@@ -528,7 +533,11 @@
     "wait": "Bekle...",
     "wantsToLearn": "Senden ders almak istiyor",
     "whenLabel": "Seans zamanı",
-    "yourTeacher": "Ders almak istediğin öğretmen"
+    "yourTeacher": "Ders almak istediğin öğretmen",
+    "trialBadge": "Deneme dersi",
+    "escrowHeldMine": "{{count}} kredi bloklandı — seans bitince öğretmene geçecek, iptalde size iade edilecek",
+    "escrowHeldStudent": "Öğrencinin {{count}} kredisi bloklandı — seans bitince size geçecek",
+    "escrowRefunded": "Bloklanan kredi öğrenciye iade edildi"
   },
   "sessions": {
     "addToCalendar": "Takvime ekle",
@@ -682,7 +691,9 @@
     "lesson_spent": "Ders için ödeme",
     "referral": "Davet",
     "signup_bonus": "Kayıt bonusu",
-    "subscription": "Abonelik"
+    "subscription": "Abonelik",
+    "escrow_hold": "Seans için bloklandı",
+    "escrow_refund": "İptal — kredi iade edildi"
   },
   "errors": {
     "alreadyRegistered": "Bu e-posta adresi zaten kayıtlı. Lütfen giriş yap.",
@@ -702,7 +713,14 @@
     "permission": "Bu işlem için yetkiniz yok.",
     "rateLimit": "E-posta gönderme limiti doldu — başlangıç posta servisi saatte yalnızca 2 e-posta gönderebilir. Lütfen yaklaşık 1 saat sonra tekrar dene.",
     "tooShort": "En az {{min}} karakter girin.",
-    "weakPassword": "Şifre çok zayıf. Daha uzun ve karmaşık bir şifre seç."
+    "weakPassword": "Şifre çok zayıf. Daha uzun ve karmaşık bir şifre seç.",
+    "bookingConflict": "Katılımcılardan birinin bu saatte başka dersi var — farklı bir saat seçin",
+    "escrowInsufficient": "Öğrencinin kredisi yetmiyor — talep kabul edilemez. Öğrenci kredi kazandığında tekrar deneyin.",
+    "trialLimit": "Deneme dersi limitiniz bitti (en fazla 2). Artık normal ders talebi gönderebilirsiniz.",
+    "trialTeacherLimit": "Bu öğretmenle zaten bir deneme dersiniz var — normal ders talebi gönderin.",
+    "trialDuration": "Deneme dersi yalnızca 30 dakika (0.5 kredi) olabilir",
+    "cancelAfterStart": "Seans başladıktan sonra iptal edilemez — bloklanan kredi katılım onayıyla çözülecek",
+    "insufficientCredits": "Kredi bakiyesi yetmiyor — Wallet sayfasından bakiyenizi artırın"
   },
   "liveLesson": {
     "accessDenied": "Erişim reddedildi",

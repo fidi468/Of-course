@@ -9,6 +9,8 @@ import CrowAvatar from '../components/CrowAvatar'
 import { formatDMY, formatTimeRange } from '../lib/azDate'
 import { formatRelativeTime, TIME_LOCALES } from '../lib/notificationBits'
 import { skillName } from '../lib/skillI18n'
+import { fmtDuration } from '../lib/duration'
+import { dbErrorText } from '../lib/formValidation'
 
 type RequestStatus =
   | 'pending'
@@ -27,6 +29,10 @@ type LessonRequest = {
   scheduled_at: string | null
   status: RequestStatus
   created_at: string
+  /** Migrasiya 51: sınaq dərsi (0.5 kredit / 30 dəq) */
+  is_trial: boolean
+  /** Migrasiya 51: kredit qorunması vəziyyəti */
+  escrow_status: 'none' | 'held' | 'released' | 'refunded'
   requester: {
     id: string
     full_name: string
@@ -61,6 +67,8 @@ async function fetchLessonRequests(userId: string) {
       scheduled_at,
       status,
       created_at,
+      is_trial,
+      escrow_status,
       requester:profiles!lesson_requests_requester_id_fkey (
         id,
         full_name,
@@ -190,7 +198,7 @@ function Requests() {
       })
 
       if (error) {
-        setActionError(error.message)
+        setActionError(dbErrorText(error, t))
       } else {
         setSuccessMessage(
           accept ? t('requests.acceptedMsg') : t('requests.rejectedMsg')
@@ -225,7 +233,7 @@ function Requests() {
       })
 
       if (error) {
-        setActionError(error.message)
+        setActionError(dbErrorText(error, t))
       } else {
         setSuccessMessage(t('requests.cancelledMsg'))
         await loadRequests()
@@ -422,6 +430,23 @@ function Requests() {
                     ? 'text-[var(--success-text)]'
                     : 'text-[var(--text-primary)]'
 
+                /* Escrow çipi (migrasiya 51): gələn tərəfdə — şagirdin krediti
+                   bloklanıb (zəmanət); gedən tərəfdə — mənim kreditim bloklanıb.
+                   Ləğvdə — qaytarıldı. */
+                const isRequester = request.requester_id === user?.id
+                const escrowChip =
+                  isAccepted && request.escrow_status === 'held'
+                    ? isRequester
+                      ? t('requests.escrowHeldMine', {
+                          count: request.duration_hours,
+                        })
+                      : t('requests.escrowHeldStudent', {
+                          count: request.duration_hours,
+                        })
+                    : request.status === 'cancelled' && request.escrow_status === 'refunded'
+                      ? t('requests.escrowRefunded')
+                      : null
+
                 return (
                   <article
                     key={request.id}
@@ -436,12 +461,24 @@ function Requests() {
                         <span className="text-[13px] text-[var(--text-secondary)]">
                           {formatRelativeTime(request.created_at, relLocale)}
                         </span>
+                        {request.is_trial && (
+                          <span className="rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--primary)]">
+                            {t('requests.trialBadge')}
+                          </span>
+                        )}
                       </div>
 
                       <span className={`text-sm font-medium ${creditClass}`}>
                         {creditText}
                       </span>
                     </div>
+
+                    {/* Escrow çipi — kredit bloklanıb / qaytarılıb */}
+                    {escrowChip && (
+                      <p className="rounded-xl bg-[var(--bg-soft)] px-4 py-2.5 text-[13px] font-medium text-[var(--primary)]">
+                        🔒 {escrowChip}
+                      </p>
+                    )}
 
                     {/* Başlıq — bacarıq adı */}
                     <h2 className="break-words text-[22px] font-bold leading-tight text-[var(--text-primary)]">
@@ -481,7 +518,7 @@ function Requests() {
                       )}
 
                       <span>
-                        {t('requests.hoursCount', { count: request.duration_hours })}
+                        {fmtDuration(request.duration_hours, t)}
                       </span>
                     </div>
 

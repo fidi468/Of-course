@@ -1,10 +1,11 @@
 
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
 import ReviewsSection from '../components/ReviewsSection'
 import Seo from '../components/Seo'
+import { slugifySkill } from '../lib/skillI18n'
 
 function BookIcon() {
   return (
@@ -48,6 +49,7 @@ type PopularSkill = {
 
 function PopularSkillsSection() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [skills, setSkills] = useState<PopularSkill[]>([])
   const [loaded, setLoaded] = useState(false)
 
@@ -133,7 +135,25 @@ function PopularSkillsSection() {
             to={`/skills?order=${skill.id}`}
             className="group flex flex-col rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
           >
-            <span className="of-chip of-chip-info w-fit text-[11px]">
+            {/* Kateqoriya çipi → SEO kateqoriya URL-i (P11) — Link içində
+                Link gəcərmədir (nested <a>), buna görə span + navigate */}
+            <span
+              role="link"
+              tabIndex={0}
+              onClick={e => {
+                e.preventDefault()
+                e.stopPropagation()
+                navigate(`/skills/${slugifySkill(skill.category)}`)
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  navigate(`/skills/${slugifySkill(skill.category)}`)
+                }
+              }}
+              className="of-chip of-chip-info w-fit cursor-pointer text-[11px] transition hover:brightness-110"
+            >
               {skill.category}
             </span>
             <h3 className="mt-3 text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--primary)]">

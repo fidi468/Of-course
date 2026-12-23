@@ -105,6 +105,7 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **48** | **48_referral_starting_credits.sql** | **Referal: referral_code/referred_by + claim_referral (+1 kredit); 3 başlanğıc krediti profil tamamlamaya bağlı: claim_starting_credits; handle_new_user kredit=0 (YENİ)** |
 | **49** | **49_account_deletion.sql** | **Hesab silmə: request_account_deletion — şəxsi məzmun silinir, profil anonymize, auth.users silinir (YENİ)** |
 | **50** | **50_auth_hardening.sql** | **Aut təhlükəsizliyi: verify_turnstile anon grant + log_client_security_event + security_events tip superset (YENİ)** |
+| **51** | **51_escrow_trial.sql** | **Kredit qorunması (ESCROW): müəllim qəbul edəndə kredit bloklanır, bitəndə buraxılır, ləğvdə qayıdır; sınaq dərsi 0.5 kredit/30 dəq (limit: 2 sınaq, müəllim başına 1); credit_balance/amount/duration numeric; check_booking_conflict numeric uyğun (YENİ)** |
 
 ## Deploy
 

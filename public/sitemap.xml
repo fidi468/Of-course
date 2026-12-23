@@ -10,6 +10,47 @@
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
+  <!-- SEO kateqoriya URL-ləri (P11) — prod-da aktiv kateqoriyalar -->
+  <url>
+    <loc>https://www.ofcourse.az/skills/dil</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.ofcourse.az/skills/musiqi</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.ofcourse.az/skills/proqramlasdirma</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.ofcourse.az/skills/media</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.ofcourse.az/skills/sexsi-inkisaf</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.ofcourse.az/skills/dizayn</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.ofcourse.az/skills/elm</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.ofcourse.az/skills/ofis</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
   <url>
     <loc>https://www.ofcourse.az/reviews</loc>
     <changefreq>weekly</changefreq>

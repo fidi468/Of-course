@@ -50,7 +50,10 @@
     "saving": "Saxlanılır...",
     "search": "Axtarış",
     "showPassword": "Şifrəni göstər",
-    "tryAgain": "Yenidən cəhd et"
+    "tryAgain": "Yenidən cəhd et",
+    "durationMinutes": "{{count}} dəqiqə",
+    "durationHours": "{{count}} saat",
+    "durationHoursMinutes": "{{hours}} saat {{minutes}} dəq"
   },
   "home": {
     "ctaButton": "İndi qeydiyyatdan keç →",
@@ -452,7 +455,9 @@
     "whenLabel": "İstədiyin tarix və saat",
     "wishEyebrow": "İstək lövhəsi",
     "wishSubtitle": "Müxtəlif sahələrdən bacarıqları kəşf et.",
-    "wishTitle": "Gənclər nə öyrənmək istəyir?"
+    "wishTitle": "Gənclər nə öyrənmək istəyir?",
+    "trialOption": "Sınaq dərsi · 30 dəqiqə · 0.5 kredit",
+    "trialHint": "Tanışlıq üçün 30 dəqiqəlik qısa seans — yarım kredit. Hər müəllimlə bir dəfə sınaq dərsi göndərə bilərsiniz (ümumi limit: 2)."
   },
   "requests": {
     "accept": "Qəbul et",
@@ -506,7 +511,11 @@
     "wait": "Gözlə...",
     "wantsToLearn": "Səndən dərs almaq istəyir",
     "whenLabel": "Seans vaxtı",
-    "yourTeacher": "Dərs almaq istədiyin müəllim"
+    "yourTeacher": "Dərs almaq istədiyin müəllim",
+    "trialBadge": "Sınaq dərsi",
+    "escrowHeldMine": "{{count}} kredit bloklandı — seans bitəndə müəllimə keçəcək, ləğvdə sizə qaytarılacaq",
+    "escrowHeldStudent": "Şagirdin {{count}} krediti bloklanıb — seans bitəndə sizə keçəcək",
+    "escrowRefunded": "Bloklanmış kredit şagirdə qaytarıldı"
   },
   "sessions": {
     "addToCalendar": "Kalendara əlavə et",
@@ -660,7 +669,9 @@
     "lesson_spent": "Dərs üçün ödəniş",
     "referral": "Dəvət",
     "signup_bonus": "Qeydiyyat hədiyyəsi",
-    "subscription": "Abunəlik"
+    "subscription": "Abunəlik",
+    "escrow_hold": "Seans üçün bloklandı",
+    "escrow_refund": "Ləğv — kredit qaytarıldı"
   },
   "errors": {
     "alreadyRegistered": "Bu e-poçt ünvanı ilə artıq qeydiyyatdan keçilib. Zəhmət olmasa, giriş edin.",
@@ -680,7 +691,14 @@
     "permission": "Bu əməliyyat üçün icazəniz yoxdur.",
     "rateLimit": "E-poçt göndərmə limiti dolub — pulsuz başlanğıc poçt xidməti saatda cəmi 2 e-poçt göndərə bilir. Zəhmət olmasa təxminən 1 saatdan sonra yenidən cəhd et.",
     "tooShort": "Ən azı {{min}} simvol yazın.",
-    "weakPassword": "Şifrə çox zəifdir. Daha uzun və mürəkkəb şifrə seç."
+    "weakPassword": "Şifrə çox zəifdir. Daha uzun və mürəkkəb şifrə seç.",
+    "bookingConflict": "Bu vaxtda iştirakçılardan birinin başqa dərsi var — fərqli vaxt seçin",
+    "escrowInsufficient": "Şagirdin krediti çatmır — sorğu qəbul edilə bilməz. Şagird yeni kredit əldə etdikdən sonra yenidən cəhd edin.",
+    "trialLimit": "Sınaq dərsi limitiniz bitdi (maksimum 2). Artıq normal dərs sorğusu göndərə bilərsiniz.",
+    "trialTeacherLimit": "Bu müəllimlə artıq sınaq dərsi var — normal dərs sorğusu göndərin.",
+    "trialDuration": "Sınaq dərsi yalnız 30 dəqiqə (0.5 kredit) ola bilər",
+    "cancelAfterStart": "Seans başladıqdan sonra ləğv edilə bilməz — bloklanmış kredit iştirak təsdiqi ilə həll olunacaq",
+    "insufficientCredits": "Kredit balansı çatmır — Wallet səhifəsindən balansınızı artırın"
   },
   "liveLesson": {
     "accessDenied": "İcazə yoxdur",

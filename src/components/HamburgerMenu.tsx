@@ -26,10 +26,13 @@ export default function HamburgerMenu() {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
 
-  // Keçid baş verdikdə menyunu bağla (həm də "bağlandıqdan sonra yönlən")
-  useEffect(() => {
+  // Keçid baş verdikdə menyu bağlanır — render zamanı vəziyyət düzəlişi
+  // (react-hooks/set-state-in-effect qaydasına uyğun, effekt yoxdur)
+  const [lastPath, setLastPath] = useState(location.pathname)
+  if (lastPath !== location.pathname) {
+    setLastPath(location.pathname)
     setOpen(false)
-  }, [location.pathname])
+  }
 
   // Escape ilə bağla + body scroll kilidi (menyu açıq olanda)
   useEffect(() => {

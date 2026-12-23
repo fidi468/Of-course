@@ -80,6 +80,7 @@ function App() {
           {/* AÇIQ BACARIQLAR KATALOQU (Faza 10) — qonaqlar baxa bilər;
               booking/mesaj üçün daxil olmaq lazımdır (Skills.tsx redirect) */}
           <Route path="/skills" element={<Skills />} />
+          <Route path="/skills/:slug" element={<Skills />} />
 
           {/* Açıq profil — hamı üçün (Faza 10: müəllim profilləri indekslənir) */}
           <Route path="/profile/:id" element={<PublicProfile />} />

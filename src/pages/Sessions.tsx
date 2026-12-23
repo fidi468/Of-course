@@ -11,6 +11,8 @@ import { downloadIcs, openGoogleCalendar } from '../lib/calendarExport'
 import { skillName } from '../lib/skillI18n'
 import DatePicker from '../components/DatePicker'
 import { dayRange } from '../lib/dateFilter'
+import { fmtDuration } from '../lib/duration'
+import { dbErrorText } from '../lib/formValidation'
 import {
   moderationPendingMessage,
   moderationRejectedMessage,
@@ -37,6 +39,10 @@ type SessionRow = {
   scheduled_at: string | null
   completed_at: string | null
   status: 'pending' | 'accepted' | 'completed' | 'cancelled'
+  /** Migrasiya 51: sınaq dərsi (0.5 kredit / 30 dəq) */
+  is_trial: boolean
+  /** Migrasiya 51: kredit qorunması vəziyyəti */
+  escrow_status: 'none' | 'held' | 'released' | 'refunded'
   requester: {
     id: string
     full_name: string
@@ -65,6 +71,8 @@ type HistoryRow = {
   completed_at: string | null
   created_at: string
   status: HistoryStatus
+  is_trial: boolean
+  escrow_status: 'none' | 'held' | 'released' | 'refunded'
   requester: { id: string; full_name: string; avatar_url: string | null } | null
   teacher: { id: string; full_name: string; avatar_url: string | null } | null
   skill: { id: number; name: string; category: string } | null
@@ -110,6 +118,8 @@ function fetchSessions(userId: string) {
       scheduled_at,
       completed_at,
       status,
+      is_trial,
+      escrow_status,
       requester:profiles!lesson_requests_requester_id_fkey (
         id,
         full_name,
@@ -144,6 +154,8 @@ function fetchHistory(userId: string) {
       completed_at,
       created_at,
       status,
+      is_trial,
+      escrow_status,
       requester:profiles!lesson_requests_requester_id_fkey (
         id,
         full_name,
@@ -261,7 +273,7 @@ function Sessions() {
       if (ignore) return
 
       if (error) {
-        setPageError(error.message)
+        setPageError(dbErrorText(error, t))
         setLoading(false)
         return
       }
@@ -484,7 +496,7 @@ function Sessions() {
     setConfirmingId(null)
 
     if (error) {
-      setPageError(error.message)
+      setPageError(dbErrorText(error, t))
       return
     }
 
@@ -505,7 +517,7 @@ function Sessions() {
       })
 
       if (error) {
-        setPageError(error.message)
+        setPageError(dbErrorText(error, t))
       } else {
         await reloadSessions()
       }
@@ -530,7 +542,7 @@ function Sessions() {
       })
 
       if (error) {
-        setPageError(error.message)
+        setPageError(dbErrorText(error, t))
       } else {
         await reloadSessions()
       }
@@ -790,10 +802,23 @@ function Sessions() {
           <div className="flex flex-wrap items-center gap-2">
             <span className={statusChip}>{t(statusKey)}</span>
             <span className="of-chip of-chip-outline">{role}</span>
+            {session.is_trial && (
+              <span className="of-chip of-chip-outline">{t('requests.trialBadge')}</span>
+            )}
           </div>
 
           <span className={`text-sm font-medium ${creditClass}`}>{creditText}</span>
         </div>
+
+        {/* Escrow çipi (migrasiya 51) — təsdiqlənmiş seansda kredit bloklanıb */}
+        {session.status === 'accepted' && session.escrow_status === 'held' && (
+          <p className="rounded-xl bg-[var(--bg-soft)] px-4 py-2.5 text-[13px] font-medium text-[var(--primary)]">
+            🔒{' '}
+            {isTeacher
+              ? t('requests.escrowHeldStudent', { count: session.duration_hours })
+              : t('requests.escrowHeldMine', { count: session.duration_hours })}
+          </p>
+        )}
 
         {/* Başlıq */}
         <h3 className="break-words text-[22px] font-bold leading-tight text-[var(--text-primary)]">
@@ -820,7 +845,7 @@ function Sessions() {
 
           {schedule && <span>{schedule.date}</span>}
           {schedule && <span>{schedule.time}</span>}
-          <span>{t('sessions.durationOf', { count: session.duration_hours })}</span>
+          <span>{fmtDuration(session.duration_hours, t)}</span>
         </div>
 
         {/* Görüş linki sətri — yalnız təsdiqlənmiş seanslarda */}
@@ -1099,7 +1124,7 @@ function Sessions() {
 
           {schedule && <span>{schedule.date}</span>}
           {schedule && <span>{schedule.time}</span>}
-          <span>{t('sessions.durationOf', { count: row.duration_hours })}</span>
+          <span>{fmtDuration(row.duration_hours, t)}</span>
         </div>
 
         <div className="border-t border-[var(--border)]" />

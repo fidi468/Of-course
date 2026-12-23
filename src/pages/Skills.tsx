@@ -1,13 +1,13 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { logEvent } from '../lib/analytics'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
-import { skillName, skillCategory, skillNameSearchVariants } from '../lib/skillI18n'
+import { skillName, skillCategory, skillNameSearchVariants, slugifySkill } from '../lib/skillI18n'
 import { dbErrorText } from '../lib/formValidation'
 import Seo from '../components/Seo'
 
@@ -122,6 +122,9 @@ function Skills() {
   const { t, i18n } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
+  /* SEO kateqoriya URL-ləri (P11): /skills/dil, /skills/musiqi, ...
+     Kateqoriya filtri URL-dən oxunur — paylaşıla bilən, indekslənə bilən. */
+  const { slug: categorySlug } = useParams()
 
   const dateLocale = DATE_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
 
@@ -129,7 +132,6 @@ function Skills() {
   // SMART MATCH: ideal mübadilə tərəfdaşı kartlarının id dəsti
   const [idealMatchIds, setIdealMatchIds] = useState<Set<number>>(new Set())
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState(ALL_CATEGORIES)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -312,6 +314,13 @@ function Skills() {
     [skills]
   )
 
+  /* Kateqoriya filtri URL-dən oxunur (P11): /skills/dil → "Dil",
+     /skills/musiqi → "Musiqi". Tanınmayan slug → hamısı. */
+  const category = useMemo(() => {
+    if (!categorySlug) return ALL_CATEGORIES
+    return categories.find(c => slugifySkill(c) === categorySlug) ?? ALL_CATEGORIES
+  }, [categorySlug, categories])
+
   const filteredSkills = useMemo(() => {
     return skills.filter(skill => {
       const query = search.toLowerCase()
@@ -410,6 +419,7 @@ function Skills() {
           teacher_id: selectedSkill.teacher.id,
           skill_id: selectedSkill.id,
           duration_hours: durationHours,
+          is_trial: durationHours === 0.5,
           message: message.trim() || null,
           scheduled_at: scheduledAt
             ? new Date(scheduledAt).toISOString()
@@ -422,6 +432,10 @@ function Skills() {
         // istifadəçi üçün başa düşülən mesaja çeviririk
         if (error.message.includes('BOOKING_CONFLICT')) {
           setRequestError(t('skills.conflictError'))
+        } else if (error.message.includes('TRIAL_TEACHER_LIMIT')) {
+          setRequestError(t('skills.trialTeacherLimit'))
+        } else if (error.message.includes('TRIAL_LIMIT')) {
+          setRequestError(t('skills.trialLimit'))
         } else {
           setRequestError(dbErrorText(error, t))
         }
@@ -510,7 +524,11 @@ function Skills() {
   return (
     <div className="min-h-screen bg-[var(--bg-card)] text-[var(--text-primary)]">
 
-      <Seo titleKey="seo.skillsTitle" descKey="seo.skillsDesc" path="/skills" />
+      <Seo
+        titleKey="seo.skillsTitle"
+        descKey="seo.skillsDesc"
+        path={categorySlug ? `/skills/${categorySlug}` : '/skills'}
+      />
 
       {/* SEARCH SECTION */}
       <section className="px-4 pb-12 pt-8">
@@ -585,12 +603,12 @@ function Skills() {
             </div>
           </div>
 
-          {/* Category filters */}
+          {/* Category filters — SEO URL-ləri: /skills/<slug> (P11) */}
           <div className="mt-5 flex flex-wrap gap-2">
             {categories.map(item => (
               <button
                 key={item}
-                onClick={() => setCategory(item)}
+                onClick={() => navigate(`/skills/${slugifySkill(item)}`)}
                 className={`rounded-full border px-3 py-1.5 text-[10px] transition ${
                   category === item
                     ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
@@ -602,7 +620,7 @@ function Skills() {
             ))}
 
             <button
-              onClick={() => setCategory(ALL_CATEGORIES)}
+              onClick={() => navigate('/skills')}
               className={`rounded-full border px-3 py-1.5 text-[10px] transition ${
                 category === ALL_CATEGORIES
                   ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
@@ -816,7 +834,7 @@ function Skills() {
               <button
                 key={item.name}
                 onClick={() => {
-                  setCategory(item.name)
+                  navigate(`/skills/${slugifySkill(item.name)}`)
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
                 className="rounded-xl border border-[#ecd1f6] bg-[var(--bg-card)] p-5 text-left transition hover:bg-[#fcf5ff] hover:shadow-sm"
@@ -999,12 +1017,20 @@ function Skills() {
                   onChange={e => setDurationHours(Number(e.target.value))}
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-3 text-xs text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)]"
                 >
+                  <option value={0.5}>{t('skills.trialOption')}</option>
                   {[1, 2, 3, 4].map(hours => (
                     <option key={hours} value={hours}>
                       {t('skills.hoursCredits', { count: hours })}
                     </option>
                   ))}
                 </select>
+
+                {/* Sınaq dərsi izahı — 0.5 kredit tanışlıq seansı (migrasiya 51) */}
+                {durationHours === 0.5 && (
+                  <p className="mt-2 rounded-lg bg-[var(--bg-soft)] px-3 py-2 text-[10px] font-medium text-[var(--primary)]">
+                    {t('skills.trialHint')}
+                  </p>
+                )}
               </div>
 
               {/* Date and time */}

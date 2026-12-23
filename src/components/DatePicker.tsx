@@ -37,11 +37,27 @@ export default function DatePicker({
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage ?? 'az'
   const [open, setOpen] = useState(false)
+  const [openCount, setOpenCount] = useState(0)
   const [viewMonth, setViewMonth] = useState(() => {
     const base = value ?? new Date()
     return new Date(base.getFullYear(), base.getMonth(), 1)
   })
   const rootRef = useRef<HTMLDivElement>(null)
+
+  /** Popover hər açılanda görünüşü seçilmiş aya qaytarır —
+   *  açılış sayğacı render zamanı yoxlanır (react-hooks/set-state-in-effect)
+   *  + xarici klik effektini bir dəfə işə salır. */
+  function toggle() {
+    setOpen(prev => !prev)
+    setOpenCount(c => c + 1)
+  }
+
+  const [lastSyncKey, setLastSyncKey] = useState('')
+  const syncKey = open && value ? String(openCount) : ''
+  if (open && value && syncKey !== lastSyncKey) {
+    setLastSyncKey(syncKey)
+    setViewMonth(new Date(value.getFullYear(), value.getMonth(), 1))
+  }
 
   // xarici klik → bağla
   useEffect(() => {
@@ -54,13 +70,6 @@ export default function DatePicker({
     document.addEventListener('mousedown', onDocClick)
     return () => document.removeEventListener('mousedown', onDocClick)
   }, [open])
-
-  // popover açılanda görünüşü seçilmiş aya qaytar
-  useEffect(() => {
-    if (open && value) {
-      setViewMonth(new Date(value.getFullYear(), value.getMonth(), 1))
-    }
-  }, [open, value])
 
   function pick(day: Date) {
     onChange(new Date(day.getFullYear(), day.getMonth(), day.getDate()))
@@ -120,7 +129,7 @@ export default function DatePicker({
       {/* Trigger */}
       <button
         type="button"
-        onClick={() => setOpen(v => !v)}
+        onClick={toggle}
         aria-expanded={open}
         aria-haspopup="dialog"
         className={`flex h-[44px] items-center justify-between gap-2 rounded-xl border px-3.5 text-sm transition ${

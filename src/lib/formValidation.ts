@@ -120,6 +120,33 @@ export function dbErrorText(
     return t('errors.permission')
   }
 
+  /* Migrasiya 51 — escrow + sınaq dərsi xəta kodları */
+  if (message.includes('booking_conflict')) {
+    return t('errors.bookingConflict')
+  }
+  if (message.includes('escrow_insufficient')) {
+    return t('errors.escrowInsufficient')
+  }
+  if (message.includes('trial_teacher_limit')) {
+    return t('errors.trialTeacherLimit')
+  }
+  if (message.includes('trial_limit')) {
+    return t('errors.trialLimit')
+  }
+  if (message.includes('trial_duration')) {
+    return t('errors.trialDuration')
+  }
+  if (message.includes('cancel_after_start')) {
+    return t('errors.cancelAfterStart')
+  }
+  if (
+    message.includes('kifayət qədər kredit') ||
+    message.includes('krediti çatmır') ||
+    message.includes('krediti çatmır')
+  ) {
+    return t('errors.insufficientCredits')
+  }
+
   if (message.includes('network') || message.includes('fetch')) {
     return t('errors.network')
   }
