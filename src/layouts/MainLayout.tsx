@@ -6,6 +6,7 @@ import Bilo from '../components/Bilo'
 import BiloTour from '../components/BiloTour'
 import LegalConsentModal from '../components/LegalConsentModal'
 import CookieConsentBanner from '../components/CookieConsentBanner'
+import ScrollToTop from '../components/ScrollToTop'
 import { useLegalGate } from '../hooks/useLegalGate'
 import { useCookieConsent } from '../hooks/useCookieConsent'
 import { useTranslation } from 'react-i18next'
@@ -39,6 +40,8 @@ export default function MainLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Phase 6.1 — səhifələrarası keçiddə avtomatik yuxarı sürüşdür */}
+      <ScrollToTop />
       <Navbar />
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6">
@@ -78,11 +81,14 @@ export default function MainLayout() {
       <MobileNav />
 
       {/* Bilo — interaktiv öyrənmə köməkçisi (Feature 2); salam qabarcığı
-          yuxarı prioritetli pəncərə açıq olanda gizlədilir (UX #2) */}
-      <Bilo suppressTeaser={teaserSuppressed} />
+          yuxarı prioritetli pəncərə açıq olanda gizlədilir (UX #2);
+          Phase 6.4: cookie banneri açıq olanda FAB DA gizli — üst-üstə düşmür */}
+      <Bilo suppressTeaser={teaserSuppressed} suppressFab={cookieNeeded} />
 
-      {/* Yeni ziyarətçi üçün addım-addım səyahət — prioritetdəki pəncərələr
-          həll olunmadıkça avtomatik başlamır (UX #2) */}
+      {/* Yeni ziyarətçi üçün addım-addım səyahət — Phase 6.4: AVTOMATİK
+          başlamır (bloklayıcı onboarding götürüldü); yalnız istəyənlə
+          başlayır: ana səhifədəki “30 saniyəlik” düyməsi və ya Bilo paneli
+          (CustomEvent: ofcourse:start-tour) */}
       <BiloTour enabled={tourEnabled} />
 
       {/* Cookie razılığı banneri (Feature 4: 3 kateqoriya) — hüquqi

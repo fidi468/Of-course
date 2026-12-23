@@ -11,13 +11,19 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 
-const ITEMS = [
+const USER_ITEMS = [
   { path: '/skills', labelKey: 'nav.skills', icon: 'skills' },
   { path: '/lessons', labelKey: 'nav.calendar', icon: 'calendar' },
   { path: '/requests', labelKey: 'nav.requests', icon: 'requests' },
   { path: '/sessions', labelKey: 'nav.sessions', icon: 'sessions' },
   { path: '/reviews', labelKey: 'nav.reviews', icon: 'reviews' },
   { path: '/wallet', labelKey: 'nav.wallet', icon: 'wallet' },
+] as const
+
+/* Qaq üçün yalnız İCTİMAİ keçidlər (Phase 10 — kataloq açıqdır) */
+const GUEST_ITEMS = [
+  { path: '/skills', labelKey: 'nav.skills', icon: 'skills' },
+  { path: '/reviews', labelKey: 'nav.reviews', icon: 'reviews' },
 ] as const
 
 function ItemIcon({ icon }: { icon: string }) {
@@ -83,9 +89,9 @@ export default function MobileNav() {
   const { t } = useTranslation()
   const { user, loading } = useAuth()
 
-  // Alt naviqasiya yalnız giriş etmiş istifadəçi üçün — bütün keçidlər
-  // qorunan səhifələrədir (Bilo qonaq səhifələrində də görünür)
-  if (!user && !loading) return null
+  // Qaq üçün yalnız ictimai səhifələr; istifadəçi üçün tam panel.
+  // Qaqda “Qeydiyyat” düyməsi navbar-da, digər keçidlər hamburgerdədir (Phase 3).
+  const items = user ? USER_ITEMS : GUEST_ITEMS
 
   return (
     <nav
@@ -93,8 +99,12 @@ export default function MobileNav() {
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label={t('nav.mainMenu')}
     >
-      <div className="mx-auto grid max-w-lg grid-cols-6 px-1">
-        {ITEMS.map(item => {
+      <div
+        className={`mx-auto grid px-1 ${
+          items.length >= 4 ? 'max-w-lg grid-cols-6' : 'max-w-xs grid-cols-2'
+        }`}
+      >
+        {items.map(item => {
           const active =
             location.pathname === item.path ||
             (item.path === '/skills' && location.pathname === '/')

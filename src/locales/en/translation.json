@@ -16,7 +16,12 @@
     "addSkill": "Add a skill",
     "profile": "Profile",
     "calendar": "Calendar",
-    "mainMenu": "Main menu"
+    "mainMenu": "Main menu",
+    "about": "About",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
   },
   "common": {
     "loading": "Loading...",
@@ -40,7 +45,12 @@
     "delete": "Delete",
     "cancel": "Cancel",
     "save": "Save",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "and": "and",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "readMore": "Read more",
+    "search": "Search"
   },
   "home": {
     "eyebrow": "Share knowledge, grow together",
@@ -61,7 +71,11 @@
     "ctaTitle": "Start exchanging knowledge!",
     "ctaDescription": "Take your first step towards learning and teaching today.",
     "ctaButton": "Sign up now →",
-    "mascotAlt": "Of Course crow mascot wearing a graduation cap and reading a book"
+    "mascotAlt": "Of Course crow mascot wearing a graduation cap and reading a book",
+    "tourCta": "Learn how the platform works in 30 seconds",
+    "faqSectionTitle": "Frequently asked questions",
+    "faqSectionSubtitle": "Short answers to the questions we hear most",
+    "faqMore": "See all questions →"
   },
   "login": {
     "title": "Welcome back!",
@@ -112,7 +126,8 @@
     "codeResend": "Send a new code",
     "codeResent": "A new code has been sent! Check your inbox (and the spam folder).",
     "wrongEmail": "Wrong email address?",
-    "codeBackToForm": "Go back and fix it"
+    "codeBackToForm": "Go back and fix it",
+    "termsCheckbox": "By signing up I agree to the <t>Terms of Service</t>, <p>Privacy Policy</p> and <c>Community Guidelines</c>"
   },
   "forgot": {
     "title": "Forgot your password?",
@@ -423,7 +438,9 @@
       "biznes": "Business",
       "yaradiciliq": "Creativity",
       "tesirrufat": "Cooking"
-    }
+    },
+    "guestNotice": "Browsing the catalog is free. To send lesson requests you need an account.",
+    "loginToBook": "Send lesson request"
   },
   "requests": {
     "eyebrow": "Of Course · Lesson management",
@@ -792,7 +809,10 @@
       "remoderate": "Re-check all",
       "remoderateDone": "{{count}} reviews re-checked.",
       "delete": "Delete",
-      "deleteReasonPrompt": "Reason for permanently deleting this review (written to audit log):"
+      "deleteReasonPrompt": "Reason for permanently deleting this review (written to audit log):",
+      "featureAction": "Feature",
+      "unfeatureAction": "Remove from featured",
+      "featuredBadge": "Featured"
     },
     "phone": {
       "viewButton": "Phone",
@@ -949,7 +969,8 @@
     "copyrightTitle": "Copyright & Intellectual Property Policy",
     "copyrightUpdated": "Last updated: 20.12.2026",
     "needsReviewBadge": "legal review",
-    "needsReviewHint": "This section requires legal review under Azerbaijani law (docs/legal-review-checklist.md)"
+    "needsReviewHint": "This section requires legal review under Azerbaijani law (docs/legal-review-checklist.md)",
+    "translationPending": "This document is being prepared in your language — showing the Azerbaijani original for now."
   },
   "theme": {
     "toDark": "Dark mode",
@@ -1425,7 +1446,11 @@
       "off_topic": "Off topic",
       "other": "Other"
     },
-    "hiddenNotice": "Your review has been hidden by a moderator"
+    "hiddenNotice": "Your review has been hidden by a moderator",
+    "featured": "Featured review",
+    "minLength": "Review text must be at least 15 characters (or leave it empty — stars alone are fine)",
+    "reportLogin": "You need to be signed in to report a review. Redirecting you to login…",
+    "reportFailed": "The report could not be sent. Please try again."
   },
   "cookie": {
     "title": "Cookie consent",
@@ -1472,5 +1497,95 @@
     "upcoming": "Upcoming marked days",
     "legendDateFree": "Free date",
     "legendDateBusy": "Busy date"
+  },
+  "faq": {
+    "title": "Questions & answers",
+    "subtitle": "The most common questions about how the platform works. Search or tap a question to expand it.",
+    "searchPlaceholder": "Search questions (e.g. “credits”)…",
+    "nothingFound": "No question matched your search. Try other keywords.",
+    "contactHint": "Didn't find your answer? Reach us:",
+    "contactButton": "Contact us",
+    "items": {
+      "q1": "How do the initial 3 credits work?",
+      "a1": "Every new member starts with 3 free credit hours. You can book lessons with teachers right away. The credits are a welcome gift — no repayment needed and they only work inside the platform.",
+      "q2": "What does 1 hour of teaching equal?",
+      "a2": "The platform runs on time credits: teaching for 1 hour earns you 1 credit, taking a 1-hour lesson spends 1 credit. Your balance is visible on the Wallet page.",
+      "q3": "What happens when my credits run out?",
+      "a3": "Your balance can't go negative — when you run out, you can't send new lesson requests. The easiest way to earn credits is to teach something you know: every completed lesson hour adds 1 credit to your balance.",
+      "q4": "Are lessons online or in person?",
+      "a4": "Lessons take place online in the platform's built-in video room. Scheduling, the lesson room, materials and credit transfers are all handled inside the system.",
+      "q5": "Why is phone verification required?",
+      "a5": "Phone verification exists to confirm accounts belong to real people and to add a second security factor. Right now this step is optional — it may become mandatory in the future.",
+      "q6": "How can I become a teacher?",
+      "a6": "There is no application process — add a topic you can teach via “Add a skill” on your profile. It appears in the catalog and students can send you lesson requests.",
+      "q7": "How do I request a lesson?",
+      "a7": "On the Skills page pick a teacher, press “Send lesson request”, choose a date, time and write a short note. Once the teacher accepts, the lesson appears in your Calendar.",
+      "q8": "Can I cancel a lesson?",
+      "a8": "Yes — either side can cancel before the lesson starts. Credits are not lost when a lesson is cancelled: the transfer happens only after a lesson is completed.",
+      "q9": "How do reviews work?",
+      "a9": "After a lesson is completed the student rates the teacher with 1-5 stars. In addition, every member can keep one review about the platform itself. All reviews pass an automatic check and rule-breaking ones are hidden by moderators.",
+      "q10": "How does the credit transfer system work?",
+      "a10": "A credit is transferred from student to teacher only once, automatically, after the lesson is successfully completed. Attendance is confirmed by both sides; if there is a dispute the transfer is paused and an admin decides."
+    }
+  },
+  "about": {
+    "title": "About Of Course",
+    "subtitle": "A skill-sharing platform — learn with time, not money.",
+    "whatTitle": "What is Of Course?",
+    "whatText": "Of Course is a platform where people exchange knowledge and skills for credits. Everyone can be both a learner and a teacher: if you know English, you can take drawing lessons in return.",
+    "whyTitle": "Why does it exist?",
+    "whyText": "The biggest barrier to learning isn't price — it's access. Of Course removes the money barrier: here the currency is time. Teach someone for an hour, and learn for an hour in return.",
+    "howTitle": "How does knowledge exchange work?",
+    "howText": "After signing up you receive 3 starting credits. You find a teacher, pick a time and join the online lesson. When the lesson is completed, the credit is transferred automatically. Reviews and ratings keep quality high.",
+    "benefitsTitle": "Benefits for students",
+    "benefits": [
+      "Start for free: 3 welcome credits — book lessons without paying",
+      "Real teachers: transparent quality through reviews and attendance confirmation",
+      "Online convenience: lessons happen right in the platform's video room",
+      "Learn and earn: teach lessons to gain new credits"
+    ],
+    "missionTitle": "Our mission",
+    "missionText": "Free, accessible, mutual circulation of knowledge in Azerbaijan. We believe every person has something they can teach — Of Course makes sharing it easy.",
+    "ctaTitle": "Share what you know, turn your time into credits",
+    "ctaText": "Sign up in 2 minutes, add a skill and schedule your first lesson.",
+    "ctaButton": "Join for free"
+  },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "A question, idea or problem? Write to us and we'll get back to you.",
+    "formTitle": "Support form",
+    "name": "Your name",
+    "email": "Your email address",
+    "message": "Your message",
+    "messagePlaceholder": "Describe your question or problem briefly…",
+    "send": "Send",
+    "sending": "Sending…",
+    "success": "Thank you! Your message has been sent to the support team.",
+    "successNote": "We usually reply within 1-2 business days.",
+    "errorName": "Enter your name (at least 2 characters)",
+    "errorEmail": "Enter a valid email address",
+    "errorMessage": "The message must be at least 20 characters",
+    "errorLength": "The message can't be longer than 2000 characters",
+    "errorSend": "Sending failed. Please try again in a moment.",
+    "tooMany": "This email has already sent 3 messages today. Please write again tomorrow.",
+    "infoNote": "In a hurry? Support email: {email} (until configured, only the form is active)."
+  },
+  "seo": {
+    "homeTitle": "Of Course — Share Knowledge. Earn Credits. Learn Together.",
+    "homeDesc": "Turn your skills into time credits. Start free with 3 welcome credits and take online lessons from real teachers.",
+    "skillsTitle": "Explore Skills & Lessons | Of Course",
+    "skillsDesc": "Browse the catalog of lessons offered by teachers: search, categories, reviews.",
+    "reviewsTitle": "Student Reviews | Of Course",
+    "reviewsDesc": "Real reviews and ratings from Of Course members about the platform.",
+    "aboutTitle": "About Of Course",
+    "aboutDesc": "What Of Course is, how it works and our mission — knowledge exchange with time credits.",
+    "faqTitle": "FAQ | Of Course",
+    "faqDesc": "Answers to the most common questions about credits, lessons, reviews and sign-up.",
+    "contactTitle": "Contact | Of Course",
+    "contactDesc": "Write us your question or problem — the support team will reply.",
+    "loginTitle": "Log in | Of Course",
+    "registerTitle": "Sign up | Of Course",
+    "notFoundTitle": "Page not found | Of Course",
+    "suffix": " | Of Course"
   }
 }

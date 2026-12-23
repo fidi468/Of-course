@@ -199,9 +199,11 @@ type BiloProps = {
   /** true olanda salam qabarcığı gizlədilir — yuxarı prioritetli pəncərə
    *  (hüquqi razılıq / cookie banner / tur) açıq olanda üst-üstə düşmür (UX #2) */
   suppressTeaser?: boolean
+  /** Phase 6.4: cookie banneri görünəndə FAB tam gizlənir (üst-üstə düşmə) */
+  suppressFab?: boolean
 }
 
-export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
+export default function Bilo({ suppressTeaser = false, suppressFab = false }: BiloProps = {}) {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const location = useLocation()
@@ -574,37 +576,45 @@ export default function Bilo({ suppressTeaser = false }: BiloProps = {}) {
   return (
     <>
       {/* Üzbəüz Bilo düyməsi + salam qabarcığı — açıq olanda da görünür,
-          yenidən basanda paneli bağlayır (balonu bağlama bug-ının düzəlişi) */}
-      <div className="fixed bottom-[88px] right-4 z-40 lg:bottom-8 lg:right-8">
-        {!open && showTeaser && (
-          <div className="ofcourse-teaser of-card absolute bottom-16 right-0 w-52 px-3.5 py-2.5 text-xs font-semibold leading-4 text-[var(--text-primary)] shadow-[var(--shadow-modal)] rounded-2xl rounded-br-sm">
-            {t('bilo.teaser')}
-          </div>
-        )}
+          yenidən basanda paneli bağlayır (balonu bağlama bug-ının düzəlişi).
+          Phase 6.3: desktop-da footer əlaqə keçidlərini ÖRTMƏSİN deyə
+          bottom-8 → bottom-24 qaldırıldı; Phase 6.4: cookie banneri
+          görünəndə FAB tam gizlənir (suppressFab) */}
+      {!suppressFab && (
+        <div className="fixed bottom-[88px] right-4 z-[45] lg:bottom-24 lg:right-8">
+          {!open && showTeaser && (
+            <div className="ofcourse-teaser of-card absolute bottom-16 right-0 w-52 px-3.5 py-2.5 text-xs font-semibold leading-4 text-[var(--text-primary)] shadow-[var(--shadow-modal)] rounded-2xl rounded-br-sm">
+              {t('bilo.teaser')}
+            </div>
+          )}
 
-        <button
-          id="tour-bilo"
-          onClick={() => {
-            setOpen(prev => !prev)
-            setShowTeaser(false)
-            writeFlag(TEASER_KEY, true)
-          }}
-          aria-label={open ? t('bilo.close') : t('bilo.open')}
-          aria-expanded={open}
-          className="bilo-float relative flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[var(--primary)] bg-white shadow-[var(--shadow-primary)] transition hover:-translate-y-0.5"
-        >
-          <CrowAvatar size={44} />
-          {/* Onlayn nöqtəsi */}
-          <span
-            aria-hidden="true"
-            className="absolute right-[3px] top-[3px] h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--success-bg)]"
-          />
-        </button>
-      </div>
+          <button
+            id="tour-bilo"
+            onClick={() => {
+              setOpen(prev => !prev)
+              setShowTeaser(false)
+              writeFlag(TEASER_KEY, true)
+            }}
+            aria-label={open ? t('bilo.close') : t('bilo.open')}
+            aria-expanded={open}
+            className="bilo-float relative flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[var(--primary)] bg-white shadow-[var(--shadow-primary)] transition hover:-translate-y-0.5"
+          >
+            <CrowAvatar size={44} />
+            {/* Onlayn nöqtəsi */}
+            <span
+              aria-hidden="true"
+              className="absolute right-[3px] top-[3px] h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--success-bg)]"
+            />
+          </button>
+        </div>
+      )}
 
-      {/* Köməkçi paneli — söhbət formatında */}
+      {/* Köməkçi paneli — söhbət formatında.
+          Phase 6.3: viewport-aware en (min(380px, 100vw-2rem)) — desktop-da
+          380px-i keçmir, mobilde tam genişliyi doldurmur; lg:bottom yeni
+          FAB mövqeyinə (bottom-24 + 64px FAB) uyğun şəkildə qaldırıldı */}
       {open && (
-        <div className="fixed bottom-[164px] right-4 z-40 flex w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[24px] border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)] lg:bottom-[108px] lg:right-8 lg:w-[380px] lg:h-[520px] max-h-[calc(100vh-210px)]">
+        <div className="fixed bottom-[164px] right-4 z-[45] flex max-h-[calc(100vh-210px)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[24px] border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)] lg:bottom-[176px] lg:right-8 lg:h-[520px]">
           {/* Başlıq — qradiyent. QEYD: `bg-[image:...]` tipli seçici vacibdir —
               adi `bg-[var(--brand-gradient)]` Tailwind-də `background-color`
               kimi derlənir, qradiyent dəyəri isə background-color üçün etibarsızdır →

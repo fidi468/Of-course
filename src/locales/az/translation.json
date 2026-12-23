@@ -16,7 +16,12 @@
     "addSkill": "Bacarıq əlavə et",
     "profile": "Profil",
     "calendar": "Təqvim",
-    "mainMenu": "Əsas menyular"
+    "mainMenu": "Əsas menyular",
+    "about": "Haqqımızda",
+    "faq": "Suallar",
+    "contact": "Əlaqə",
+    "menu": "Menyu",
+    "closeMenu": "Menyunu bağla"
   },
   "common": {
     "loading": "Yüklənir...",
@@ -40,7 +45,12 @@
     "delete": "Sil",
     "cancel": "Ləğv et",
     "save": "Yadda saxla",
-    "saving": "Saxlanılır..."
+    "saving": "Saxlanılır...",
+    "and": "və",
+    "showPassword": "Şifrəni göstər",
+    "hidePassword": "Şifrəni gizlət",
+    "readMore": "Ətraflı bax",
+    "search": "Axtarış"
   },
   "home": {
     "eyebrow": "Bilik paylaş, birlikdə inkişaf et",
@@ -61,7 +71,11 @@
     "ctaTitle": "Sən də bilik mübadiləsinə başla!",
     "ctaDescription": "Öyrənmək və öyrətmək üçün ilk addımını indi at.",
     "ctaButton": "İndi qeydiyyatdan keç →",
-    "mascotAlt": "Of Course məzun papaqlı, kitab oxuyan qarğa maskotu"
+    "mascotAlt": "Of Course məzun papaqlı, kitab oxuyan qarğa maskotu",
+    "tourCta": "Platformanın necə işlədiyini 30 saniyədə öyrən",
+    "faqSectionTitle": "Tez-tez verilən suallar",
+    "faqSectionSubtitle": "Ən çox soruşulan sualların qısa cavabları",
+    "faqMore": "Bütün suallara bax →"
   },
   "login": {
     "title": "Xoş gəldin!",
@@ -112,7 +126,8 @@
     "codeResend": "Yeni kod göndər",
     "codeResent": "Yeni kod göndərildi! E-poçt qutunu (spam qovluğunu da) yoxla.",
     "wrongEmail": "E-poçt ünvanı səhvdir?",
-    "codeBackToForm": "Geri qayıt və düzəlt"
+    "codeBackToForm": "Geri qayıt və düzəlt",
+    "termsCheckbox": "Qeydiyyatla <t>İstifadə Şərtlərinə</t>, <p>Məxfilik Siyasətinə</p> və <c>İcma Qaydalarına</c> razılıq verirəm"
   },
   "forgot": {
     "title": "Şifrəni unutmusan?",
@@ -401,7 +416,9 @@
     "pickSlotHint": "Teqvimdəki müsait vaxta klikləyərək avtomatik seçə bilərsiniz (istəyə bağlı).",
     "slotPicked": "Seçildi: {{value}} — lazım olsa dəqiqləşdirə bilərsiniz.",
     "names": {},
-    "categories": {}
+    "categories": {},
+    "guestNotice": "Kataloqa baxmaq pulsuzdur. Dərs sorğusu göndərmək üçün hesabın lazımdır.",
+    "loginToBook": "Dərs sorğusu göndər"
   },
   "requests": {
     "eyebrow": "Of Course · Dərs idarəetməsi",
@@ -770,7 +787,10 @@
       "remoderate": "Hamısını yenidən yoxla",
       "remoderateDone": "{{count}} rəy yenidən yoxlandı.",
       "delete": "Sil",
-      "deleteReasonPrompt": "Rəyi KALICI silmək üçün səbəb yazın (audit jurnalına yazılır):"
+      "deleteReasonPrompt": "Rəyi KALICI silmək üçün səbəb yazın (audit jurnalına yazılır):",
+      "featureAction": "Seçilmiş et",
+      "unfeatureAction": "Seçilmişdən çıxar",
+      "featuredBadge": "Seçilmiş"
     },
     "phone": {
       "viewButton": "Telefon",
@@ -927,7 +947,8 @@
     "copyrightTitle": "Müəllif Hüququ və Əqli Mülkiyyət Siyasəti",
     "copyrightUpdated": "Son yenilənmə: 20.12.2026",
     "needsReviewBadge": "hüquqi yoxlama",
-    "needsReviewHint": "Bu maddə Azərbaycan qanunvericiliyinə uyğun hüquqi yoxlama tələb edir (docs/legal-review-checklist.md)"
+    "needsReviewHint": "Bu maddə Azərbaycan qanunvericiliyinə uyğun hüquqi yoxlama tələb edir (docs/legal-review-checklist.md)",
+    "translationPending": "Bu sənəd seçilmiş dildə hazırlanır — hazırda Azərbaycan dilində göstərilir."
   },
   "theme": {
     "toDark": "Qaranlıq rejim",
@@ -1406,7 +1427,11 @@
       "off_topic": "Mövzudan kənar",
       "other": "Digər"
     },
-    "hiddenNotice": "Rəyiniz moderator tərəfindən gizlədilib"
+    "hiddenNotice": "Rəyiniz moderator tərəfindən gizlədilib",
+    "featured": "Seçilmiş rəy",
+    "minLength": "Rəy mətni ən azı 15 simvol olmalıdır (ya da boş saxla — yalnız ulduz da kifayətdir)",
+    "reportLogin": "Şikayət göndərmək üçün daxil olmalısın. İndi giriş səhifəsinə yönləndirilirirsən…",
+    "reportFailed": "Şikayət göndərilmədi. Yenidən cəhd et."
   },
   "cookie": {
     "title": "Cookie razılığı",
@@ -1453,5 +1478,95 @@
     "upcoming": "Yaxın işarəli günlər",
     "legendDateFree": "Müsait tarix",
     "legendDateBusy": "Məşğul tarix"
+  },
+  "faq": {
+    "title": "Suallar və cavablar",
+    "subtitle": "Platformanın işi ilə bağlı ən çox verilən suallar. Axtarış edə və ya kateqoriyalara toxunaraq genişləndirə bilərsən.",
+    "searchPlaceholder": "Sual axtar (məs. “kredit”)…",
+    "nothingFound": "Axtarışa uyğun sual tapılmadı. Digər açar sözlərlə cəhd et.",
+    "contactHint": "Cavabını tapmadın? Bizimlə əlaqə saxla:",
+    "contactButton": "Suşal",
+    "items": {
+      "q1": "Başlanğıc 3 kredit necə işləyir?",
+      "a1": "Qeydiyyatdan keçən hər yeni istifadəçi 3 saatlıq başlanğıc kredit alır. Bu kreditlərlə dərhal müəllimlərdən dərs ala bilərsən. Kreditlər hədiyyədir, qaytarılmalı deyil və yalnız platforma daxilində işləyir.",
+      "q2": "1 saat dərs demək nə qədər kredit edir?",
+      "a2": "Platformada vaxt krediti sistemi işləyir: 1 saat dərs demək = 1 kredit qazanclı, 1 saat dərs almaq = 1 kredit xərc. Balansın Pulqabı səhifəsində görünür.",
+      "q3": "Kreditlərim bitəndə nə olur?",
+      "a3": "Kredit balansı mənfiyə düşə bilməz — bitəndə yeni sorğu göndərə bilməzsən. Yeni kredit qazanmağın ən asan yolu bildiyin bir mövzuda dərs deməkdir: hər tamamlanmış dərs saatı balansına 1 kredit əlavə edir.",
+      "q4": "Dərslər onlaynmdır, yoxsa üzləşik olur?",
+      "a4": "Dərslər platformanın daxili video otağında onlayn keçirilir. Planlaşdırma, dərs otağı, materiallar və kredit köçürməsi hamısı sistem daxilində avtomatik idarə olunur.",
+      "q5": "Telefon təsdiqi nə üçün lazımdır?",
+      "a5": "Telefon təsdiqi hesabların real insanlara aid olduğunu yoxlamaq və ikinci faktorla təhlükəsizliyi artırmaq üçün nəzərdə tutulub. Hazırda bu addım könüllüdür — gələcəkdə tələb oluna bilər.",
+      "q6": "Müəllim necə ola bilərəm?",
+      "a6": "Heç kimə ehtiyac yoxdur — profilində “Bacarıq əlavə et” düyməsi ilə öyrədə bildiyin mövzunu əlavə et. Kataloqda görünürsən, şagirdlər sənə dərs sorğusu göndərir.",
+      "q7": "Dərs sorğusu necə göndərilir?",
+      "a7": "Bacarıqlar səhifəsində uyğun müəllimi seç, “Dərs sorğusu göndər” düyməsinə bas, tarix, saat və qısa izah yaz. Müəllim sorğunu təsdiq etdikdən sonra dərs Təqvimində görünür.",
+      "q8": "Dərsi ləğv edə bilərəmmi?",
+      "a8": "Bəli — dərs başlamamış hər iki tərəf sorğunu ləğv edə bilər. Dərs ləğv olunduqda kreditlər yadda saxlanılır (balans dəyişmir), çünki köçürmə yalnız dərs tamamlanandan sonra aparılır.",
+      "q9": "Rəylər necə işləyir?",
+      "a9": "Dərslər tamamlanandan sonra şagird müəllimi 1-5 ulduzla qiymətləndirir. Bundan əlavə hər istifadəçi platformanın özü haqqında bir rəy saxlaya bilər. Bütün rəylər avtomatik yoxlamadan keçir, qaydalara zidd olanlar admin tərəfindən gizlədilir.",
+      "q10": "Kredit köçürməsi necə aparılır?",
+      "a10": "Kredit yalnız dərs uğurla tamamlandıqdan sonra, bir dəfəyə və avtomatik olaraq şagirddən müəllimə köçürülür. Davamiyyət hər iki tərəf tərəfindən təsdiqlənir; mübahisə olarsa köçürmə dayandırılır və admin qərar verir."
+    }
+  },
+  "about": {
+    "title": "Of Course haqqında",
+    "subtitle": "Bilik paylaşımı platforması — pul deyil, vaxtla öyrən.",
+    "whatTitle": "Of Course nədir?",
+    "whatText": "Of Course gənclərin bilik və bacarıqlarını kreditlə mübadilə etdiyi Azərbaycan platformasıdır. Burada hər kəs həm öyrənən, həm də öyrədən ola bilər: ingilis dili bilirsənsə, rəsm sənətindən dərs ala bilərsən.",
+    "whyTitle": "Niyə mövcuddur?",
+    "whyText": "Öyrənməyin ən böyük maneəsi qiymət deyil, imkanların olmamasıdır. Of Course pul maneəsini aradan qaldırır: burada dəyər vaxtdır. Sən başqasına 1 saat öyrədirsən, qarşılığında 1 saat öyrənirsən.",
+    "howTitle": "Bilik mübadiləsi necə işləyir?",
+    "howText": "Qeydiyyatdan sonra 3 başlanğıc kredit alırsan. Müəllim tapırsan, uyğun vaxtı seçirsən və onlayn dərsə qoşulursan. Dərs tamamlandıqdan sonra kredit avtomatik köçürülür. Rəylər və reytinq sistemi keyfiyyəti qoruyur.",
+    "benefitsTitle": "Şagirdlər üçün faydalar",
+    "benefits": [
+      "Pulsuz başla: 3 başlanğıc kredit — ödənişsiz dərs ala bilərsən",
+      "Real müəllimlər: rəylər və davamiyyət təsdiqi ilə şəffaf keyfiyyət",
+      "Onlayn rahatlıq: dərslər birbaşa platformanın video otağında",
+      "Öyrənərək ödə: dərs verərək yeni kreditlər qazan"
+    ],
+    "missionTitle": "Missiyamız",
+    "missionText": "Azərbaycanda biliklərin sərbəst, əlçatan və qarşılıqlı şəkildə dövr etməsi. Hər gəncin öyrədə bildiyi bir şeyin olduğuna inanırıq — Of Course bunu ərməğan etməyi asanlaşdırır.",
+    "ctaTitle": "Biliyini paylaş, vaxtını kreditə çevir",
+    "ctaText": "2 dəqiqədə qeydiyyatdan keç, bacarığını əlavə et və ilk dərsini planlaşdır.",
+    "ctaButton": "Pulsuz qoşul"
+  },
+  "contact": {
+    "title": "Əlaqə",
+    "subtitle": "Suşal, təklif və ya problem var? Bizə yaz — cavab verək.",
+    "formTitle": "Dəstək forması",
+    "name": "Adın",
+    "email": "E-poçt ünvanın",
+    "message": "Mesajın",
+    "messagePlaceholder": "Problemini və ya sualını qısa təsvir et…",
+    "send": "Göndər",
+    "sending": "Göndərilir…",
+    "success": "Təşəkkürlər! Mesajın dəstək komandasına göndərildi.",
+    "successNote": "Adətən 1-2 iş günü ərzində cavab veririk.",
+    "errorName": "Adını yaz (ən azı 2 simvol)",
+    "errorEmail": "Etibarlı e-poçt ünvanı yaz",
+    "errorMessage": "Mesaj ən azı 20 simvol olmalıdır",
+    "errorLength": "Mesaj 2000 simvoldan uzun ola bilməz",
+    "errorSend": "Göndərmə alınmadı. Bir azdan yenidən cəhd et.",
+    "tooMany": "Bu e-poçtdan bu gün artıq 3 mesaj göndərilib. Sabah yenidən yaz.",
+    "infoNote": "Cələt? Dəstək e-poçtu: {email} (konfiqurasiya olunana qədər yalnız forma işləyir)."
+  },
+  "seo": {
+    "homeTitle": "Of Course — Bilik paylaş. Kredit qazan. Birgə öyrən.",
+    "homeDesc": "Bacarıqlarını vaxt kreditlərinə çevir. 3 başlanğıc kreditlə pulsuz başla, real müəllimlərdən onlayn dərs al.",
+    "skillsTitle": "Bacarıqlar və dərslər | Of Course",
+    "skillsDesc": "Müəllimlərin dərs təklif etdiyi kataloqu kəşf et: axtarış, kateqoriyalar, rəylər.",
+    "reviewsTitle": "İstifadəçi rəyləri | Of Course",
+    "reviewsDesc": "Of Course istifadəçilərinin platforma haqqında real rəyləri və qiymətləndirmələri.",
+    "aboutTitle": "Of Course haqqında",
+    "aboutDesc": "Of Course nədir, necə işləyir və missiyamız nədir — vaxt kreditləri ilə bilik mübadiləsi.",
+    "faqTitle": "Suallar və cavablar | Of Course",
+    "faqDesc": "Kreditlər, dərslər, rəylər və qeydiyyat haqqında ən çox verilən sualların cavabları.",
+    "contactTitle": "Əlaqə | Of Course",
+    "contactDesc": "Suşal və ya problemini bizə yaz — dəstək komandası cavab verir.",
+    "loginTitle": "Daxil ol | Of Course",
+    "registerTitle": "Qeydiyyat | Of Course",
+    "notFoundTitle": "Səhifə tapılmadı | Of Course",
+    "suffix": " | Of Course"
   }
 }

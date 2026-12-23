@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
 import LanguageSelect from './LanguageSelect'
+import HamburgerMenu from './HamburgerMenu'
 
 export default function Navbar() {
   const { user, loading } = useAuth()
@@ -120,10 +121,13 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* Sağ tərəf — ardıcıllıq: tema, zəng, balans, paylaş, avatar, dil.
-            Mobil (<sm): kiçik ikonlar (h-9) + sıx aralıqlar — 390px-ə sığır,
-            üfüqi daşma yoxdur; sm+ ölçülər bərpa olunur */}
+        {/* Sağ tərəf — ardıcıllıq: HAMBURGER (mobil, Phase 3), tema, zəng, balans,
+            paylaş, avatar, dil. Mobil (<sm): kiçik ikonlar (h-9) + sıx aralıqlar
+            — 390px-ə sığır, üfüqi daşma yoxdur; sm+ ölçülər bərpa olunur */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:gap-3">
+
+          {/* 0) Hamburger — yalnız <md: mobil qaqda Skills/Login görünmürdü (Phase 3) */}
+          <HamburgerMenu />
 
           {/* 1) Aydın/Qaranlıq rejim */}
           <ThemeToggle />

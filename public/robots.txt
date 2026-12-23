@@ -1,0 +1,19 @@
+# Of Course — robots.txt
+# Production: https://www.ofcourse.az/
+
+User-agent: *
+# Private / account areas — not for indexing
+Disallow: /login
+Disallow: /register
+Disallow: /reset-password
+Disallow: /forgot-password
+Disallow: /profile
+Disallow: /lessons
+Disallow: /requests
+Disallow: /sessions
+Disallow: /wallet
+Disallow: /notifications
+Disallow: /admin
+Disallow: /cookie-settings
+
+Sitemap: https://www.ofcourse.az/sitemap.xml

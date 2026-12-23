@@ -16,7 +16,12 @@
     "addSkill": "Yetenek ekle",
     "profile": "Profil",
     "calendar": "Takvim",
-    "mainMenu": "Ana menü"
+    "mainMenu": "Ana menü",
+    "about": "Hakkımızda",
+    "faq": "Sorular",
+    "contact": "İletişim",
+    "menu": "Menü",
+    "closeMenu": "Menüyü kapat"
   },
   "common": {
     "loading": "Yükleniyor...",
@@ -40,7 +45,12 @@
     "delete": "Sil",
     "cancel": "İptal",
     "save": "Kaydet",
-    "saving": "Kaydediliyor..."
+    "saving": "Kaydediliyor...",
+    "and": "ve",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
+    "readMore": "Daha fazla",
+    "search": "Ara"
   },
   "home": {
     "eyebrow": "Bilgini paylaş, birlikte geliş",
@@ -61,7 +71,11 @@
     "ctaTitle": "Sen de bilgi paylaşımına başla!",
     "ctaDescription": "Öğrenmek ve öğretmek için ilk adımını bugün at.",
     "ctaButton": "Hemen kayıt ol →",
-    "mascotAlt": "Mezuniyet şapkalı ve kitap okuyan Of Course karga maskotu"
+    "mascotAlt": "Mezuniyet şapkalı ve kitap okuyan Of Course karga maskotu",
+    "tourCta": "Platformanın nasıl çalıştığını 30 saniyede öğren",
+    "faqSectionTitle": "Sık sorulan sorular",
+    "faqSectionSubtitle": "En çok duyduğumuz soruların kısa cevapları",
+    "faqMore": "Tüm soruları gör →"
   },
   "login": {
     "title": "Tekrar hoş geldin!",
@@ -112,7 +126,8 @@
     "codeResend": "Yeni kod gönder",
     "codeResent": "Yeni kod gönderildi! E-postanı (spam klasörünü de) kontrol et.",
     "wrongEmail": "E-posta adresi yanlış mı?",
-    "codeBackToForm": "Geri dön ve düzelt"
+    "codeBackToForm": "Geri dön ve düzelt",
+    "termsCheckbox": "Kayıt olarak <t>Kullanım Şartları</t>nı, <p>Gizlilik Politikası</p>nı ve <c>Topluluk Kuralları</c>nı kabul ediyorum"
   },
   "forgot": {
     "title": "Şifreni mi unuttun?",
@@ -423,7 +438,9 @@
       "biznes": "İş",
       "yaradiciliq": "Yaratıcılık",
       "tesirrufat": "Mutfak"
-    }
+    },
+    "guestNotice": "Kataloğa bakmak ücretsizdir. Ders talebi göndermek için hesabın gerekir.",
+    "loginToBook": "Ders talebi gönder"
   },
   "requests": {
     "eyebrow": "Of Course · Ders yönetimi",
@@ -792,7 +809,10 @@
       "remoderate": "Tümünü yeniden kontrol et",
       "remoderateDone": "{{count}} yorum yeniden kontrol edildi.",
       "delete": "Sil",
-      "deleteReasonPrompt": "Yorumu KALICI olarak silmek için sebep yazın (denetim günlüğüne yazılır):"
+      "deleteReasonPrompt": "Yorumu KALICI olarak silmek için sebep yazın (denetim günlüğüne yazılır):",
+      "featureAction": "Öne çıkar",
+      "unfeatureAction": "Öne çıkanlardan çıkar",
+      "featuredBadge": "Öne çıkan"
     },
     "phone": {
       "viewButton": "Telefon",
@@ -949,7 +969,8 @@
     "copyrightTitle": "Telif Hakkı Politikası",
     "copyrightUpdated": "Son güncelleme: 20.12.2026",
     "needsReviewBadge": "hukuki inceleme",
-    "needsReviewHint": "Bu madde Azerbaycan mevzuatına göre hukuki inceleme gerektirir (docs/legal-review-checklist.md)"
+    "needsReviewHint": "Bu madde Azerbaycan mevzuatına göre hukuki inceleme gerektirir (docs/legal-review-checklist.md)",
+    "translationPending": "Bu belge seçtiğin dilde hazırlanıyor — şimdilik Azerbaycanca özgün hali gösteriliyor."
   },
   "theme": {
     "toDark": "Koyu mod",
@@ -1425,7 +1446,11 @@
       "off_topic": "Konu dışı",
       "other": "Diğer"
     },
-    "hiddenNotice": "Yorumunuz bir moderatör tarafından gizlendi"
+    "hiddenNotice": "Yorumunuz bir moderatör tarafından gizlendi",
+    "featured": "Öne çıkan yorum",
+    "minLength": "Yorum metni en az 15 karakter olmalı (ya da boş bırak — tek başına yıldızlar da olur)",
+    "reportLogin": "Şikayet göndermek için giriş yapmalısın. Giriş sayfasına yönlendiriliyorsun…",
+    "reportFailed": "Şikayet gönderilemedi. Tekrar dene."
   },
   "cookie": {
     "title": "Çerez izni",
@@ -1472,5 +1497,95 @@
     "upcoming": "Yakın işaretli günler",
     "legendDateFree": "Müsait tarih",
     "legendDateBusy": "Meşgul tarih"
+  },
+  "faq": {
+    "title": "Sorular ve cevaplar",
+    "subtitle": "Platformanın işleyişi hakkında en sık sorulan sorular. Arayın veya soruya dokunarak genişletin.",
+    "searchPlaceholder": "Soru ara (örn. “kredi”)…",
+    "nothingFound": "Aramanıza uygun soru bulunamadı. Başındaki kelimelerle deneyin.",
+    "contactHint": "Cevabını bulamadın mı? Bize yaz:",
+    "contactButton": "Bize ulaş",
+    "items": {
+      "q1": "Başlangıç 3 kredisi nasıl çalışır?",
+      "a1": "Her yeni üye 3 ücretsiz kredi saatiyle başlar. Hemen öğretmenlerden ders alabilirsin. Krediler bir karşılama hediyesidir — geri ödeme gerekmez ve yalnızca platform içinde geçerlidir.",
+      "q2": "1 saat öğretmek kaç kredi eder?",
+      "a2": "Platforma zaman kredisi sistemiyle çalışır: 1 saat öğretmek = +1 kredi, 1 saat ders almak = −1 kredi. Bakiyen Cüzdan sayfasında görünür.",
+      "q3": "Kredilerim bitince ne olur?",
+      "a3": "Bakiyen eksiye düşemez — kredi bitince yeni ders talebi gönderemezsin. Kredi kazanmanın en kolay yolu bildiğin bir konuyu öğretmek: tamamlanan her ders saati bakiyene 1 kredi ekler.",
+      "q4": "Dersler online mı, yüz yüze mi?",
+      "a4": "Dersler platformanın yerleşik video odasında online yapılır. Planlama, ders odası, materyaller ve kredi aktarımı sistemin içinde otomatik yürütülür.",
+      "q5": "Telefon doğrulaması neden gerekiyor?",
+      "a5": "Telefon doğrulaması hesapların gerçek kişilere ait olduğunu teyit etmek ve güvenliği ikinci bir faktörle artırmak için vardır. Şu anda bu adım isteğe bağlıdır — ileride zorunlu olabilir.",
+      "q6": "Öğretmen nasıl olabilirim?",
+      "a6": "Başvuru gerekmez — profilindeki “Beceri ekle” düğmesi ile öğretebileceğin konuyu ekle. Katalogda görünürsün, öğrenciler sana ders talebi gönderir.",
+      "q7": "Ders talebi nasıl gönderilir?",
+      "a7": "Beceriler sayfasında uygun öğretmeni seç, “Ders talebi gönder”e bas, tarih ve saat seç, kısa bir not yaz. Öğretmen talebi kabul edince ders Takviminde görünür.",
+      "q8": "Dersi iptal edebilir miyim?",
+      "a8": "Evet — ders başlamadan önce iki taraf da talebi iptal edebilir. İptal edilen derste krediler kaybolmaz: aktarım yalnızca ders tamamlandıktan sonra yapılır.",
+      "q9": "Yorumlar nasıl çalışır?",
+      "a9": "Ders tamamlandıktan sonra öğrenci öğretmeni 1-5 yıldızla değerlendirir. Ayrıca her üye platform hakkında bir yorum tutabilir. Tüm yorumlar otomatik kontrolden geçer, kurallara aykırı olanlar moderatörler tarafından gizlenir.",
+      "q10": "Kredi aktarımı nasıl yapılır?",
+      "a10": "Kredi, ders başarıyla tamamlandıktan sonra öğrenciden öğretmene yalnızca bir kez ve otomatik olarak aktarılır. Katılımı iki taraf da onaylar; anlaşmazlıkta aktarım duraklatılır ve yönetici karar verir."
+    }
+  },
+  "about": {
+    "title": "Of Course hakkında",
+    "subtitle": "Beceri paylaşım platforması — parayla değil, zamanla öğren.",
+    "whatTitle": "Of Course nedir?",
+    "whatText": "Of Course, insanların bilgi ve becerilerini krediler karşılığında paylaştığı bir platformdur. Herkes hem öğrenen hem öğreten olabilir: İngilizce biliyorsan, karşılığında resim dersi alabilirsin.",
+    "whyTitle": "Neden var?",
+    "whyText": "Öğrenmenin en büyük engeli fiyat değil, olanaktır. Of Course para engelini kaldırır: buradaki para birimi zamandır. Birine bir saat öğret — karşılığında bir saat öğren.",
+    "howTitle": "Bilgi paylaşımı nasıl çalışır?",
+    "howText": "Kayıt olduktan sonra 3 başlangıç kredisi alırsın. Bir öğretmen bulur, uygun zamanı seçer ve online derse katılırsın. Ders tamamlandığında kredi otomatik olarak aktarılır. Yorumlar ve puanlama sistemi kaliteyi korur.",
+    "benefitsTitle": "Öğrenciler için faydalar",
+    "benefits": [
+      "Ücretsiz başla: 3 karşılama kredisi — ödeme yapmadan ders al",
+      "Gerçek öğretmenler: yorumlar ve katılım onayı ile şeffaf kalite",
+      "Online kolaylık: dersler platformanın video odasında olur",
+      "Öğren ve kazan: ders vererek yeni krediler kazan"
+    ],
+    "missionTitle": "Misyonumuz",
+    "missionText": "Azerbaycan'da bilginin özgür, erişilebilir ve karşılıklı dolaşımı. Herkesin öğretebileceği bir şey olduğuna inanıyoruz — Of Course bunu paylaşmayı kolaylaştırır.",
+    "ctaTitle": "Bildiğini paylaş, zamanını krediye çevir",
+    "ctaText": "2 dakikada kayıt ol, becerini ekle ve ilk dersini planla.",
+    "ctaButton": "Ücretsiz katıl"
+  },
+  "contact": {
+    "title": "İletişim",
+    "subtitle": "Sorun, fikrin veya problemin mi var? Bize yaz — cevap verelim.",
+    "formTitle": "Destek formu",
+    "name": "Adın",
+    "email": "E-posta adresin",
+    "message": "Mesajın",
+    "messagePlaceholder": "Sorunu veya sorununu kısaca anlat…",
+    "send": "Gönder",
+    "sending": "Gönderiliyor…",
+    "success": "Teşekkürler! Mesajın destek ekibine gönderildi.",
+    "successNote": "Genellikle 1-2 iş günü içinde cevap veriyoruz.",
+    "errorName": "Adını yaz (en az 2 karakter)",
+    "errorEmail": "Geçerli bir e-posta adresi yaz",
+    "errorMessage": "Mesaj en az 20 karakter olmalı",
+    "errorLength": "Mesaj 2000 karakterden uzun olamaz",
+    "errorSend": "Gönderilemedi. Birazdan tekrar dene.",
+    "tooMany": "Bu e-postadan bugün zaten 3 mesaj gönderildi. Yarın tekrar yaz.",
+    "infoNote": "Acil mi? Destek e-postası: {email} (yapılandırılana kadar yalnızca form aktif)."
+  },
+  "seo": {
+    "homeTitle": "Of Course — Bilgi Paylaş. Kredi Kazan. Birlikte Öğren.",
+    "homeDesc": "Becerilerini zaman kredisine çevir. 3 karşılama kredisiyle ücretsiz başla, gerçek öğretmenlerden online ders al.",
+    "skillsTitle": "Beceri ve Dersleri Keşfet | Of Course",
+    "skillsDesc": "Öğretmenlerin sunduğu ders kataloğunu keşfet: arama, kategoriler, yorumlar.",
+    "reviewsTitle": "Öğrenci Yorumları | Of Course",
+    "reviewsDesc": "Of Course üyelerinin platform hakkında gerçek yorumları ve değerlendirmeleri.",
+    "aboutTitle": "Of Course Hakkında",
+    "aboutDesc": "Of Course nedir, nasıl çalışır ve misyonumuz — zaman kredileriyle bilgi paylaşımı.",
+    "faqTitle": "Sorular ve Cevaplar | Of Course",
+    "faqDesc": "Krediler, dersler, yorumlar ve kayıt hakkında en sık sorulan soruların cevapları.",
+    "contactTitle": "İletişim | Of Course",
+    "contactDesc": "Sorun veya problemini bize yaz — destek ekibi cevap verir.",
+    "loginTitle": "Giriş | Of Course",
+    "registerTitle": "Kayıt | Of Course",
+    "notFoundTitle": "Sayfa bulunamadı | Of Course",
+    "suffix": " | Of Course"
   }
 }
