@@ -216,13 +216,8 @@ export default function PublicProfile() {
 
   if (isSelf) return <Navigate to="/profile" replace />
 
-  if (!user) {
-    return (
-      <p className="py-10 text-center text-sm text-[#89859A]">
-        {t('common.loginRequired')}
-      </p>
-    )
-  }
+  // Faza 10: AÇIQ PROFİL — qonaq da baxa bilər (public RLS: 46_public_catalog.sql).
+  // Yalnız booking/şikayət kimi hesab-tələb əməliyyatlar giriş istəyir.
 
   if (loading) {
     return (
@@ -256,7 +251,7 @@ export default function PublicProfile() {
   ).padStart(2, '0')}`
 
   return (
-    <main className="min-h-screen bg-white text-[#291078] dark:bg-[#221840] dark:text-[#ece5fb]">
+    <div className="min-h-screen bg-white text-[#291078] dark:bg-[#221840] dark:text-[#ece5fb]">
       <div className="mx-auto max-w-[1000px] px-4 py-6">
 
         {/* Geri qayıt */}
@@ -346,10 +341,17 @@ export default function PublicProfile() {
             </p>
           )}
 
-          {/* Şikayət et — yalnız digər istifadəçinin profilində */}
+          {/* Şikayət et — yalnız digər istifadəçinin profilində.
+              Qonaq: qayıdış ünvanı ilə /login-a yönlənir (Faza 6.2 pattern). */}
           <div className="mt-4 text-right">
             <button
-              onClick={() => setShowReportModal(true)}
+              onClick={() => {
+                if (!user) {
+                  navigate('/login', { state: { from: `/profile/${id}` } })
+                  return
+                }
+                setShowReportModal(true)
+              }}
               className="inline-flex items-center gap-1 rounded-lg border border-[#f0e2f7] px-3 py-1.5 text-[10px] font-semibold text-[#a18bb8] transition hover:border-red-200 hover:text-red-600 dark:border-[#3d2f66] dark:text-[#8d7cb4] dark:hover:border-red-200/40 dark:hover:text-red-300"
             >
               ⚑ {t('report.reportButton')}
@@ -553,6 +555,6 @@ export default function PublicProfile() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   )
 }

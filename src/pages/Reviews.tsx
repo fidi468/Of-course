@@ -10,7 +10,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
@@ -21,6 +21,10 @@ import {
   precheckModeration,
 } from '../lib/moderationClient'
 import { dbErrorText } from '../lib/formValidation'
+import Seo from '../components/Seo'
+
+// Rəy mətninin MİN uzunluğu (Faza 9) — DB trigger-i ilə üst-üstə düşür
+const MIN_COMMENT_LENGTH = 15
 
 type FeedbackRow = {
   id: number
@@ -31,6 +35,7 @@ type FeedbackRow = {
   hidden_reason: string | null
   moderation_status?: string | null
   moderation_reason?: string | null
+  is_featured?: boolean | null
   created_at: string
   author: { id: string; full_name: string; avatar_url: string | null } | null
 }
@@ -76,6 +81,7 @@ function Stars({
 export default function Reviews() {
   const { user } = useAuth()
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   const [rows, setRows] = useState<FeedbackRow[]>([])
   const [stats, setStats] = useState<Stats | null>(null)
@@ -97,6 +103,7 @@ export default function Reviews() {
   const [reportReason, setReportReason] = useState<string>('other')
   const [reportText, setReportText] = useState('')
   const [reportDone, setReportDone] = useState(false)
+  const [reportError, setReportError] = useState('')
 
   // göndərişdən dərhal sonra göstərilən moderasiya bildirışı (reload-dan sonra
   // öz satırın moderation_status sahəsi mənbə olur)
@@ -108,7 +115,7 @@ export default function Reviews() {
       .from('user_feedback')
       .select(`
         id, user_id, rating, comment, status, hidden_reason,
-        moderation_status, moderation_reason, created_at,
+        moderation_status, moderation_reason, is_featured, created_at,
         author:profiles!user_feedback_user_id_fkey ( id, full_name, avatar_url )
       `)
       .order('created_at', { ascending: sort === 'old' })
@@ -186,6 +193,15 @@ export default function Reviews() {
       setFormError(t('reviews.needRating'))
       return
     }
+
+    // MİN UZUNLUQ (Faza 9): mətn VARSA minimum 15 simvol.
+    // Rating-only rəy (boş mətn) icazəlidir — amma ictimai kartlarda gizlənir.
+    const trimmed = comment.trim()
+    if (trimmed && trimmed.length < MIN_COMMENT_LENGTH) {
+      setFormError(t('reviews.minLength', { count: MIN_COMMENT_LENGTH }))
+      return
+    }
+
     setSubmitting(true)
     setFormError('')
 
@@ -246,6 +262,8 @@ export default function Reviews() {
 
   async function submitReport() {
     if (!reportTarget) return
+    setReportError('')
+
     const { error } = await supabase.from('feedback_reports').insert({
       feedback_id: reportTarget.id,
       reporter_id: user?.id,
@@ -253,13 +271,39 @@ export default function Reviews() {
       description: reportText.trim() || null,
     })
     if (error) {
+      // 23505 — eyni rəyi iki dəfə şikayət etmə qadağası (DB unique)
+      const duplicate =
+        error.code === '23505' || error.message.includes('duplicate key')
       setReportDone(false)
+      setReportError(
+        duplicate ? t('reviews.reportDuplicate') : t('reviews.reportFailed')
+      )
       return
     }
     setReportDone(true)
   }
 
-  const publishedRows = rows.filter(r => r.status === 'published')
+  /** Qonaq şikayət edə bilməz — /login-a qayıdış ünvanı ilə yönlənir (Faza 6.2) */
+  function openReport(row: FeedbackRow) {
+    if (!user) {
+      navigate('/login', { state: { from: '/reviews' } })
+      return
+    }
+    setReportTarget(row)
+    setReportReason('other')
+    setReportText('')
+    setReportDone(false)
+    setReportError('')
+  }
+
+  const publishedRows = rows.filter(r => {
+    if (r.status !== 'published') return false
+    // Öz rəyi — hər vəziyyətdə görünür (moderasiya badge-i üçün)
+    if (user && r.user_id === user.id) return true
+    // İCTİMAI kartlar: BOŞ MƏTN GİZLƏNİR (Faza 9) — rating-only rəylər
+    // yalnız sahibinə göstərilir
+    return Boolean(r.comment && r.comment.trim().length >= MIN_COMMENT_LENGTH)
+  })
 
   // Öz rəyin moderasiya vəziyyəti — banner mənbəyi: satırın mövcud
   // moderation_status-u, satır hələ yenilənməyibsə submittedPending
@@ -267,7 +311,8 @@ export default function Reviews() {
   const myModReason = myReview?.moderation_reason ?? null
 
   return (
-    <main className="min-h-screen bg-[#fbf9ff] px-4 py-10 text-[#291078]">
+    <div className="min-h-screen bg-[#fbf9ff] px-4 py-10 text-[#291078]">
+      <Seo titleKey="seo.reviewsTitle" descKey="seo.reviewsDesc" path="/reviews" />
       <div className="mx-auto max-w-[900px]">
 
         {/* Başlıq */}
@@ -454,8 +499,14 @@ export default function Reviews() {
                   return (
                     <article
                       key={row.id}
-                      className="rounded-2xl border border-[#ecd1f6] bg-white px-5 py-4"
+                      className="relative rounded-2xl border border-[#ecd1f6] bg-white px-5 py-4"
                     >
+                      {/* SEÇİLMİŞ RƏY (Faza 9) — admin tərəfindən işarələnib */}
+                      {row.is_featured && (
+                        <span className="absolute -top-2.5 right-4 rounded-full bg-gradient-to-r from-[#7900c8] to-[#9217d8] px-3 py-1 text-[10px] font-bold text-white shadow-sm">
+                          ★ {t('reviews.featured')}
+                        </span>
+                      )}
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
                           {row.author?.avatar_url ? (
@@ -489,12 +540,7 @@ export default function Reviews() {
 
                       {!mine && (
                         <button
-                          onClick={() => {
-                            setReportTarget(row)
-                            setReportReason('other')
-                            setReportText('')
-                            setReportDone(false)
-                          }}
+                          onClick={() => openReport(row)}
                           className="mt-2 text-[10px] font-medium text-[#c0a8d6] transition hover:text-red-500"
                         >
                           ⚑ {t('reviews.report')}
@@ -589,12 +635,17 @@ export default function Reviews() {
                   >
                     {t('reviews.reportSubmit')}
                   </button>
+                  {reportError && (
+                    <p role="alert" className="mt-3 text-xs text-red-600">
+                      {reportError}
+                    </p>
+                  )}
                 </>
               )}
             </div>
           </div>
         )}
       </div>
-    </main>
+    </div>
   )
 }

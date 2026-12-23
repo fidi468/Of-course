@@ -48,10 +48,22 @@ export default function MainLayout() {
         <Outlet />
       </main>
 
-      {/* Alt bilərə — hüquqi sənədlərə keçidlər (Feature 4: 6 sənəd + kukilər) */}
+      {/* Alt bilərə — platforma + hüquqi sənədlər keçidləri (Faza 12: About/FAQ/Contact) */}
       <footer className="w-full border-t-2 border-[var(--border)] bg-[var(--bg-card)] py-4">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 text-xs text-[var(--text-secondary)] sm:text-sm">
           <span>© {new Date().getFullYear()} Of Course — {t('legal.tagline')}</span>
+          <Link to="/about" className="font-medium transition hover:text-[var(--primary)]">
+            {t('nav.about')}
+          </Link>
+          <Link to="/faq" className="font-medium transition hover:text-[var(--primary)]">
+            {t('nav.faq')}
+          </Link>
+          <Link to="/contact" className="font-medium transition hover:text-[var(--primary)]">
+            {t('nav.contact')}
+          </Link>
+          <Link to="/reviews" className="font-medium transition hover:text-[var(--primary)]">
+            {t('nav.reviews')}
+          </Link>
           <Link to="/terms" className="font-medium transition hover:text-[var(--primary)]">
             {t('legal.termsTitle')}
           </Link>

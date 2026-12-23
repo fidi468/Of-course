@@ -24,6 +24,9 @@ import NotFound from './pages/NotFound'
 import LessonRoom from './pages/LessonRoom'
 import Admin from './pages/Admin'
 import AdminAnalytics from './pages/AdminAnalytics'
+import About from './pages/About'
+import Faq from './pages/Faq'
+import Contact from './pages/Contact'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import CookiePolicy from './pages/legal/CookiePolicy'
@@ -74,6 +77,18 @@ function App() {
           {/* İstifadəçi rəyləri — hamı üçün açıq (Feature 8) */}
           <Route path="/reviews" element={<Reviews />} />
 
+          {/* AÇIQ BACARIQLAR KATALOQU (Faza 10) — qonaqlar baxa bilər;
+              booking/mesaj üçün daxil olmaq lazımdır (Skills.tsx redirect) */}
+          <Route path="/skills" element={<Skills />} />
+
+          {/* Açıq profil — hamı üçün (Faza 10: müəllim profilləri indekslənir) */}
+          <Route path="/profile/:id" element={<PublicProfile />} />
+
+          {/* Yeni ictimai səhifələr (Faza 12): Haqqımızda · FAQ · Əlaqə */}
+          <Route path="/about" element={<About />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/contact" element={<Contact />} />
+
           {/* Yalnız giriş etmiş istifadəçilər */}
           <Route element={<ProtectedRoute />}>
             <Route path="/lessons" element={<Lessons />} />
@@ -82,12 +97,9 @@ function App() {
             <Route path="/wallet" element={<Wallet />} />
             {/* Köhnə /credits ünvanı — uyğunluq üçün Pulqabı səhifəsinə yönləndirilir */}
             <Route path="/credits" element={<Navigate to="/wallet" replace />} />
-            <Route path="/skills" element={<Skills />} />
             <Route path="/requests" element={<Requests />} />
             <Route path="/sessions" element={<Sessions />} />
             <Route path="/profile" element={<Profile />} />
-            {/* Başqa istifadəçinin açıq profili — /profile/:uuid */}
-            <Route path="/profile/:id" element={<PublicProfile />} />
             <Route path="/admin" element={<Admin />} />
             {/* Admin analitikası — yalnız admin (RPC də yoxlanılır) */}
             <Route path="/admin/analytics" element={<AdminAnalytics />} />

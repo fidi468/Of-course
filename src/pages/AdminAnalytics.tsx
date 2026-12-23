@@ -178,7 +178,7 @@ export default function AdminAnalytics() {
     : []
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       {/* Başlıq */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -334,6 +334,6 @@ export default function AdminAnalytics() {
           </div>
         </>
       )}
-    </main>
+    </div>
   )
 }

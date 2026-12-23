@@ -150,7 +150,7 @@ export default function Admin() {
   if (!user) return null
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-[#281078]">{t('admin.title')}</h1>
@@ -344,7 +344,7 @@ export default function Admin() {
           onClose={() => setPhoneTarget(null)}
         />
       )}
-    </main>
+    </div>
   )
 }
 
@@ -1469,6 +1469,7 @@ type AdminFeedbackRow = {
   moderation_status: string | null
   moderation_reason: string | null
   moderation_at: string | null
+  is_featured: boolean | null
   created_at: string
   report_count: number
 }
@@ -1607,6 +1608,25 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
     void reload()
   }
 
+  // SEÇİLMİŞ RƏY toggle (Faza 9 / migration 47): yalnız published+approved
+  async function toggleFeatured(row: AdminFeedbackRow) {
+    setBusyId(row.id)
+    const { error: err } = await supabase.rpc('admin_toggle_feedback_featured', {
+      p_feedback_id: row.id,
+      p_featured: !row.is_featured,
+    })
+    setBusyId(null)
+
+    if (err) {
+      setError(err.message.includes('Yalnız yayımlanmış')
+        ? t('admin.featureErr')
+        : err.message)
+      return
+    }
+    setError('')
+    void reload()
+  }
+
   // Mövcud məzmunu mühərriklə yenidən yoxla (backfill-approved satırlar üçün)
   async function remoderate() {
     setRemoderating(true)
@@ -1697,6 +1717,11 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-[#281078]">
+                    {row.is_featured && (
+                      <span className="mr-2 rounded-full bg-[#861bd2] px-2 py-0.5 text-[9px] font-bold text-white">
+                        ★ {t('admin.featuredBadge')}
+                      </span>
+                    )}
                     {row.author_name || '—'}
                     <span className="ml-2 text-amber-500">
                       {'★'.repeat(row.rating)}
@@ -1762,6 +1787,19 @@ function AdminFeedbackSection({ t }: { t: (key: string) => string }) {
 
                   {/* Moderasiya qərarları (migration 42) */}
                   <div className="flex gap-1.5">
+                    {/* Seçilmiş rəy toggle (Faza 9) */}
+                    <button
+                      onClick={() => void toggleFeatured(row)}
+                      disabled={busyId === row.id}
+                      title={row.is_featured ? t('admin.featureOff') : t('admin.featureOn')}
+                      className={`rounded-lg px-2.5 py-1.5 text-[9px] font-semibold disabled:opacity-60 ${
+                        row.is_featured
+                          ? 'bg-[#861bd2] text-white hover:bg-[#7015b5]'
+                          : 'border border-[#ead0f6] text-[#8065a8] hover:bg-[#faf4fd]'
+                      }`}
+                    >
+                      ★ {row.is_featured ? t('admin.featureOff') : t('admin.featureOn')}
+                    </button>
                     {row.moderation_status !== 'approved' && (
                       <button
                         onClick={() => void moderate(row, 'approve')}

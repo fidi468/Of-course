@@ -330,16 +330,16 @@ function Lessons() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
+      <div className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
         <div className="mx-auto max-w-[1200px]">
           <p className="text-center text-sm text-[var(--text-secondary)]">{t('common.loading')}</p>
         </div>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
+    <div className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
       <div className="mx-auto max-w-[1200px]">
 
         {/* Başlıq */}
@@ -745,7 +745,7 @@ function Lessons() {
           </>
         )}
       </div>
-    </main>
+    </div>
   )
 }
 

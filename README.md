@@ -99,6 +99,12 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **42** | **42_content_moderation.sql** | **Məzmun moderasiyası: moderation_terms/whitelist, admin_review_feedback RPC (YENİ)** |
 | **43** | **43_availability_dates.sql** | **Müsaitlik günləri: user_availability_dates (YENİ)** |
 | **44** | **44_admin_deletes.sql** | **Admin silmə: admin_delete_bilo_question (+FAQ kaskadı) + admin_delete_feedback (səbəb mütləq), hər ikisi audit jurnalına yazılır (YENİ)** |
+| **45** | **45_name_moderation.sql** | **Ad moderasiyası: validate/precheck_display_name, guard_profile_name, admin_rename_user (YENİ)** |
+| **46** | **46_public_catalog.sql** | **Açıq katalog: anon SELECT (skills, user_skills, profiles+trust_level, portfolios, approved reviews), get_teacher_public_stats anon (YENİ)** |
+| **47** | **47_reviews_moderation.sql** | **Rəylər: user_feedback.is_featured + admin_toggle_feedback_featured + 15-simvol min-length trigger (feedback+reviews) (YENİ)** |
+| **48** | **48_referral_starting_credits.sql** | **Referal: referral_code/referred_by + claim_referral (+1 kredit); 3 başlanğıc krediti profil tamamlamaya bağlı: claim_starting_credits; handle_new_user kredit=0 (YENİ)** |
+| **49** | **49_account_deletion.sql** | **Hesab silmə: request_account_deletion — şəxsi məzmun silinir, profil anonymize, auth.users silinir (YENİ)** |
+| **50** | **50_auth_hardening.sql** | **Aut təhlükəsizliyi: verify_turnstile anon grant + log_client_security_event + security_events tip superset (YENİ)** |
 
 ## Deploy
 

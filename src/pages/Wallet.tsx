@@ -155,11 +155,11 @@ function Wallet() {
     setSearchDate(null)
   }
 
-  if (loading) return <main><p>{t('wallet.loading')}</p></main>
+  if (loading) return <div><p>{t('wallet.loading')}</p></div>
 
   if (error) {
     return (
-      <main className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl">
         <h1 className="text-3xl font-extrabold tracking-tight text-[#321078] sm:text-4xl">
           {t('wallet.title')}
         </h1>
@@ -175,12 +175,12 @@ function Wallet() {
         >
           {t('wallet.retry')}
         </button>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-6xl">
       {/* Səhifə başlığı */}
       <div className="mb-7">
         <h1 className="text-3xl font-extrabold tracking-tight text-[#321078] sm:text-4xl">
@@ -424,7 +424,7 @@ function Wallet() {
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   )
 }
 

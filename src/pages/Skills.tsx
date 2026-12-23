@@ -1,7 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +9,7 @@ import { logEvent } from '../lib/analytics'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
 import { skillName, skillCategory, skillNameSearchVariants } from '../lib/skillI18n'
 import { dbErrorText } from '../lib/formValidation'
+import Seo from '../components/Seo'
 
 type Skill = {
   id: number
@@ -53,6 +54,37 @@ const DATE_LOCALES: Record<string, string> = {
   tr: 'tr-TR',
 }
 
+/** SMART MATCH (Growth): qarşılıqlı mübadilə uyğunluğu.
+ *  Bir bacarıq kartı "ideal"dır əgər:
+ *   (1) müəllim bu bacarığı ÖYRƏDİR ki, MƏN öyrənmək istəyirəm, VƏ
+ *   (2) həmin müəllim ÖYRƏNMƏK İSTƏYİR ki, MƏN öyrədə bilirəm.
+ *  Məlumat: user_skills (authenticated SELECT — public katalog). */
+async function fetchAllSkillTypes(): Promise<
+  Array<{ user_id: string; type: string; skill_name: string }>
+> {
+  const { data, error } = await supabase
+    .from('user_skills')
+    .select(`
+      user_id,
+      type,
+      skills ( name )
+    `)
+
+  if (error || !data) return []
+
+  return (data as unknown as Array<{
+    user_id: string
+    type: string
+    skills: { name: string } | null
+  }>)
+    .filter(row => row.skills?.name)
+    .map(row => ({
+      user_id: row.user_id,
+      type: row.type,
+      skill_name: row.skills!.name,
+    }))
+}
+
 // Supabase sorğu helper-i (setState yoxdur — komponent xaricində təmiz funksiya)
 async function fetchUserSkills(activeOnly: boolean) {
   let query = supabase
@@ -89,10 +121,13 @@ function Skills() {
   const { user } = useAuth()
   const { t, i18n } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
 
   const dateLocale = DATE_LOCALES[i18n.resolvedLanguage ?? 'az'] ?? 'az-AZ'
 
   const [skills, setSkills] = useState<Skill[]>([])
+  // SMART MATCH: ideal mübadilə tərəfdaşı kartlarının id dəsti
+  const [idealMatchIds, setIdealMatchIds] = useState<Set<number>>(new Set())
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState(ALL_CATEGORIES)
   const [loading, setLoading] = useState(true)
@@ -124,8 +159,8 @@ function Skills() {
 
 
   useEffect(() => {
-    if (!user) return
-
+    // Faza 10: QONAQ da kataloqu görə bilər — public RLS (46_public_catalog.sql)
+    // anon oxumağa icazə verir. Yalnız booking üçün daxil olmaq lazımdır.
     let ignore = false
 
     // react.dev tövsiyəsi: fetch funksiyası effect daxilində,
@@ -185,8 +220,66 @@ function Skills() {
     return () => {
       ignore = true
     }
-  }, [user, t])
+  }, [t])
 
+  // SMART MATCH hesablaması — yalnız giriş etmiş istifadəçi üçün.
+  // Aysel İngilis dili öyrədir + UI/UX öyrənmək istəyir; Murad əksinə —
+  // sistem onların kartlarını "İdeal uyğunluq!" nişanı ilə vurğulayır.
+  useEffect(() => {
+    let ignore = false
+
+    // Pattern C: bütün setState-lər await-dən SONRA (cascading render yoxdu)
+    async function computeMatches() {
+      await Promise.resolve()
+      if (ignore) return
+
+      if (!user || skills.length === 0) {
+        setIdealMatchIds(new Set())
+        return
+      }
+
+      const rows = await fetchAllSkillTypes()
+      if (ignore) return
+
+      const myTeach = new Set(
+        rows.filter(r => r.user_id === user!.id && r.type === 'teach').map(r => r.skill_name)
+      )
+      const myLearn = new Set(
+        rows.filter(r => r.user_id === user!.id && r.type === 'learn').map(r => r.skill_name)
+      )
+
+      if (myTeach.size === 0 || myLearn.size === 0) {
+        setIdealMatchIds(new Set())
+        return
+      }
+
+      // hər müəllimin ÖYRƏNMƏK istədiyi bacarıqlar
+      const teacherLearns = new Map<string, Set<string>>()
+      for (const row of rows) {
+        if (row.type !== 'learn' || row.user_id === user!.id) continue
+        const set = teacherLearns.get(row.user_id) ?? new Set<string>()
+        set.add(row.skill_name)
+        teacherLearns.set(row.user_id, set)
+      }
+
+      const ideal = new Set<number>()
+      for (const skill of skills) {
+        if (!myLearn.has(skill.name)) continue
+        const learns = teacherLearns.get(skill.teacher.id)
+        if (!learns) continue
+        // qarşılıqlılıq: müəllim mənim öyrədə bildiklərimlə maraqlanır?
+        const mutual = [...learns].some(name => myTeach.has(name))
+        if (mutual) ideal.add(skill.user_skill_id)
+      }
+
+      setIdealMatchIds(ideal)
+    }
+
+    void computeMatches()
+    return () => {
+      ignore = true
+    }
+  }, [user, skills])
   // Dərin keçid: /skills?order=<user_skill_id> — açıq profildən "Dərs istə"
   // düyməsi birbaşa bu bacarığın sifariş modalını açır
   useEffect(() => {
@@ -287,7 +380,19 @@ function Skills() {
   async function handleCreateRequest(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
 
-    if (!user || !selectedSkill || submitting) return
+    // Faza 10: qonaq sorğu göndərə bilməz — qayıdış + dərin keçid ilə login-a
+    if (!user) {
+      navigate('/login', {
+        state: {
+          from: selectedSkill
+            ? `/skills?order=${selectedSkill.user_skill_id}`
+            : '/skills',
+        },
+      })
+      return
+    }
+
+    if (!selectedSkill || submitting) return
 
     if (user.id === selectedSkill.teacher.id) {
       setRequestError(t('skills.selfRequest'))
@@ -403,14 +508,16 @@ function Skills() {
   }) as string[]
 
   return (
-    <main className="min-h-screen bg-white text-[#291078]">
+    <div className="min-h-screen bg-[var(--bg-card)] text-[var(--text-primary)]">
+
+      <Seo titleKey="seo.skillsTitle" descKey="seo.skillsDesc" path="/skills" />
 
       {/* SEARCH SECTION */}
       <section className="px-4 pb-12 pt-8">
         <div className="mx-auto max-w-[1000px]">
 
           <div className="text-center">
-            <span className="inline-block rounded-full bg-[#f4e1fb] px-4 py-1.5 text-[10px] font-semibold text-[#8b20d5]">
+            <span className="inline-block rounded-full bg-[var(--bg-soft)] px-4 py-1.5 text-[10px] font-semibold text-[var(--primary)]">
               {t('skills.eyebrow')}
             </span>
 
@@ -418,7 +525,7 @@ function Skills() {
               {t('skills.title')}
             </h1>
 
-            <p className="mx-auto mt-2 max-w-lg text-xs leading-6 text-[#796b9e] sm:text-sm">
+            <p className="mx-auto mt-2 max-w-lg text-xs leading-6 text-[var(--text-secondary)] sm:text-sm">
               {t('skills.subtitle')}
             </p>
           </div>
@@ -426,9 +533,9 @@ function Skills() {
           {/* Search */}
           <form
             onSubmit={e => e.preventDefault()}
-            className="mx-auto mt-5 flex h-11 max-w-[530px] items-center rounded-xl border border-[#e8b2f8] bg-white p-1 shadow-sm focus-within:border-purple-500"
+            className="mx-auto mt-5 flex h-11 max-w-[530px] items-center rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-1 shadow-sm focus-within:border-[var(--primary)]"
           >
-            <span className="pl-3 text-[#9b7ab8]">⌕</span>
+            <span className="pl-3 text-[var(--text-secondary)]">⌕</span>
 
             <input
               value={search}
@@ -439,7 +546,7 @@ function Skills() {
 
             <button
               type="submit"
-              className="rounded-lg bg-[#861bd2] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#7015b5]"
+              className="rounded-lg bg-[var(--primary)] px-5 py-2 text-xs font-semibold text-white transition hover:brightness-110"
             >
               {t('skills.searchBtn')}
             </button>
@@ -451,7 +558,7 @@ function Skills() {
               <button
                 key={item}
                 onClick={() => setSearch(item)}
-                className="rounded-full border border-[#ead0f6] bg-[#faf4fd] px-3 py-1 text-[10px] text-[#57318d] transition hover:bg-[#efd5fa]"
+                className="rounded-full border border-[#ead0f6] bg-[var(--bg-soft)] px-3 py-1 text-[10px] text-[var(--text-secondary)] transition hover:brightness-105"
               >
                 {item}
               </button>
@@ -459,19 +566,19 @@ function Skills() {
           </div>
 
           {/* Statistics */}
-          <div className="mt-6 grid grid-cols-2 gap-3 rounded-xl bg-[#f8effd] p-4 text-center sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-2 gap-3 rounded-xl bg-[var(--bg-soft)] p-4 text-center sm:grid-cols-3">
             <div>
-              <p className="text-[10px] text-[#8065a8]">{t('skills.statShared')}</p>
+              <p className="text-[10px] text-[var(--text-secondary)]">{t('skills.statShared')}</p>
               <p className="mt-1 text-xl font-bold">{skills.length}</p>
             </div>
 
             <div>
-              <p className="text-[10px] text-[#8065a8]">{t('skills.statSharers')}</p>
+              <p className="text-[10px] text-[var(--text-secondary)]">{t('skills.statSharers')}</p>
               <p className="mt-1 text-xl font-bold">{teacherCount}</p>
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <p className="text-[10px] text-[#8065a8]">{t('skills.statCategories')}</p>
+              <p className="text-[10px] text-[var(--text-secondary)]">{t('skills.statCategories')}</p>
               <p className="mt-1 text-xl font-bold">
                 {categories.length}
               </p>
@@ -486,8 +593,8 @@ function Skills() {
                 onClick={() => setCategory(item)}
                 className={`rounded-full border px-3 py-1.5 text-[10px] transition ${
                   category === item
-                    ? 'border-[#8b20d5] bg-[#8b20d5] text-white'
-                    : 'border-[#e8b9f7] bg-white text-[#57318d] hover:bg-[#f8effd]'
+                    ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                    : 'border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-soft)]'
                 }`}
               >
                 {skillCategory(item, t)}
@@ -498,8 +605,8 @@ function Skills() {
               onClick={() => setCategory(ALL_CATEGORIES)}
               className={`rounded-full border px-3 py-1.5 text-[10px] transition ${
                 category === ALL_CATEGORIES
-                  ? 'border-[#8b20d5] bg-[#8b20d5] text-white'
-                  : 'border-[#e8b9f7] bg-white text-[#57318d] hover:bg-[#f8effd]'
+                  ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                  : 'border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-soft)]'
               }`}
             >
               {t('skills.allCategories')}
@@ -510,13 +617,13 @@ function Skills() {
           <div className="mt-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold">{t('skills.skillsTitle')}</h2>
-              <span className="text-[10px] text-[#8065a8]">
+              <span className="text-[10px] text-[var(--text-secondary)]">
                 {t('skills.resultsCount', { count: filteredSkills.length })}
               </span>
             </div>
 
             {loading && (
-              <p className="py-12 text-center text-sm text-[#8065a8]">
+              <p className="py-12 text-center text-sm text-[var(--text-secondary)]">
                 {t('skills.loading')}
               </p>
             )}
@@ -528,7 +635,7 @@ function Skills() {
             )}
 
             {!loading && !error && filteredSkills.length === 0 && (
-              <p className="rounded-xl bg-[#faf4fd] py-12 text-center text-sm text-[#8065a8]">
+              <p className="rounded-xl bg-[var(--bg-soft)] py-12 text-center text-sm text-[var(--text-secondary)]">
                 {t('skills.notFound')}
               </p>
             )}
@@ -553,9 +660,19 @@ function Skills() {
                   return (
                     <article
                       key={skill.user_skill_id}
-                      className="flex min-h-[205px] flex-col rounded-xl border border-[#eac8f5] bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md"
+                      className="relative flex min-h-[205px] flex-col rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4 transition hover:-translate-y-0.5 hover:shadow-md"
                     >
-                      <span className="w-fit rounded-full bg-[#f4e1fb] px-2.5 py-1 text-[9px] font-semibold text-[#8b20d5]">
+                      {/* SMART MATCH — qarşılıqlı uyğunluq nişanı */}
+                      {idealMatchIds.has(skill.user_skill_id) && (
+                        <span
+                          title={t('skills.idealMatchHint')}
+                          className="absolute -top-2.5 right-3 rounded-full bg-gradient-to-r from-[#7900c8] to-[#9217d8] px-3 py-1 text-[9px] font-bold text-white shadow-sm"
+                        >
+                          ⚡ {t('skills.idealMatch')}
+                        </span>
+                      )}
+
+                      <span className="w-fit rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-[9px] font-semibold text-[var(--primary)]">
                         {skillCategory(skill.category, t)}
                       </span>
 
@@ -565,10 +682,10 @@ function Skills() {
 
                       <Link
                         to={`/profile/${skill.teacher.id}`}
-                        className="mt-3 flex w-fit items-center gap-2 rounded-full px-1 py-0.5 transition hover:bg-[#faf4fd]"
+                        className="mt-3 flex w-fit items-center gap-2 rounded-full px-1 py-0.5 transition hover:bg-[var(--bg-soft)]"
                         title={t('skills.viewProfile')}
                       >
-                        <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#efd4fa] text-xs font-bold text-[#8420cb]">
+                        <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-soft)] text-xs font-bold text-[var(--primary)]">
                           {skill.teacher.avatar_url ? (
                             <img
                               src={skill.teacher.avatar_url}
@@ -580,20 +697,20 @@ function Skills() {
                           )}
                         </div>
 
-                        <span className="text-[10px] font-medium text-[#604c85] underline-offset-2 hover:underline">
+                        <span className="text-[10px] font-medium text-[var(--text-secondary)] underline-offset-2 hover:underline">
                           {skill.teacher.full_name || t('skills.user')}
                         </span>
-                        <span aria-hidden="true" className="text-[9px] text-[#a58ab9]">›</span>
+                        <span aria-hidden="true" className="text-[9px] text-[var(--text-secondary)]">›</span>
                       </Link>
 
                       {level && (
-                        <p className="mt-2 text-[10px] text-[#8065a8]">
+                        <p className="mt-2 text-[10px] text-[var(--text-secondary)]">
                           {level}
                         </p>
                       )}
 
                       {skill.description && (
-                        <p className="mt-2 line-clamp-2 text-[10px] leading-5 text-[#8065a8]">
+                        <p className="mt-2 line-clamp-2 text-[10px] leading-5 text-[var(--text-secondary)]">
                           {skill.description}
                         </p>
                       )}
@@ -610,7 +727,7 @@ function Skills() {
                               .slice(0, 16)
                           )
                         }}
-                        className="mt-auto w-full rounded-lg bg-[#861bd2] py-2.5 text-[10px] font-semibold text-white transition hover:bg-[#7015b5] disabled:cursor-not-allowed disabled:bg-gray-300"
+                        className="mt-auto w-full rounded-lg bg-[var(--primary)] py-2.5 text-[10px] font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-300"
                       >
                         {isOwnSkill ? t('skills.ownSkill') : t('skills.order')}
                       </button>
@@ -624,10 +741,10 @@ function Skills() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="bg-[#fbf0fd] px-4 py-12">
+      <section className="bg-[var(--bg-page)] px-4 py-12">
         <div className="mx-auto max-w-[1000px]">
           <div className="text-center">
-            <p className="text-[9px] font-semibold uppercase tracking-widest text-[#a06ac4]">
+            <p className="text-[9px] font-semibold uppercase tracking-widest text-[var(--text-secondary)]">
               {t('skills.howEyebrow')}
             </p>
 
@@ -635,7 +752,7 @@ function Skills() {
               {t('skills.howTitle')}
             </h2>
 
-            <p className="mt-2 text-[11px] text-[#8065a8]">
+            <p className="mt-2 text-[11px] text-[var(--text-secondary)]">
               {t('skills.howSubtitle')}
             </p>
           </div>
@@ -660,7 +777,7 @@ function Skills() {
             ].map(item => (
               <article
                 key={item.number}
-                className="rounded-xl border border-[#f0d8f8] bg-white p-5 text-center"
+                className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5 text-center"
               >
                 <span className="text-[11px] font-bold text-[#a34ad2]">
                   {item.number}
@@ -668,7 +785,7 @@ function Skills() {
 
                 <h3 className="mt-3 text-sm font-bold">{item.title}</h3>
 
-                <p className="mt-2 text-[10px] leading-5 text-[#8065a8]">
+                <p className="mt-2 text-[10px] leading-5 text-[var(--text-secondary)]">
                   {item.description}
                 </p>
               </article>
@@ -681,7 +798,7 @@ function Skills() {
       <section className="px-4 py-12">
         <div className="mx-auto max-w-[1000px]">
           <div className="text-center">
-            <p className="text-[9px] font-semibold uppercase tracking-widest text-[#a06ac4]">
+            <p className="text-[9px] font-semibold uppercase tracking-widest text-[var(--text-secondary)]">
               {t('skills.wishEyebrow')}
             </p>
 
@@ -689,7 +806,7 @@ function Skills() {
               {t('skills.wishTitle')}
             </h2>
 
-            <p className="mt-2 text-[11px] text-[#8065a8]">
+            <p className="mt-2 text-[11px] text-[var(--text-secondary)]">
               {t('skills.wishSubtitle')}
             </p>
           </div>
@@ -702,17 +819,17 @@ function Skills() {
                   setCategory(item.name)
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
-                className="rounded-xl border border-[#ecd1f6] bg-white p-5 text-left transition hover:bg-[#fcf5ff] hover:shadow-sm"
+                className="rounded-xl border border-[#ecd1f6] bg-[var(--bg-card)] p-5 text-left transition hover:bg-[#fcf5ff] hover:shadow-sm"
               >
-                <span className="text-xs font-bold text-[#8b20d5]">
+                <span className="text-xs font-bold text-[var(--primary)]">
                   {skillCategory(item.name, t)}
                 </span>
 
-                <p className="mt-3 text-[10px] text-[#8065a8]">
+                <p className="mt-3 text-[10px] text-[var(--text-secondary)]">
                   {t('skills.sharedCount', { count: item.count })}
                 </p>
 
-                <span className="mt-3 inline-block text-[10px] font-semibold text-[#8b20d5]">
+                <span className="mt-3 inline-block text-[10px] font-semibold text-[var(--primary)]">
                   {t('skills.viewSkills')}
                 </span>
               </button>
@@ -722,10 +839,10 @@ function Skills() {
       </section>
 
       {/* TOP TEACHERS */}
-      <section className="bg-[#fbf0fd] px-4 py-12">
+      <section className="bg-[var(--bg-page)] px-4 py-12">
         <div className="mx-auto max-w-[1000px]">
           <div className="text-center">
-            <p className="text-[9px] font-semibold uppercase tracking-widest text-[#a06ac4]">
+            <p className="text-[9px] font-semibold uppercase tracking-widest text-[var(--text-secondary)]">
               {t('skills.leadersEyebrow')}
             </p>
 
@@ -733,7 +850,7 @@ function Skills() {
               {t('skills.leadersTitle')}
             </h2>
 
-            <p className="mt-2 text-[11px] text-[#8065a8]">
+            <p className="mt-2 text-[11px] text-[var(--text-secondary)]">
               {t('skills.leadersSubtitle')}
             </p>
           </div>
@@ -744,14 +861,14 @@ function Skills() {
                 <Link
                   key={teacher.id}
                   to={`/profile/${teacher.id}`}
-                  className="rounded-xl border border-[#eed8f8] bg-white p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="rounded-xl border border-[#eed8f8] bg-[var(--bg-card)] p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md"
                   title={t('skills.viewProfile')}
                 >
-                  <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[#8b20d5] text-[10px] font-bold text-white">
+                  <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[var(--primary)] text-[10px] font-bold text-white">
                     {index + 1}
                   </span>
 
-                  <div className="mx-auto mt-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#efd4fa] text-sm font-bold text-[#8420cb]">
+                  <div className="mx-auto mt-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-soft)] text-sm font-bold text-[var(--primary)]">
                     {teacher.avatar ? (
                       <img
                         src={teacher.avatar}
@@ -767,14 +884,14 @@ function Skills() {
                     {teacher.name || t('skills.user')}
                   </h3>
 
-                  <p className="mt-2 text-[10px] text-[#8065a8]">
+                  <p className="mt-2 text-[10px] text-[var(--text-secondary)]">
                     {t('skills.sharesCount', { count: teacher.count })}
                   </p>
                 </Link>
               ))}
             </div>
           ) : (
-            <p className="mt-6 text-center text-xs text-[#8065a8]">
+            <p className="mt-6 text-center text-xs text-[var(--text-secondary)]">
               {t('skills.noSharers')}
             </p>
           )}
@@ -783,13 +900,13 @@ function Skills() {
 
       {/* SUCCESS MESSAGE */}
       {requestSuccess && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-green-200 bg-white px-5 py-4 shadow-lg">
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-green-200 bg-[var(--bg-card)] px-5 py-4 shadow-lg">
           <p className="text-sm font-semibold text-green-700">
             ✓ {requestSuccess}
           </p>
           <button
             onClick={() => setRequestSuccess('')}
-            className="mt-2 text-xs text-[#8065a8] underline"
+            className="mt-2 text-xs text-[var(--text-secondary)] underline"
           >
             {t('skills.close')}
           </button>
@@ -807,55 +924,62 @@ function Skills() {
             aria-modal="true"
             aria-labelledby="booking-title"
             onClick={e => e.stopPropagation()}
-            className="relative my-auto w-full max-w-md rounded-2xl border border-[#eac8f5] bg-white p-6 shadow-2xl"
+            className="relative my-auto w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-2xl"
           >
             {/* Close button */}
             <button
               type="button"
               onClick={closeModal}
               disabled={submitting}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#f8effd] text-lg text-[#8065a8] transition hover:bg-[#efdafa] disabled:opacity-50"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-soft)] text-lg text-[var(--text-secondary)] transition hover:bg-[#efdafa] disabled:opacity-50"
               aria-label={t('skills.close')}
             >
               ×
             </button>
 
             <div className="mb-5">
-              <span className="inline-block rounded-full bg-[#f4e1fb] px-3 py-1 text-[10px] font-semibold text-[#8b20d5]">
+              <span className="inline-block rounded-full bg-[var(--bg-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--primary)]">
                 {t('skills.modalEyebrow')}
               </span>
 
               <h2
                 id="booking-title"
-                className="mt-3 text-xl font-bold text-[#291078]"
+                className="mt-3 text-xl font-bold text-[var(--text-primary)]"
               >
                 {t('skills.modalTitle')}
               </h2>
 
-              <p className="mt-1 text-xs leading-5 text-[#8065a8]">
+              <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
                 {t('skills.modalSubtitle')}
               </p>
             </div>
 
             {/* Selected skill */}
-            <div className="mb-5 rounded-xl border border-[#ecd1f6] bg-[#faf4fd] p-4">
-              <p className="text-[10px] text-[#8065a8]">
+            <div className="mb-5 rounded-xl border border-[#ecd1f6] bg-[var(--bg-soft)] p-4">
+              <p className="text-[10px] text-[var(--text-secondary)]">
                 {t('skills.selectedSkill')}
               </p>
 
-              <h3 className="mt-1 break-words text-sm font-bold text-[#8b20d5]">
+              <h3 className="mt-1 break-words text-sm font-bold text-[var(--primary)]">
                 {skillName(selectedSkill.name, t)}
               </h3>
 
-              <p className="mt-1 text-xs text-[#604c85]">
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 {t('skills.teacher', {
                   name: selectedSkill.teacher.full_name || t('skills.user'),
                 })}
               </p>
 
-              <p className="mt-1 text-[10px] text-[#8065a8]">
+              <p className="mt-1 text-[10px] text-[var(--text-secondary)]">
                 {skillCategory(selectedSkill.category, t)}
               </p>
+
+              {/* Faza 10: qonaq xəbərdarlığı — baxmaq pulsuzdur, göndərmək üçün hesab */}
+              {!user && (
+                <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2 text-[11px] font-medium text-[var(--text-secondary)]">
+                  {t('skills.guestNotice')}
+                </p>
+              )}
             </div>
 
             <form onSubmit={handleCreateRequest} className="space-y-4">
@@ -864,7 +988,7 @@ function Skills() {
               <div>
                 <label
                   htmlFor="duration"
-                  className="mb-2 block text-xs font-semibold text-[#291078]"
+                  className="mb-2 block text-xs font-semibold text-[var(--text-primary)]"
                 >
                   {t('skills.durationLabel')}
                 </label>
@@ -873,7 +997,7 @@ function Skills() {
                   id="duration"
                   value={durationHours}
                   onChange={e => setDurationHours(Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#e8b9f7] bg-white px-3 py-3 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-3 text-xs text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)]"
                 >
                   {[1, 2, 3, 4].map(hours => (
                     <option key={hours} value={hours}>
@@ -887,10 +1011,10 @@ function Skills() {
               <div>
                 <label
                   htmlFor="scheduledAt"
-                  className="mb-2 block text-xs font-semibold text-[#291078]"
+                  className="mb-2 block text-xs font-semibold text-[var(--text-primary)]"
                 >
                   {t('skills.whenLabel')}
-                  <span className="ml-1 font-normal text-[#a58ab9]">
+                  <span className="ml-1 font-normal text-[var(--text-secondary)]">
                     {t('skills.optional')}
                   </span>
                 </label>
@@ -901,7 +1025,7 @@ function Skills() {
                   value={scheduledAt}
                   min={minScheduledAt}
                   onChange={e => setScheduledAt(e.target.value)}
-                  className="w-full rounded-xl border border-[#e8b9f7] bg-white px-3 py-3 text-xs text-[#291078] outline-none transition focus:border-[#8b20d5]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-3 text-xs text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)]"
                 />
 
                 {/* Konflikt xəbərdarlığı — seçilmiş vaxt mövcud dərsə düşürsə */}
@@ -915,10 +1039,10 @@ function Skills() {
               {/* Müəllimin müsaitlik teqvimi — CANLI (Feature 1.1): müəllim
                   vaxt əlavə edəndə/dərs qəbul edəndə təqvim dərhal yenilənir */}
               <div>
-                <p className="mb-1 block text-xs font-semibold text-[#291078]">
+                <p className="mb-1 block text-xs font-semibold text-[var(--text-primary)]">
                   {t('skills.availabilityLabel')}
                 </p>
-                <p className="mb-2 text-[10px] text-[#8065a8]">
+                <p className="mb-2 text-[10px] text-[var(--text-secondary)]">
                   {t('skills.pickSlotHint')}
                 </p>
 
@@ -929,7 +1053,7 @@ function Skills() {
                 />
 
                 {scheduledAt && (
-                  <p className="mt-2 rounded-lg bg-[#f4e1fb] px-3 py-2 text-[10px] font-semibold text-[#8b20d5]">
+                  <p className="mt-2 rounded-lg bg-[var(--bg-soft)] px-3 py-2 text-[10px] font-semibold text-[var(--primary)]">
                     {t('skills.slotPicked', {
                       value: new Date(scheduledAt).toLocaleString(dateLocale, {
                         day: 'numeric',
@@ -946,10 +1070,10 @@ function Skills() {
               <div>
                 <label
                   htmlFor="bookingMessage"
-                  className="mb-2 block text-xs font-semibold text-[#291078]"
+                  className="mb-2 block text-xs font-semibold text-[var(--text-primary)]"
                 >
                   {t('skills.messageLabel')}
-                  <span className="ml-1 font-normal text-[#a58ab9]">
+                  <span className="ml-1 font-normal text-[var(--text-secondary)]">
                     {t('skills.optional')}
                   </span>
                 </label>
@@ -961,10 +1085,10 @@ function Skills() {
                   maxLength={500}
                   rows={3}
                   placeholder={t('skills.messagePlaceholder')}
-                  className="w-full resize-none rounded-xl border border-[#e8b9f7] bg-white px-3 py-3 text-xs text-[#291078] outline-none transition placeholder:text-[#b49ac5] focus:border-[#8b20d5]"
+                  className="w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-3 text-xs text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-secondary)] focus:border-[var(--primary)]"
                 />
 
-                <p className="mt-1 text-right text-[10px] text-[#a58ab9]">
+                <p className="mt-1 text-right text-[10px] text-[var(--text-secondary)]">
                   {message.length}/500
                 </p>
               </div>
@@ -980,12 +1104,16 @@ function Skills() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-xl bg-[#861bd2] py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#7015b5] disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-[var(--primary)] py-3 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {submitting ? t('skills.sending') : t('skills.sendBtn')}
+                {submitting
+                  ? t('skills.sending')
+                  : user
+                    ? t('skills.sendBtn')
+                    : t('skills.loginToBook')}
               </button>
 
-              <p className="text-center text-[10px] leading-5 text-[#8065a8]">
+              <p className="text-center text-[10px] leading-5 text-[var(--text-secondary)]">
                 {t('skills.modalNote')}
               </p>
             </form>
@@ -993,7 +1121,7 @@ function Skills() {
         </div>
       )}
 
-    </main>
+    </div>
   )
 }
 

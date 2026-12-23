@@ -126,21 +126,26 @@ export default function BiloTour({ enabled = true }: BiloTourProps = {
     markTourDone(isUser)
   }, [isUser])
 
-  // Avtomatik başlanğıc: birinci açılış, 1.2s sonra (auth yüklənibsə).
+  // Avtomatik başlanğıc — YALNIZ GİRİŞ ETMİŞ istifadəçi üçün (3 addımlıq
+  // yüngül tur, bir dəfə). QAQ üçün 6 addımlıq tur AVTOMATİK BAŞLAMIR
+  // (Faza 6.4 — bloklayıcı onboarding modalı götürüldü): qonaq "Platformanın
+  // necə işlədiyini 30 saniyədə öyrən" düyməsi və ya Bilo panelindən
+  // istəyə bağlı başladır (CustomEvent: ofcourse:start-tour).
+  //
   // `enabled` = yalnız heç bir yuxarı prioritetli modal (hüquqi razılıq /
   // cookie banner) açıq deyilsə — modallar ardıcıl göstərilir (UX #2).
-  // AUT/AVTORİZASİYA səhifələrində tur AVTOMATİK başlamır: login/qeydiyyat
-  // formasını örtməsin (canlı saytda aşkarlanan bug).
+  // AUT/AVTORİZASİYA səhifələrində tur AVTOMATİK başlamır.
   const isAuthPage = /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(
     location.pathname
   )
 
   useEffect(() => {
     if (authLoading || !enabled || isAuthPage) return
-    if (tourAlreadyDone(Boolean(user))) return
+    if (!user) return // qonaq — avtomatik tur YOXDU (isteğe bağlı düymə var)
+    if (tourAlreadyDone(true)) return
 
     const timer = window.setTimeout(() => {
-      if (!tourAlreadyDone(Boolean(user))) start()
+      if (!tourAlreadyDone(true)) start()
     }, 1200)
 
     return () => window.clearTimeout(timer)

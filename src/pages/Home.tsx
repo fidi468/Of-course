@@ -1,7 +1,10 @@
 
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { supabase } from '../lib/supabaseClient'
 import ReviewsSection from '../components/ReviewsSection'
+import Seo from '../components/Seo'
 
 function BookIcon() {
   return (
@@ -35,6 +38,174 @@ function ChartIcon() {
   )
 }
 
+/** Ana səhifədəki populyar bacarıq kartı (real məlumat — anon RLS-dən) */
+type PopularSkill = {
+  id: number
+  name: string
+  category: string
+  teacher_name: string | null
+}
+
+function PopularSkillsSection() {
+  const { t } = useTranslation()
+  const [skills, setSkills] = useState<PopularSkill[]>([])
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    let ignore = false
+
+    async function load() {
+      try {
+        const { data } = await supabase
+          .from('user_skills')
+          .select(`
+            id,
+            skills ( name, category ),
+            profiles ( full_name )
+          `)
+          .eq('type', 'teach')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(24)
+
+        if (ignore) return
+
+        const rows = (data ?? []) as unknown as Array<{
+          id: number
+          skills: { name: string; category: string } | null
+          profiles: { full_name: string } | null
+        }>
+
+        // Eyni bacarıqdan tək kart — müxtəliflik üçün
+        const seen = new Set<string>()
+        const picks: PopularSkill[] = []
+        for (const row of rows) {
+          if (!row.skills || seen.has(row.skills.name)) continue
+          seen.add(row.skills.name)
+          picks.push({
+            id: row.id,
+            name: row.skills.name,
+            category: row.skills.category,
+            teacher_name: row.profiles?.full_name ?? null,
+          })
+          if (picks.length >= 6) break
+        }
+
+        setSkills(picks)
+      } catch {
+        // qəbul: bölmə boş qalır (real məlumat yoxdursa göstərilmir)
+      } finally {
+        if (!ignore) setLoaded(true)
+      }
+    }
+
+    void load()
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  if (!loaded || skills.length === 0) return null
+
+  return (
+    <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-extrabold sm:text-3xl text-[var(--text-primary)]">
+            {t('home.popularTitle')}
+          </h2>
+          <p className="mt-1.5 text-base text-[var(--text-secondary)]">
+            {t('home.popularSubtitle')}
+          </p>
+        </div>
+        <Link
+          to="/skills"
+          className="text-sm font-semibold text-[var(--primary)] underline-offset-2 hover:underline"
+        >
+          {t('home.popularSeeAll')} →
+        </Link>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {skills.map(skill => (
+          <Link
+            key={skill.id}
+            to={`/skills?order=${skill.id}`}
+            className="group flex flex-col rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+          >
+            <span className="of-chip of-chip-info w-fit text-[11px]">
+              {skill.category}
+            </span>
+            <h3 className="mt-3 text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--primary)]">
+              {skill.name}
+            </h3>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {t('home.popularTeacherPrefix')}: {skill.teacher_name ?? '—'}
+            </p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** Ana səhifə kompakt FAQ — akkordeon (native <details>, a11y dostu) */
+function HomeFaqSection() {
+  const { t } = useTranslation()
+  const items = t('faq.items', { returnObjects: true }) as Record<string, string>
+  const keys = ['q1', 'q2', 'q3', 'q5', 'q6', 'q10'].filter(k => items[k] && items[k.replace('q', 'a')])
+
+  if (keys.length === 0) return null
+
+  return (
+    <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+      <div className="mb-7 text-center">
+        <div className="mx-auto mb-3 flex max-w-5xl items-center gap-6">
+          <div className="h-px flex-1 bg-[var(--border)]" />
+          <h2 className="text-2xl font-extrabold sm:text-3xl text-[var(--text-primary)]">
+            {t('home.faqSectionTitle')}
+          </h2>
+          <div className="h-px flex-1 bg-[var(--border)]" />
+        </div>
+        <p className="text-base text-[var(--text-secondary)]">
+          {t('home.faqSectionSubtitle')}
+        </p>
+      </div>
+
+      <div className="mx-auto max-w-3xl space-y-3">
+        {keys.map(key => (
+          <details
+            key={key}
+            className="group rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] px-5 py-4 transition hover:border-[var(--primary)]/50"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--text-primary)] marker:hidden [&::-webkit-details-marker]:hidden">
+              {items[key]}
+              <span
+                aria-hidden="true"
+                className="shrink-0 text-lg leading-none text-[var(--primary)] transition-transform group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
+              {items[key.replace('q', 'a')]}
+            </p>
+          </details>
+        ))}
+      </div>
+
+      <p className="mt-6 text-center">
+        <Link
+          to="/faq"
+          className="text-sm font-semibold text-[var(--primary)] underline-offset-2 hover:underline"
+        >
+          {t('home.faqMore')}
+        </Link>
+      </p>
+    </section>
+  )
+}
+
 function Home() {
   const { t } = useTranslation()
 
@@ -57,47 +228,63 @@ function Home() {
   ]
 
   return (
-    <main className="overflow-hidden bg-[#fbf9ff] text-[#21104f]">
+    <div className="overflow-hidden bg-[var(--bg-page)] text-[var(--text-primary)]">
+
+      <Seo titleKey="seo.homeTitle" descKey="seo.homeDesc" path="/" />
 
       {/* HERO SECTION */}
       <section className="relative mx-auto grid max-w-7xl items-center gap-8 px-6 pb-12 pt-12 lg:min-h-[450px] lg:grid-cols-2 lg:px-10">
 
         <div className="relative z-10">
-          <span className="inline-flex rounded-full bg-[#ead8ff] px-6 py-3 text-sm font-semibold text-[#7022bd]">
+          <span className="inline-flex rounded-full bg-[var(--bg-soft)] px-6 py-3 text-sm font-semibold text-[var(--primary)]">
             {t('home.eyebrow')}
           </span>
 
           <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[58px]">
             {t('home.titleBefore')}{' '}
-            <span className="text-[#861bd1]">
+            <span className="text-[var(--primary)]">
               {t('home.titleHighlight')}
             </span>
             {t('home.titleAfter')}
           </h1>
 
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-[#49366d]">
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--text-secondary)]">
             {t('home.description')}
           </p>
 
           <div className="mt-7 flex flex-wrap gap-4">
             <Link
               to="/skills"
-              className="rounded-full bg-gradient-to-r from-[#7900c8] to-[#9217d8] px-9 py-4 font-semibold text-white shadow-lg shadow-purple-200 transition hover:-translate-y-1 hover:shadow-xl"
+              className="rounded-full bg-[image:var(--brand-gradient)] px-9 py-4 font-semibold text-[var(--primary-contrast)] shadow-lg shadow-purple-200/50 transition hover:-translate-y-1 hover:shadow-xl dark:shadow-none"
             >
               {t('home.explore')}
             </Link>
 
             <Link
               to="/register"
-              className="rounded-full border-2 border-[#851bd0] px-9 py-4 font-semibold text-[#7919bd] transition hover:bg-[#f1e4ff]"
+              className="rounded-full border-2 border-[var(--primary)] px-9 py-4 font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
             >
               {t('home.join')}
             </Link>
           </div>
+
+          {/* İsteğe bağlı onboarding (Faza 6.4) — bloklayan modal YOXDU:
+              qonaq istəyə bağlı 30 saniyəlik turu buradan başladır */}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('ofcourse:start-tour'))}
+            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] underline-offset-2 transition hover:text-[var(--primary)] hover:underline"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor" stroke="none" />
+            </svg>
+            {t('home.tourCta')}
+          </button>
         </div>
 
         <div className="relative flex min-h-[340px] items-center justify-center lg:min-h-[420px]">
-          <div className="absolute right-4 top-3 h-72 w-72 rounded-full bg-[#ead5ff] opacity-60 blur-3xl" />
+          <div className="absolute right-4 top-3 h-72 w-72 rounded-full bg-[var(--bg-soft)] opacity-60 blur-3xl" />
 
           <img
             src="/crow-mascot.png"
@@ -112,16 +299,16 @@ function Home() {
 
         <div className="mb-9 text-center">
           <div className="mx-auto mb-3 flex max-w-5xl items-center gap-6">
-            <div className="h-px flex-1 bg-[#dfc5fa]" />
+            <div className="h-px flex-1 bg-[var(--border)]" />
 
             <h2 className="text-3xl font-extrabold sm:text-4xl">
               {t('home.howTitle')}
             </h2>
 
-            <div className="h-px flex-1 bg-[#dfc5fa]" />
+            <div className="h-px flex-1 bg-[var(--border)]" />
           </div>
 
-          <p className="text-lg text-[#6b548c]">
+          <p className="text-lg text-[var(--text-secondary)]">
             {t('home.howSubtitle')}
           </p>
         </div>
@@ -130,9 +317,9 @@ function Home() {
           {steps.map((step) => (
             <div
               key={step.title}
-              className="flex items-center gap-5 rounded-3xl border border-[#ead9ff] bg-gradient-to-br from-white to-[#f2e8ff] p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              className="flex items-center gap-5 rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#e8d3ff] text-[#7020b8]">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[var(--bg-soft)] text-[var(--primary)]">
                 {step.icon}
               </div>
 
@@ -141,7 +328,7 @@ function Home() {
                   {step.title}
                 </h3>
 
-                <p className="mt-2 text-sm leading-6 text-[#60477f]">
+                <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
                   {step.description}
                 </p>
               </div>
@@ -150,12 +337,18 @@ function Home() {
         </div>
       </section>
 
-      {/* İSTİFADƏÇİ RƏYLƏRİ (Feature 8) — rəy olduqda görünür */}
+      {/* POPULYAR BACARIQLAR (Growth) — real kartlar, qonaq üçün açıq */}
+      <PopularSkillsSection />
+
+      {/* İSTİFADƏÇİ RƏYLƏRİ (Feature 8) — featured-first, rəy olduqda görünür */}
       <ReviewsSection />
+
+      {/* KOMPAKT FAQ (Growth) — konsepsiyanı 5 saniyədə anlat */}
+      <HomeFaqSection />
 
       {/* CALL TO ACTION */}
       <section className="mx-auto max-w-7xl px-6 pb-10 pt-2 lg:px-10">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-[30px] bg-gradient-to-r from-[#51208c] via-[#7523b9] to-[#6321a4] px-8 py-9 text-white shadow-lg sm:flex-row sm:items-center sm:px-14">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-[30px] bg-[image:var(--brand-gradient)] px-8 py-9 text-[var(--primary-contrast)] shadow-lg sm:flex-row sm:items-center sm:px-14">
 
           <div>
             <h2 className="text-2xl font-extrabold sm:text-3xl">
@@ -177,7 +370,7 @@ function Home() {
         </div>
       </section>
 
-    </main>
+    </div>
   )
 }
 

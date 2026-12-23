@@ -12,7 +12,7 @@ export default function CookieSettings() {
   const { t } = useTranslation()
 
   return (
-    <main className="min-h-[calc(100vh-80px)] bg-white px-4 py-10 text-[#291078]">
+    <div className="min-h-[calc(100vh-80px)] bg-white px-4 py-10 text-[#291078]">
       <article className="mx-auto max-w-[680px]">
         <Link to="/" className="text-2xl font-bold text-[#281078]">Of Course</Link>
         <h1 className="mt-6 text-3xl font-bold">{t('cookies.settingsTitle')}</h1>
@@ -31,6 +31,6 @@ export default function CookieSettings() {
           </Link>
         </p>
       </article>
-    </main>
+    </div>
   )
 }

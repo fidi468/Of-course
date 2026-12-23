@@ -282,7 +282,7 @@ function Requests() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
+    <div className="min-h-screen bg-[var(--bg-page)] px-4 py-8 text-[var(--text-primary)] sm:px-6">
       <div className="mx-auto max-w-[1200px]">
 
         {/* Header — sola hizalı */}
@@ -578,7 +578,7 @@ function Requests() {
           {t('requests.noteText')}
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 

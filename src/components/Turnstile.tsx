@@ -1,23 +1,17 @@
 /**
  * Turnstile — Cloudflare Turnstile CAPTCHA wrapper.
  *
- * Cloudflare Turnstile saytının widget-i. Site key frontend-də, secret key
- * yalnız server tərəfdə (Supabase RPC və ya Edge Function) olmalıdır.
- *
- * İstifadə:
- *   <Turnstile siteKey="1x..." onToken={setToken} />
- *
- * Təhlükəsizlik:
- * - Site key public-dir (frontend-də saxlanıla bilər)
- * - Secret key server-də olmalıdır (kodda göstərilmir)
- * - Token verification server tərəfdə edilməlidir
- *   (pg_net extension və ya Supabase Edge Function)
+ * Cloudflare Turnstile saytının widget-i. Site key frontend-də (public),
+ * secret key yalnız server tərəfdə (Edge Function `verify-turnstile`).
  *
  * Env var:
  *   VITE_TURNSTILE_SITE_KEY — Cloudflare Turnstile dashboard-dan alın
  *
- * Əgər VITE_TURNSTILE_SITE_KEY təyin edilməyibsə, komponent HİÇ NƏ göstərmir
- * (CAPTCHA opsionaldır — "deaktivdir" mesajı istifadəçiyə göstərilmir).
+ * TƏHLÜKƏSİZLİK (Faza 1.1):
+ *   - Site key yoxdursa komponent HİÇ NƏ göstərmir — daxili/tekniki
+ *     "deaktivdir" mesajı istifadəçiyə sızMIR
+ *   - Key VARSA token məcburidir + server-side yoxlama (lib/turnstile.ts)
+ *   - Token müddəti bitəndə (expired-callback) yenidən həll tələb olunur
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -37,6 +31,7 @@ interface TurnstileOptions {
   sitekey: string
   callback?: (token: string) => void
   'error-callback'?: () => void
+  'expired-callback'?: () => void
   theme?: 'light' | 'dark' | 'auto'
   size?: 'normal' | 'compact'
 }
@@ -73,20 +68,17 @@ function loadTurnstileScript(): Promise<void> {
 }
 
 export default function Turnstile({ onToken, onError }: TurnstileProps) {
+  const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<string | null>(null)
-  const { t } = useTranslation()
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'disabled'>('loading')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'disabled'>(
+    SITE_KEY ? 'loading' : 'disabled'
+  )
 
   useEffect(() => {
     if (!SITE_KEY) {
-      // Pattern C: inner async funksiya içində setState
-      async function disable() {
-        await Promise.resolve()
-        setStatus('disabled')
-        onToken('')
-      }
-      void disable()
+      // CAPTCHA konfiqurasiya edilməyib — boş token + heç nə render
+      onToken('')
       return
     }
 
@@ -107,14 +99,21 @@ export default function Turnstile({ onToken, onError }: TurnstileProps) {
           },
           'error-callback': () => {
             setStatus('error')
+            onToken('')
             if (onError) onError()
           },
-          theme: 'light',
+          'expired-callback': () => {
+            // Token müddəti bitdi — yenidən həll tələb olunur
+            setStatus('error')
+            onToken('')
+          },
+          theme: 'auto',
           size: 'normal',
         })
       } catch {
         if (disposed) return
         setStatus('error')
+        onToken('')
       }
     }
 
@@ -134,15 +133,15 @@ export default function Turnstile({ onToken, onError }: TurnstileProps) {
 
   // CAPTCHA konfiqurasiya olunmayıbsa istifadəçiyə HEÇ NƏ göstərilmir —
   // "CAPTCHA deaktivdir" kimi daxili/tekniki mesaj görünmür
-  if (status === 'disabled') {
-    return null
-  }
+  if (status === 'disabled') return null
 
   return (
     <div className="flex items-center gap-2">
       <div ref={containerRef} className="turnstile-container" />
       {status === 'error' && (
-        <p className="text-xs text-red-600">{t('errors.captchaError')}</p>
+        <p role="alert" className="text-xs text-red-600">
+          {t('errors.captchaError')}
+        </p>
       )}
     </div>
   )

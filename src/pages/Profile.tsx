@@ -22,6 +22,10 @@ import AvailabilityEditor from '../components/AvailabilityEditor'
 import AvailabilityDatesEditor from '../components/AvailabilityDatesEditor'
 import AchievementsSection from '../components/AchievementsSection'
 import GoalsSection from '../components/GoalsSection'
+import StartingCreditsBanner from '../components/StartingCreditsBanner'
+import ReferralCard from '../components/ReferralCard'
+import MentorBadgeCard from '../components/MentorBadgeCard'
+import AccountDeletion from '../components/AccountDeletion'
 
 type ProfileRow = {
   full_name: string
@@ -1141,6 +1145,18 @@ function Profile() {
           ))}
         </section>
 
+        {/* 3.1 BÖYÜMƏ BLOKLARI (Growth):
+            - 3 başlanğıc kredit banneri (yeni hesabda görünür)
+            - Mentor nişanı (dərs keçənlərdə)
+            - Referal kartı (dost dəvəti — +1 kredit) */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <StartingCreditsBanner />
+          <ReferralCard />
+          <div className="md:col-span-2">
+            <MentorBadgeCard />
+          </div>
+        </div>
+
         {/* 4. BACARIQLARIM */}
         <section className="rounded-3xl border border-[#F1ECFF] bg-white p-6 shadow-sm">
           <h2 className="mb-5 text-xl font-bold">
@@ -1497,6 +1513,9 @@ function Profile() {
 
         {/* 8. TƏLİM MƏQSƏDLƏRİ (İnkişaf Planı — Feature 2) */}
         <GoalsSection />
+
+        {/* 9. HESAB SİLMƏ (Faza 14.7) — təhlükə zonası, iki addımlı təsdiq */}
+        <AccountDeletion />
 
         {/* EDIT PROFILE MODAL */}
         {profileModal && (
