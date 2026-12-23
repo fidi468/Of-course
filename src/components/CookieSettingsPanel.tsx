@@ -2,7 +2,7 @@
  * CookieSettingsPanel — kateqoriya seçimləri paneli (banner-də açılan və
  * ayrıca /cookie-settings səhifəsində istifadə olunur).
  *
- * Essential cookies DEAKTİV EDİLƏ BİLƏMZ (çəkilmiş kilid) — sessiya,
+ * Essential cookies DEAKTİV EDİLƏ BİLMƏZ (çəkilmiş kilid) — sessiya,
  * təhlükəsizlik və razılıq qeydinin özü bu kateqoriyadadır.
  * Qəbul və imtina seçimləri eyni dərəcədə aydındır: hər iki düymə eyni
  * görünüşə malikdir, "Yalnız zərurilər" rədd etmək deməkdir.
@@ -66,40 +66,40 @@ export default function CookieSettingsPanel({ onDecided, showCurrentState = fals
     <div
       className={
         compact
-          ? 'rounded-xl border border-[#ead0f6] bg-[#faf4fd] p-4 dark:border-[#3d2f66] dark:bg-[#2a2048]'
-          : 'rounded-2xl border border-[#ead0f6] bg-[#faf4fd] p-5 dark:border-[#3d2f66] dark:bg-[#2a2048] sm:p-6'
+          ? 'rounded-xl border-2 border-[var(--border)] bg-[var(--bg-soft)] p-3.5'
+          : 'rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-soft)] p-5 sm:p-6'
       }
       role="group"
       aria-label={t('cookies.settingsTitle')}
     >
-      <p className="text-sm font-bold text-[#24105c] dark:text-[#ece5fb]">
+      <p className="text-sm font-bold text-[var(--text-primary)]">
         {t('cookies.settingsTitle')}
       </p>
 
-      <div className="mt-4 space-y-2.5">
+      <div className={compact ? 'mt-3 grid gap-2 sm:grid-cols-3' : 'mt-4 space-y-2.5'}>
         {rows.map(row => (
           <label
             key={row.key}
-            className={`flex cursor-${row.locked ? 'not-allowed' : 'pointer'} items-start gap-3 rounded-xl border border-[#f0e2fa] bg-white px-3.5 py-3 dark:border-[#3d2f66] dark:bg-[#221840]`}
+            className={`flex ${row.locked ? 'cursor-not-allowed' : 'cursor-pointer'} items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2.5`}
           >
             <input
               type="checkbox"
               checked={row.checked}
               disabled={row.locked}
               onChange={row.onChange}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-[#9225d8]"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--primary)]"
               aria-label={t(`cookies.categories.${row.key}`)}
             />
             <span className="min-w-0">
-              <span className="block text-xs font-semibold text-[#24105c] dark:text-[#ece5fb]">
+              <span className="block text-xs font-semibold text-[var(--text-primary)]">
                 {t(`cookies.categories.${row.key}`)}
                 {row.locked && (
-                  <span className="ml-1.5 rounded-full bg-[#f4e1fb] px-1.5 py-0.5 text-[9px] font-bold text-[#8b20d5] dark:bg-[#3b2b63] dark:text-[#d3aefc]">
+                  <span className="ml-1.5 rounded-full bg-[var(--bg-soft)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--primary)]">
                     {t('cookies.alwaysOn')}
                   </span>
                 )}
               </span>
-              <span className="mt-0.5 block text-[11px] leading-4 text-[#8065a8] dark:text-[#a795cd]">
+              <span className="mt-0.5 block text-[11px] leading-4 text-[var(--text-secondary)]">
                 {t(`cookies.categoriesDesc.${row.key}`)}
               </span>
             </span>
@@ -107,28 +107,37 @@ export default function CookieSettingsPanel({ onDecided, showCurrentState = fals
         ))}
       </div>
 
-      <div className="mt-5 space-y-2.5">
+      <div className={compact ? 'mt-3 flex flex-col gap-2 sm:flex-row' : 'mt-5 space-y-2.5'}>
         <button
+          type="button"
           onClick={() => save(true)}
-          className="w-full rounded-xl bg-[#9225d8] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#781bc0]"
+          className="of-btn of-btn-primary flex-1 px-4 py-2.5 text-xs sm:text-sm font-bold"
         >
           {t('cookies.acceptAll')}
         </button>
         <button
-          onClick={() => decide({ functional, analytics })}
-          className="w-full rounded-xl border-2 border-[#d8b4f0] bg-white px-4 py-3 text-sm font-semibold text-[#9225d8] transition hover:bg-[#faf4fd] dark:border-[#4d3d78] dark:bg-[#221840] dark:text-[#d3aefc] dark:hover:bg-[#2a2048]"
+          type="button"
+          onClick={() => {
+            decide({ functional, analytics })
+            onDecided?.()
+          }}
+          className="of-btn of-btn-outline-primary flex-1 px-4 py-2.5 text-xs sm:text-sm font-semibold"
         >
           {t('cookies.saveChoices')}
         </button>
         <button
-          onClick={() => decide({ functional: false, analytics: false })}
-          className="w-full rounded-xl border border-[#ead0f6] bg-white px-4 py-3 text-sm font-semibold text-[#4a3a6b] transition hover:bg-[#faf4fd] dark:border-[#3d2f66] dark:bg-[#221840] dark:text-[#c4b5e4] dark:hover:bg-[#2a2048]"
+          type="button"
+          onClick={() => {
+            decide({ functional: false, analytics: false })
+            onDecided?.()
+          }}
+          className="flex-1 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-card)] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-soft)]"
         >
           {t('cookies.essentialOnly')}
         </button>
       </div>
 
-      <p className="mt-4 text-[10px] leading-4 text-[#a18bb8]">
+      <p className="mt-3 text-[10px] leading-4 text-[var(--text-secondary)]">
         {t('cookies.versionNote', { version: CONSENT_VERSION })}
         {record && (
           <>

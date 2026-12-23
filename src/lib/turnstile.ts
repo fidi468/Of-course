@@ -4,10 +4,10 @@
  * Əsas yol: Supabase Edge Function `verify-turnstile`
  *   - secret key YALNIZ edge function-dadır (Deno.env)
  *   - frontend bundle-a heç vaxt düşmür
- * Fallback: DB-dəki `verify_turnstile` RPC (08/13 — pg_net yolu),
- *   48_auth_hardening.sql ilə anon-a açılıb.
+ * Fallback: DB-dəki `verify_turnstile` RPC,
+ *   50_auth_hardening.sql ilə anon-a açılıb.
  *
- * Qayıdış: true (etibarlı) | false (geçersiz / xəta).
+ * Qayıdış: true (etibarlı) | false (etibarsız / rədd edildi).
  */
 
 import { supabase } from './supabaseClient'
@@ -25,25 +25,44 @@ export async function verifyTurnstileToken(token: string): Promise<boolean> {
       return data.success
     }
 
-    // Function yoxdursa (deploy olunmayıb) → RPC fallback-ə keç
-    const notDeployed =
-      error?.message?.includes('not found') ||
-      error?.message?.includes('Function not found')
-    if (!notDeployed) {
-      console.error('verify-turnstile error:', error?.message ?? error)
-      return false
+    if (error) {
+      // @supabase/supabase-js FunctionsHttpError mesajı həmişə ümumidir
+      // ("Edge Function returned a non-2xx status code"), real HTTP kodu isə
+      // error.context (Response) içindədir:
+      //   404 = funksiya deploy olunmayıb
+      //   503 = TURNSTILE_SECRET_KEY hələ təyin edilməyib (server_not_configured)
+      const ctx = (error as { context?: Response; name?: string }).context
+      const status = typeof ctx?.status === 'number' ? ctx.status : undefined
+      const errName = (error as { name?: string }).name ?? ''
+      const msg = error.message ?? ''
+
+      const shouldFallback =
+        status === 404 ||
+        status === 503 ||
+        errName === 'FunctionsFetchError' ||
+        errName === 'FunctionsRelayError' ||
+        msg.includes('not found') ||
+        msg.includes('Function not found') ||
+        msg.includes('Failed to send a request')
+
+      if (!shouldFallback) {
+        console.error('verify-turnstile error:', status ?? msg)
+        return false
+      }
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
-    const notDeployed =
-      message.includes('not found') || message.includes('Failed to fetch')
-    if (!notDeployed) {
+    const shouldFallback =
+      message.includes('not found') ||
+      message.includes('Failed to fetch') ||
+      message.includes('Failed to send a request')
+    if (!shouldFallback) {
       console.error('verify-turnstile exception:', message)
       return false
     }
   }
 
-  // 2) Fallback — DB RPC (pg_net). Yalnız edge function deploy olunmayıbsa.
+  // 2) Fallback — DB RPC. Edge function deploy olunmayıbsa və ya secret yoxdursa.
   try {
     const { data, error } = await supabase.rpc('verify_turnstile', {
       p_token: token,

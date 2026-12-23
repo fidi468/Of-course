@@ -70,11 +70,11 @@ export default function Contact() {
       return false
     }
     if (message.trim().length < 10) {
-      setError(t('contact.errorLength'))
+      setError(t('contact.errorMessage'))
       return false
     }
     if (message.trim().length > 500) {
-      setError(t('contact.errorMessage'))
+      setError(t('contact.errorLength'))
       return false
     }
     return true

@@ -426,12 +426,11 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
     )
   }, [onboarding, user, tipsEnabled, autoCompleted])
 
-  // Admin cavabları — hazır suallar siyahısında dilə uyğun göstərilir.
-  // Seçilmiş dildə element yoxdursa hamısı göstərilir (boş siyahıdan yaxşı).
+  // Admin cavabları — yalnız seçilmiş dilə uyğun olanlar göstərilir
+  // (əks halda EN/RU/TR rejiminə AZ sual çipləri sızır; QUICK_CHIPS hər dildə var).
   const dbFaqItems = useMemo(() => {
     const lang = i18n.resolvedLanguage?.split('-')[0] || 'az'
-    const inLang = dynamicFaq.filter(f => f.lang === lang)
-    return inLang.length > 0 ? inLang : dynamicFaq
+    return dynamicFaq.filter(f => f.lang === lang)
   }, [dynamicFaq, i18n.resolvedLanguage])
 
   function completeStep(step: string) {
@@ -526,7 +525,7 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
 
     let best = 0
     let bestItem: DynamicFaqItem | null = null
-    for (const item of dynamicFaq) {
+    for (const item of dbFaqItems) {
       const score = matchScore(text, item.question)
       if (score > best) {
         best = score

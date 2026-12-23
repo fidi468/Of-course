@@ -351,6 +351,7 @@ function Register() {
                     onChange={setConfirmPassword}
                     placeholder={t('register.confirmPlaceholder')}
                     required
+                    minLength={6}
                     autoComplete="new-password"
                     ariaLabel={t('register.confirmPassword')}
                   />
@@ -521,13 +522,13 @@ function Register() {
 
               <p className="text-center text-sm mt-9 text-[var(--text-secondary)]">
                 {t('register.wrongEmail')}{' '}
-                <Link
-                  to="/register"
+                <button
+                  type="button"
                   onClick={() => setStep('form')}
                   className="text-[var(--primary)] font-semibold hover:underline"
                 >
                   {t('register.codeBackToForm')}
-                </Link>
+                </button>
               </p>
             </>
           )}

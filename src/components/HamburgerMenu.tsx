@@ -38,6 +38,8 @@ export default function HamburgerMenu() {
   useEffect(() => {
     if (!open) return
 
+    const triggerBtn = buttonRef.current
+
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') setOpen(false)
     }
@@ -49,7 +51,7 @@ export default function HamburgerMenu() {
     return () => {
       document.body.style.overflow = prev
       document.removeEventListener('keydown', onKey)
-      if (buttonRef.current) buttonRef.current.focus()
+      triggerBtn?.focus()
     }
   }, [open])
 
@@ -111,10 +113,16 @@ export default function HamburgerMenu() {
       </button>
 
       {open && (
-        <div
-          id="mobile-hamburger-panel"
-          className="fixed inset-x-0 top-[72px] z-[65] mx-4 overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)]"
-        >
+        <>
+          <div
+            className="fixed inset-0 top-[72px] z-[60] bg-black/25"
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            id="mobile-hamburger-panel"
+            className="fixed inset-x-0 top-[72px] z-[65] mx-4 max-h-[calc(100vh-88px)] overflow-y-auto rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-modal)]"
+          >
           <nav aria-label={t('nav.mainMenu')} className="flex flex-col p-2">
             {links.map(item => {
               const active = location.pathname === item.to
@@ -151,8 +159,9 @@ export default function HamburgerMenu() {
                 </Link>
               </>
             )}
-          </nav>
-        </div>
+            </nav>
+          </div>
+        </>
       )}
     </div>
   )

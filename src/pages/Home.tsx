@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
 import ReviewsSection from '../components/ReviewsSection'
 import Seo from '../components/Seo'
-import { slugifySkill } from '../lib/skillI18n'
+import { skillCategory, skillName, slugifySkill } from '../lib/skillI18n'
 
 function BookIcon() {
   return (
@@ -154,10 +154,10 @@ function PopularSkillsSection() {
               }}
               className="of-chip of-chip-info w-fit cursor-pointer text-[11px] transition hover:brightness-110"
             >
-              {skill.category}
+              {skillCategory(skill.category, t)}
             </span>
             <h3 className="mt-3 text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--primary)]">
-              {skill.name}
+              {skillName(skill.name, t)}
             </h3>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
               {t('home.popularTeacherPrefix')}: {skill.teacher_name ?? '—'}

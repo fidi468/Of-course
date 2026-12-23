@@ -49,7 +49,7 @@ export default function ReviewsSection() {
         .neq('comment', '')
         .order('is_featured', { ascending: false })
         .order('created_at', { ascending: false })
-        .limit(3)
+        .limit(12)
 
       const { data: statsData } = await supabase.rpc('get_feedback_stats')
 
@@ -66,8 +66,8 @@ export default function ReviewsSection() {
     }
   }, [])
 
-  // İkinci qoruma: boş/qısa mətnli satırlar yine de göstərilmir (Faza 9)
-  const visible = rows.filter(r => (r.comment ?? '').trim().length >= 15)
+  // İkinci qoruma: boş/qısa mətnli satırlar göstərilmir, ən yaxşı 3 kart seçilir (Faza 9)
+  const visible = rows.filter(r => (r.comment ?? '').trim().length >= 15).slice(0, 3)
 
   if (visible.length === 0) return null
 

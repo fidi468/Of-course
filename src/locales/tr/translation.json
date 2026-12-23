@@ -136,7 +136,7 @@
     "submit": "Kayıt ol",
     "subtitle": "Kayıt ol ve 3 saat başlangıç kredisi kazan.",
     "success": "Kayıt isteğin gönderildi! E-postanı kontrol et.",
-    "termsAccepted": "kabul ediyorum ve 13 yaşından büyük olduğumu onaylıyorum.",
+    "termsAccepted": "ve 13 yaşından büyük olduğumu onaylıyorum.",
     "termsCheckbox": "Kayıt olarak <t>Kullanım Şartları</t>nı, <p>Gizlilik Politikası</p>nı ve <c>Topluluk Kuralları</c>nı kabul ediyorum",
     "termsRequired": "Kaydı tamamlamak için Kullanım Koşulları ve Gizlilik Politikasını kabul etmelisin.",
     "title": "Hesap oluştur",
@@ -479,7 +479,9 @@
     "wishSubtitle": "Farklı alanlardan becerileri keşfet.",
     "wishTitle": "Gençler ne öğrenmek istiyor?",
     "trialOption": "Deneme dersi · 30 dakika · 0.5 kredi",
-    "trialHint": "Tanışmak için 30 dakikalık kısa seans — yarım kredi. Her öğretmene bir deneme dersi gönderebilirsiniz (toplam limit: 2)."
+    "trialHint": "Tanışmak için 30 dakikalık kısa seans — yarım kredi. Her öğretmene bir deneme dersi gönderebilirsiniz (toplam limit: 2).",
+    "trialLimit": "Deneme dersi limitiniz bitti (en fazla 2). Artık normal ders talebi gönderebilirsiniz.",
+    "trialTeacherLimit": "Bu öğretmenle zaten bir deneme dersiniz var — normal ders talebi gönderin."
   },
   "requests": {
     "accept": "Kabul et",
@@ -1021,7 +1023,7 @@
     "privacyUpdated": "Son güncelleme: Aralık 2026",
     "relatedPrivacy": "İlgili belge:",
     "relatedTerms": "İlgili belge:",
-    "reviewDisclaimer": "Bu belge Of Course ekibi tarafından hazırlanan bir taslaktır ve henüz profesyonel hukuki incelemeden geçmemiştir. Bağlayıcı metinler için uzman hukuk danışmanı önerilir.",
+    "reviewDisclaimer": "Bu belge, Of Course platformasının kullanım ve güvenlik kurallarını açıklar; bireysel hukuki danışmanlık niteliği taşımaz.",
     "safetyTitle": "Şikayet ve Güvenlik Politikası",
     "safetyUpdated": "Son güncelleme: 20.12.2026",
     "tagline": "Bilgi paylaş, kredi kazan",
@@ -1509,7 +1511,8 @@
     "title": "Kullanıcı yorumları",
     "toConfirm": "Devam et",
     "totalCount": "{{count}} yorum",
-    "write": "Yorum yaz"
+    "write": "Yorum yaz",
+    "reportDuplicate": "Bu yorumu zaten şikayet ettin."
   },
   "cookie": {
     "acceptAll": "Tümünü kabul et",
@@ -1582,7 +1585,7 @@
       "q10": "Kredi aktarımı nasıl yapılır?",
       "a10": "Kredi, ders başarıyla tamamlandıktan sonra öğrenciden öğretmene yalnızca bir kez ve otomatik olarak aktarılır. Katılımı iki taraf da onaylar; anlaşmazlıkta aktarım duraklatılır ve yönetici karar verir."
     },
-    "nothingFound": "Aramanıza uygun soru bulunamadı. Başındaki kelimelerle deneyin.",
+    "nothingFound": "Aramanıza uygun soru bulunamadı. Farklı anahtar kelimelerle deneyin.",
     "searchPlaceholder": "Soru ara (örn. “kredi”)…",
     "subtitle": "Platformanın işleyişi hakkında en sık sorulan sorular. Arayın veya soruya dokunarak genişletin.",
     "title": "Sorular ve cevaplar"
@@ -1612,14 +1615,14 @@
   "contact": {
     "email": "E-posta adresin",
     "errorEmail": "Geçerli bir e-posta adresi yaz",
-    "errorLength": "Mesaj 2000 karakterden uzun olamaz",
-    "errorMessage": "Mesaj en az 20 karakter olmalı",
+    "errorLength": "Mesaj 500 karakterden uzun olamaz",
+    "errorMessage": "Mesaj en az 10 karakter olmalı",
     "errorName": "Adını yaz (en az 2 karakter)",
     "errorSend": "Gönderilemedi. Birazdan tekrar dene.",
     "formTitle": "Destek formu",
-    "infoNote": "Acil mi? Destek e-postası: {email} (yapılandırılana kadar yalnızca form aktif).",
+    "infoNote": "Acil mi? Destek e-postası: {{email}}",
     "message": "Mesajın",
-    "messagePlaceholder": "Sorunu veya sorununu kısaca anlat…",
+    "messagePlaceholder": "Sorunu veya önerini kısaca anlat…",
     "name": "Adın",
     "send": "Gönder",
     "sending": "Gönderiliyor…",
