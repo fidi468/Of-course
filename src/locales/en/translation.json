@@ -732,7 +732,9 @@
     "insufficientCredits": "Not enough credit balance — top up on the Wallet page",
     "googleAuthNotConfigured": "Google sign-in is not configured yet. Please register with email — you can link a Google account later.",
     "facebookAuth": "Facebook sign-in is currently unavailable. Please continue with email.",
-    "facebookAuthNotConfigured": "Facebook sign-in is not configured yet. Please continue with email."
+    "facebookAuthNotConfigured": "Facebook sign-in is not configured yet. Please continue with email.",
+    "socialAccessDenied": "Social sign-in was cancelled or denied. Please try again or sign in with email.",
+    "socialAuthFailed": "Social sign-in failed. Please try again or sign in with email."
   },
   "liveLesson": {
     "accessDenied": "Access denied",
@@ -1106,6 +1108,8 @@
     "askSend": "Send",
     "askSending": "Sending…",
     "askSent": "Your question was sent to the team! Once answered, it will appear among the ready questions.",
+    "aiError": "Bilo can't reply right now — please try again in a moment.",
+    "aiRateLimited": "Bilo has received a lot of questions this hour. Please write again a bit later.",
     "askTitle": "Ask a question",
     "chat": {
       "greeting": "Hi! I'm Bilo. I'll guide you through Of Course. What would you like to learn?",

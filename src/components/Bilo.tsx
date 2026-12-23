@@ -11,9 +11,9 @@
  * - Başlanğıc dərsliyi kartı: profil → bacarıq → öyrən → sorğu → kredit
  *   (irəliləyiş localStorage-da saxlanılır, təkrar göstərilmir)
  * - Tez sual çipləri: klik → istifadəçi mesajı + hazır cavab
- * - Sərbəst mətn: FAQ açar sözləri ilə tutuşdurma, tutuşmasa aydın cavab
- * - Not: Bilo əvvəlcədən hazırlanmış cavablarla işləyir — AI çatbotu DEYİL
- *   və özünü belə təqdim etmir.
+ * - Sərbəst mətn: FAQ açar sözləri ilə tutuşdurma → tutuşmadısa Bilo AI
+ *   (Gemini, server tərəfli bilo-chat Edge Function) cavablayır; AI
+ *   əlçatmazdırsa sual avtomatik admin pipeline-ına düşür
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -21,6 +21,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
+import { askBiloAI } from '../lib/biloAi'
+import type { BiloAiHistoryMessage } from '../lib/biloAi'
 import CrowAvatar from './CrowAvatar'
 
 /* ---------------- localStorage helpers ---------------- */
@@ -140,7 +142,15 @@ function contextKeyForPath(pathname: string, hasUser: boolean): string {
 
 type ChatMsg =
   | { id: number; role: 'user'; text: string }
-  | { id: number; role: 'bilo'; text: string; faq?: FaqItem; retryText?: string }
+  | {
+      id: number
+      role: 'bilo'
+      text: string
+      faq?: FaqItem
+      retryText?: string
+      /** retry növü — 'ai' = Bilo AI (Gemini), 'admin' = adminə sual göndər */
+      retryKind?: 'admin' | 'ai'
+    }
 
 /**
  * Sual mətnini müqayisə üçün normallaşdırır:
@@ -260,6 +270,9 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
   // Sual pipeline — hazır cavabı olmayan suallar admin panelinə göndərilir
   const [askSending, setAskSending] = useState(false)
   const [dynamicFaq, setDynamicFaq] = useState<DynamicFaqItem[]>([])
+
+  // AI cavabı — Bilo çatbotu (Gemini, server tərəfli bilo-chat Edge Function)
+  const [aiPending, setAiPending] = useState(false)
 
   // Salam qabarcığı — ilk ziyarətdə Bilo özü salamlayır (bir dəfə).
   // Yuxarı prioritetli pəncərə açıq olanda gizlədilir (UX #2)
@@ -625,35 +638,120 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
     }
   }
 
-  async function handleRetryQuestion(text: string, msgId: number) {
-    if (askSending) return
+  /**
+   * Bilo AI cavabı — sərbəst suallara Gemini (server tərəfli) cavab verir.
+   * Həm istifadəçi, həm qonaq üçün işləyir (limitlər funksiyada: user
+   * 20/saat + 60/gün, qonaq 5/saat + 15/gün IP hash ilə).
+   *
+   * Xəta halları:
+   *   - not_configured → köhnə admin pipeline-ına düşür (AI qoşulmayıbsa sual itmir)
+   *   - rate_limited / busy / error → lokalizə mesaj + "Yenidən göndər" düyməsi
+   */
+  async function askAi(text: string, retryMsgId?: number) {
+    setAiPending(true)
+
+    const lang = i18n.resolvedLanguage?.split('-')[0] || 'az'
+    const history: BiloAiHistoryMessage[] = messages.slice(-6).map(m => ({
+      role: m.role === 'user' ? ('user' as const) : ('model' as const),
+      text: m.text,
+    }))
+
+    const result = await askBiloAI({ question: text, lang, history, page: location.pathname })
+    setAiPending(false)
+
+    if (result.ok) {
+      const answer = result.text
+      if (retryMsgId !== undefined) {
+        setMessages(prev =>
+          prev.map(m =>
+            m.role === 'bilo' && m.id === retryMsgId
+              ? { ...m, text: answer, retryText: undefined, retryKind: undefined }
+              : m
+          )
+        )
+      } else {
+        pushBiloMessage(answer)
+      }
+      return
+    }
+
+    // AI konfiqurasiya edilməyib — köhnə admin pipeline-ına deqradasiya
+    if (result.reason === 'not_configured') {
+      if (retryMsgId !== undefined) {
+        setMessages(prev =>
+          prev.map(m =>
+            m.role === 'bilo' && m.id === retryMsgId
+              ? { ...m, text: t('bilo.chat.typing'), retryText: undefined, retryKind: undefined }
+              : m
+          )
+        )
+        await sendQuestionToAdmin(text, retryMsgId)
+      } else {
+        await sendQuestionToAdmin(text)
+      }
+      return
+    }
+
+    const errKey =
+      result.reason === 'rate_limited' ? 'bilo.aiRateLimited' : 'bilo.aiError'
+
+    if (retryMsgId !== undefined) {
+      setMessages(prev =>
+        prev.map(m =>
+          m.role === 'bilo' && m.id === retryMsgId
+            ? { ...m, text: t(errKey), retryText: text, retryKind: 'ai' }
+            : m
+        )
+      )
+    } else {
+      pushBiloMessage(t(errKey))
+      setMessages(prev => {
+        const copy = [...prev]
+        const last = copy[copy.length - 1]
+        if (last && last.role === 'bilo') {
+          copy[copy.length - 1] = { ...last, retryText: text, retryKind: 'ai' }
+        }
+        return copy
+      })
+    }
+  }
+
+  async function handleRetryQuestion(text: string, msgId: number, kind: 'admin' | 'ai' = 'admin') {
+    if (askSending || aiPending) return
     // Xəta mesajı "yazır..." vəziyyətinə keçir
     setMessages(prev =>
       prev.map(m =>
-        m.role === 'bilo' && m.id === msgId ? { ...m, text: t('bilo.chat.typing'), retryText: undefined } : m
+        m.role === 'bilo' && m.id === msgId
+          ? { ...m, text: t('bilo.chat.typing'), retryText: undefined, retryKind: undefined }
+          : m
       )
     )
-    await sendQuestionToAdmin(text, msgId)
+    if (kind === 'ai') {
+      await askAi(text, msgId)
+    } else {
+      await sendQuestionToAdmin(text, msgId)
+    }
   }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     const text = draft.trim()
-    if (!text || askSending) return
+    if (!text || askSending || aiPending) return
 
     setDraft('')
     pushUserMessage(text)
 
-    // Hazır suallardan biridir — Bilo dərhal cavablayır, adminə göndərilmir
+    // Hazır suallardan biridir — Bilo dərhal cavablayır (kvota qənaəti üçün
+    // FAQ tutuşması AI-dan ƏVVƏL yoxlanılır)
     const prepared = findPreparedAnswer(text)
     if (prepared) {
       pushBiloMessage(prepared.answer, prepared.faq)
       return
     }
 
-    // Yeni sual — admin panelinə göndərilir (qonaq da yaza bilər).
-    // Admin cavablandırdıqdan sonra sual hazır suallar siyahısına düşür.
-    await sendQuestionToAdmin(text)
+    // Sərbəst sual — Bilo AI (Gemini) cavablayır. AI əlçatmazdırsa sual
+    // avtomatik admin pipeline-ına düşür (not_configured yolu).
+    await askAi(text)
   }
 
   /* ---------------- Render ---------------- */
@@ -892,8 +990,10 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
                     <div className="mt-2">
                       <button
                         type="button"
-                        onClick={() => void handleRetryQuestion(msg.retryText!, msg.id)}
-                        disabled={askSending}
+                        onClick={() =>
+                          void handleRetryQuestion(msg.retryText!, msg.id, msg.retryKind ?? 'admin')
+                        }
+                        disabled={askSending || aiPending}
                         className="rounded-full border-2 border-[var(--primary)] px-3 py-1.5 text-[13px] font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-card)] disabled:opacity-60"
                       >
                         ↻ {t('bilo.chat.retry')}
@@ -904,9 +1004,9 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
               )
             )}
 
-            {/* Bug 1 — loading vəziyyəti: sual adminə göndərilərkən
-                "yazır..." qabarcığı göstərilir (axın görünür, susmur) */}
-            {askSending && (
+            {/* Loading vəziyyəti — AI cavabı gözlənilərkən və sual adminə
+                göndərilərkən "yazır..." qabarcığı göstərilir (axın görünür, susmur) */}
+            {(askSending || aiPending) && (
               <div
                 role="status"
                 aria-live="polite"
@@ -959,7 +1059,7 @@ export default function Bilo({ suppressTeaser = false, suppressFab = false }: Bi
             />
             <button
               type="submit"
-              disabled={!draft.trim() || askSending}
+              disabled={!draft.trim() || askSending || aiPending}
               aria-label={t('bilo.chat.send')}
               className="of-btn of-btn-primary h-12 w-12 shrink-0"
             >

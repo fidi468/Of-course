@@ -732,7 +732,9 @@
     "insufficientCredits": "Kredit balansı çatmır — Wallet səhifəsindən balansınızı artırın",
     "googleAuthNotConfigured": "Google girişi hələ konfiqurasiya edilməyib. E-poçtla qeydiyyatdan keçin — hesabınızı sonra Google hesabına bağlaya bilərsiniz.",
     "facebookAuth": "Facebook ilə giriş hazırda əlçatmazdır. E-poçtla davam edin.",
-    "facebookAuthNotConfigured": "Facebook girişi hələ konfiqurasiya edilməyib. E-poçtla davam edin."
+    "facebookAuthNotConfigured": "Facebook girişi hələ konfiqurasiya edilməyib. E-poçtla davam edin.",
+    "socialAccessDenied": "Sosial giriş ləğv edildi və ya icazə verilmədi. Yenidən cəhd et və ya e-poçt ilə daxil ol.",
+    "socialAuthFailed": "Sosial giriş uğursuz oldu. Yenidən cəhd et və ya e-poçt ilə daxil ol."
   },
   "liveLesson": {
     "accessDenied": "İcazə yoxdur",
@@ -1106,6 +1108,8 @@
     "askSend": "Göndər",
     "askSending": "Göndərilir…",
     "askSent": "Sualın komandaya göndərildi! Cavablandıqdan sonra hazır suallar arasında görünəcək.",
+    "aiError": "Bilo hal-hazırda cavab verə bilmir — bir azdan yenidən cəhd et.",
+    "aiRateLimited": "Bilo bu saatda çox sual aldı. Bir azdan yenidən yaz — cavabsız qalmayacaqsan.",
     "askTitle": "Sual ver",
     "chat": {
       "greeting": "Salam! Mən Bilo. Of Course-da sənə yol göstərəcəyəm. Nə öyrənmək istəyirsən?",

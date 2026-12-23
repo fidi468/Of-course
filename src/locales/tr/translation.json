@@ -732,7 +732,9 @@
     "insufficientCredits": "Kredi bakiyesi yetmiyor — Wallet sayfasından bakiyenizi artırın",
     "googleAuthNotConfigured": "Google ile giriş henüz yapılandırılmamış. E-posta ile kaydolun — Google hesabını daha sonra bağlayabilirsiniz.",
     "facebookAuth": "Facebook ile giriş şu anda kullanılamıyor. Lütfen e-posta ile devam edin.",
-    "facebookAuthNotConfigured": "Facebook girişi henüz yapılandırılmadı. Lütfen e-posta ile devam edin."
+    "facebookAuthNotConfigured": "Facebook girişi henüz yapılandırılmadı. Lütfen e-posta ile devam edin.",
+    "socialAccessDenied": "Sosyal giriş iptal edildi veya izin verilmedi. Tekrar dene ya da e-posta ile gir.",
+    "socialAuthFailed": "Sosyal giriş başarısız oldu. Tekrar dene ya da e-posta ile gir."
   },
   "liveLesson": {
     "accessDenied": "Erişim reddedildi",
@@ -1106,6 +1108,8 @@
     "askSend": "Gönder",
     "askSending": "Gönderiliyor…",
     "askSent": "Sorun ekibe gönderildi! Cevaplandığında hazır sorular arasında görünecek.",
+    "aiError": "Bilo şu anda yanıt veremiyor — birazdan tekrar dene.",
+    "aiRateLimited": "Bilo bu saatte çok soru aldı. Birazdan tekrar yaz.",
     "askTitle": "Soru sor",
     "chat": {
       "greeting": "Merhaba! Ben Bilo. Of Course'da sana yol göstereceğim. Ne öğrenmek istersin?",

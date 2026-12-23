@@ -28,3 +28,6 @@ dist-ssr
 !.env.example
 # Smoke test build çıxışı
 dist-smoke/
+
+# Supabase CLI link metadata (lokal)
+supabase/.temp/

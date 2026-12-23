@@ -7,6 +7,7 @@ import { authErrorKey } from '../lib/authErrors'
 import { logEvent } from '../lib/analytics'
 import { verifyTurnstileToken } from '../lib/turnstile'
 import { signInWithGoogle, signInWithFacebook } from '../lib/socialAuth'
+import { consumeOAuthUrlError } from '../lib/oauthErrorCapture'
 import {
   precheckDisplayName,
   nameRejectedMessage,
@@ -42,7 +43,7 @@ function FacebookIcon() {
 }
 
 function Register() {
-  const { signUp } = useAuth()
+  const { signUp, user } = useAuth()
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -84,6 +85,16 @@ function Register() {
   const [codeError, setCodeError] = useState('')
   const [codeMessage, setCodeMessage] = useState('')
   const [cooldown, setCooldown] = useState(0)
+
+  // OAuth callback xətası — URL parametrləri SİNXRON oxunur (supabase-js
+  // onları səssizcə silir; lazy initializer race-i udur)
+  const [oauthError] = useState(() => consumeOAuthUrlError())
+
+  // OAuth callback / kod təsdiqi — session yarandığı DƏRHAL qayıdış ünvanına
+  // yönləndir (əvvəl istifadəçi /register-də formada "yalnız" qalırdı)
+  useEffect(() => {
+    if (user) navigate(returnTo, { replace: true })
+  }, [user, navigate, returnTo])
 
   // Geri sayım — yenidən göndərmə düyməsi üçün
   useEffect(() => {
@@ -475,6 +486,17 @@ function Register() {
               {error && (
                 <p role="alert" className="text-[var(--danger-text)] mt-4 text-sm">
                   {error}
+                </p>
+              )}
+
+              {/* OAuth callback xətası — səssizcə itmirdi, indi göstərilir */}
+              {!error && oauthError && (
+                <p role="alert" className="text-[var(--danger-text)] mt-4 text-sm">
+                  {t(
+                    oauthError.error === 'access_denied'
+                      ? 'errors.socialAccessDenied'
+                      : 'errors.socialAuthFailed'
+                  )}
                 </p>
               )}
 

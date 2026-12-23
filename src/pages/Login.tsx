@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { authErrorKey } from '../lib/authErrors'
 import { verifyTurnstileToken } from '../lib/turnstile'
 import { signInWithGoogle, signInWithFacebook } from '../lib/socialAuth'
+import { consumeOAuthUrlError } from '../lib/oauthErrorCapture'
 import Turnstile from '../components/Turnstile'
 import PasswordInput from '../components/PasswordInput'
 import Seo from '../components/Seo'
@@ -51,7 +52,7 @@ function setFailedAttempts(n: number) {
 }
 
 function Login() {
-  const { signIn } = useAuth()
+  const { signIn, user } = useAuth()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -64,6 +65,18 @@ function Login() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  // OAuth callback xətası — URL parametrləri SİNXRON oxunur. supabase-js
+  // (?error=...) parametrlərini konsole-yə yazıb səssizcə silir — buradakı
+  // lazy initializer race-i udur və xəta istifadəçiyə lokalizə edilərək göstərilir
+  const [oauthError] = useState(() => consumeOAuthUrlError())
+
+  // OAuth callback — session yarandığı DƏRHAL qayıdış ünvanına yönləndir.
+  // Əvvəl: PKCE dəyişimi uğurla bitirdikdən sonra istifadəçi /login-də
+  // formada "yalnız" qalırdı → "sosial giriş işləmir" kimi görünürdü.
+  useEffect(() => {
+    if (user) navigate(returnTo, { replace: true })
+  }, [user, navigate, returnTo])
 
   // Brute-force qoruması: 3+ uğursuz cəhd → CAPTCHA məcburidir
   const [fails, setFails] = useState(getFailedAttempts())
@@ -315,6 +328,18 @@ function Login() {
           {error && (
             <p role="alert" className="text-[var(--danger-text)] mt-4 text-sm">
               {error}
+            </p>
+          )}
+
+          {/* OAuth callback xətası (access_denied / server_error və s.) —
+              səssizcə itmirdi, indi aydın lokalizə mesajla göstərilir */}
+          {!error && oauthError && (
+            <p role="alert" className="text-[var(--danger-text)] mt-4 text-sm">
+              {t(
+                oauthError.error === 'access_denied'
+                  ? 'errors.socialAccessDenied'
+                  : 'errors.socialAuthFailed'
+              )}
             </p>
           )}
 
