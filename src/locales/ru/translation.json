@@ -82,7 +82,11 @@
     "titleAfter": "!",
     "titleBefore": "Тратьте на обучение не деньги, а",
     "titleHighlight": "время",
-    "tourCta": "Узнайте, как работает платформа, за 30 секунд"
+    "tourCta": "Узнайте, как работает платформа, за 30 секунд",
+    "socialTitle": "Оставайтесь на связи!",
+    "socialSubtitle": "Присоединяйтесь к обмену знаниями и в социальных сетях!",
+    "socialFollow": "Подписаться",
+    "socialAria": "Подпишитесь на наш аккаунт в {{platform}} — откроется в новом окне"
   },
   "login": {
     "captchaEscalated": "Слишком много неудачных попыток — требуется проверка безопасности.",
@@ -726,7 +730,9 @@
     "trialDuration": "Пробный урок длится только 30 минут (0.5 кредита)",
     "cancelAfterStart": "Начатый сеанс нельзя отменить — заблокированные кредиты будут решены через подтверждение посещения",
     "insufficientCredits": "Недостаточно кредитов — пополните баланс на странице Wallet",
-    "googleAuthNotConfigured": "Вход через Google ещё не настроен. Зарегистрируйтесь по электронной почте — аккаунт Google можно привязать позже."
+    "googleAuthNotConfigured": "Вход через Google ещё не настроен. Зарегистрируйтесь по электронной почте — аккаунт Google можно привязать позже.",
+    "facebookAuth": "Вход через Facebook сейчас недоступен. Пожалуйста, продолжите по электронной почте.",
+    "facebookAuthNotConfigured": "Вход через Facebook ещё не настроен. Пожалуйста, продолжите по электронной почте."
   },
   "liveLesson": {
     "accessDenied": "Доступ запрещён",
@@ -1657,6 +1663,12 @@
   "auth": {
     "googleContinue": "Продолжить с Google",
     "hidePassword": "Скрыть пароль",
-    "showPassword": "Показать пароль"
+    "showPassword": "Показать пароль",
+    "facebookContinue": "Продолжить с Facebook"
+  },
+  "footer": {
+    "followInstagram": "Мы в Instagram",
+    "followTiktok": "Мы в TikTok",
+    "followFacebook": "Мы в Facebook"
   }
 }

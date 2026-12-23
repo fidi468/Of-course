@@ -8,6 +8,9 @@ import Seo from '../components/Seo'
 import { Skeleton } from '../components/Skeleton'
 import { cachedFetch } from '../lib/queryCache'
 import { skillCategory, skillName, slugifySkill } from '../lib/skillI18n'
+import { SOCIAL_ACCOUNTS, SOCIAL_LINK_REL } from '../config/social'
+import type { SocialPlatform } from '../config/social'
+import { SOCIAL_ICONS } from '../components/SocialIcons'
 
 function BookIcon() {
   return (
@@ -257,6 +260,100 @@ function HomeFaqSection() {
   )
 }
 
+/**
+ * "Let's Connect!" — rəsmi sosial hesablar bölməsi.
+ *
+ * Məlumat TƏK mənbədən gəlir (config/social.ts) — URL-lər burada
+ * təkrarlanmır. Kartlar bütün səthi linkdir (yeni pərdə, təhlükəsiz rel).
+ * Palitra: yumşaq çəhrayı (Instagram), lavanda (TikTok), bənövşəyi
+ * (Facebook) + ağ/kart fonu. Hover animasiyası transform əsaslıdır
+ * (GPU dostu) və saytın mövcud kart konvensiyasına uyğundur.
+ */
+function SocialConnectSection() {
+  const { t } = useTranslation()
+
+  // Kart aksentləri — soft palitra (çəhrayı / lavanda / bənövşəyi)
+  const accents: Record<
+    SocialPlatform,
+    { chipBg: string; chipText: string; btnBg: string; btnHover: string }
+  > = {
+    instagram: {
+      chipBg: 'bg-pink-100 dark:bg-pink-500/15',
+      chipText: 'text-pink-500 dark:text-pink-400',
+      btnBg: 'bg-pink-500',
+      btnHover: 'hover:bg-pink-600',
+    },
+    tiktok: {
+      chipBg: 'bg-violet-100 dark:bg-violet-500/15',
+      chipText: 'text-violet-600 dark:text-violet-400',
+      btnBg: 'bg-violet-600',
+      btnHover: 'hover:bg-violet-700',
+    },
+    facebook: {
+      chipBg: 'bg-purple-100 dark:bg-purple-500/15',
+      chipText: 'text-purple-600 dark:text-purple-400',
+      btnBg: 'bg-purple-600',
+      btnHover: 'hover:bg-purple-700',
+    },
+  }
+
+  return (
+    <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+      <div className="mb-8 text-center">
+        <div className="mx-auto mb-3 flex max-w-5xl items-center gap-6">
+          <div className="h-px flex-1 bg-[var(--border)]" />
+          <h2 className="text-2xl font-extrabold sm:text-3xl text-[var(--text-primary)]">
+            {t('home.socialTitle')}
+          </h2>
+          <div className="h-px flex-1 bg-[var(--border)]" />
+        </div>
+        <p className="text-base text-[var(--text-secondary)]">
+          {t('home.socialSubtitle')}
+        </p>
+      </div>
+
+      <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
+        {SOCIAL_ACCOUNTS.map(account => {
+          const Icon = SOCIAL_ICONS[account.id]
+          const accent = accents[account.id]
+
+          return (
+            <a
+              key={account.id}
+              href={account.url}
+              target="_blank"
+              rel={SOCIAL_LINK_REL}
+              aria-label={t('home.socialAria', { platform: account.name })}
+              className="group flex flex-col items-center gap-4 rounded-3xl border-2 border-[var(--border)] bg-[var(--bg-card)] p-7 text-center shadow-sm transition hover:-translate-y-1.5 hover:border-[var(--primary)]/40 hover:shadow-lg"
+            >
+              <div
+                className={`flex h-16 w-16 items-center justify-center rounded-2xl ${accent.chipBg} ${accent.chipText} transition-transform duration-200 group-hover:scale-110`}
+              >
+                <Icon className="h-8 w-8" />
+              </div>
+
+              <div>
+                <h3 className="text-lg font-bold text-[var(--text-primary)]">
+                  {account.name}
+                </h3>
+                <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                  {account.handle}
+                </p>
+              </div>
+
+              <span
+                className={`mt-auto inline-flex rounded-full px-6 py-2.5 text-sm font-semibold text-white transition ${accent.btnBg} ${accent.btnHover}`}
+              >
+                {t('home.socialFollow')}
+              </span>
+            </a>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 function Home() {
   const { t } = useTranslation()
 
@@ -396,6 +493,9 @@ function Home() {
 
       {/* KOMPAKT FAQ (Growth) — konsepsiyanı 5 saniyədə anlat */}
       <HomeFaqSection />
+
+      {/* "LET'S CONNECT!" — rəsmi sosial hesablar (Instagram/TikTok/Facebook) */}
+      <SocialConnectSection />
 
       {/* CALL TO ACTION */}
       <section className="mx-auto max-w-7xl px-6 pb-10 pt-2 lg:px-10">

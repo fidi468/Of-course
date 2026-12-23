@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import { authErrorKey } from '../lib/authErrors'
 import { verifyTurnstileToken } from '../lib/turnstile'
-import { signInWithGoogle } from '../lib/googleAuth'
+import { signInWithGoogle, signInWithFacebook } from '../lib/socialAuth'
 import Turnstile from '../components/Turnstile'
 import PasswordInput from '../components/PasswordInput'
 import Seo from '../components/Seo'
@@ -20,6 +20,15 @@ function GoogleIcon() {
       <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
       <path fill="#FBBC05" d="M5.8 14.71c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1L2.18 7.7C1.43 9.24 1 10.94 1 12.61s.43 3.37 1.18 4.91l3.62-2.81z" />
       <path fill="#34A853" d="M12 24c2.87 0 5.35-.95 7.14-2.56l-3.86-3c-1.07.72-2.44 1.16-3.28 1.16-2.9 0-5.37-1.74-6.2-4.61l-3.62 2.81C3.99 21.53 7.7 24 12 24z" />
+    </svg>
+  )
+}
+
+/** Facebook — rəsmi marka rəngi (#1877F2), ağ "f" konturu */
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+      <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
     </svg>
   )
 }
@@ -194,6 +203,18 @@ function Login() {
     }
   }
 
+  async function handleFacebook() {
+    setError('')
+    const result = await signInWithFacebook(returnTo)
+    if (!result.ok) {
+      setError(
+        result.reason === 'notConfigured'
+          ? t('errors.facebookAuthNotConfigured')
+          : t('errors.facebookAuth')
+      )
+    }
+  }
+
   return (
     <div className="min-h-[calc(100vh-80px)] grid grid-cols-1 lg:grid-cols-2">
 
@@ -255,15 +276,29 @@ function Login() {
               {loading ? t('login.loading') : t('login.submit')}
             </button>
 
-            <button
-              type="button"
-              onClick={() => void handleGoogle()}
-              disabled={loading}
-              className="of-btn of-btn-outline-primary w-full h-[56px] gap-3"
-            >
-              <GoogleIcon />
-              {t('auth.googleContinue')}
-            </button>
+            {/* Sosial giriş (Growth) — Google + Facebook, PKCE OAuth.
+                Dar ekranda üst-üstə, sm+ düz sırada. */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => void handleGoogle()}
+                disabled={loading}
+                className="of-btn of-btn-outline-primary w-full h-[56px] gap-2"
+              >
+                <GoogleIcon />
+                {t('auth.googleContinue')}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleFacebook()}
+                disabled={loading}
+                className="of-btn of-btn-outline-primary w-full h-[56px] gap-2"
+              >
+                <FacebookIcon />
+                {t('auth.facebookContinue')}
+              </button>
+            </div>
 
           </form>
 

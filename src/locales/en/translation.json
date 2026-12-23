@@ -82,7 +82,11 @@
     "titleAfter": ", not money, to learn!",
     "titleBefore": "Spend",
     "titleHighlight": "time",
-    "tourCta": "Learn how the platform works in 30 seconds"
+    "tourCta": "Learn how the platform works in 30 seconds",
+    "socialTitle": "Let's Connect!",
+    "socialSubtitle": "Join the knowledge-sharing on social media too!",
+    "socialFollow": "Follow",
+    "socialAria": "Follow our {{platform}} account — opens in a new window"
   },
   "login": {
     "captchaEscalated": "Too many failed attempts — a security check is required.",
@@ -726,7 +730,9 @@
     "trialDuration": "A trial lesson can only be 30 minutes (0.5 credit)",
     "cancelAfterStart": "A session can't be cancelled once started — held credit will be resolved via attendance confirmation",
     "insufficientCredits": "Not enough credit balance — top up on the Wallet page",
-    "googleAuthNotConfigured": "Google sign-in is not configured yet. Please register with email — you can link a Google account later."
+    "googleAuthNotConfigured": "Google sign-in is not configured yet. Please register with email — you can link a Google account later.",
+    "facebookAuth": "Facebook sign-in is currently unavailable. Please continue with email.",
+    "facebookAuthNotConfigured": "Facebook sign-in is not configured yet. Please continue with email."
   },
   "liveLesson": {
     "accessDenied": "Access denied",
@@ -1657,6 +1663,12 @@
   "auth": {
     "googleContinue": "Continue with Google",
     "hidePassword": "Hide password",
-    "showPassword": "Show password"
+    "showPassword": "Show password",
+    "facebookContinue": "Continue with Facebook"
+  },
+  "footer": {
+    "followInstagram": "Follow us on Instagram",
+    "followTiktok": "Follow us on TikTok",
+    "followFacebook": "Follow us on Facebook"
   }
 }

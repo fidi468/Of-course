@@ -82,7 +82,11 @@
     "titleAfter": " harca!",
     "titleBefore": "Öğrenmek için para değil,",
     "titleHighlight": "zaman",
-    "tourCta": "Platformanın nasıl çalıştığını 30 saniyede öğren"
+    "tourCta": "Platformanın nasıl çalıştığını 30 saniyede öğren",
+    "socialTitle": "Bağlantıda kalalım!",
+    "socialSubtitle": "Bilgi paylaşımına sosyal medyada da katıl!",
+    "socialFollow": "Takip et",
+    "socialAria": "{{platform}} hesabımızı takip edin — yeni pencerede açılır"
   },
   "login": {
     "captchaEscalated": "Çok sayıda başarısız deneme — güvenlik doğrulaması gerekiyor.",
@@ -726,7 +730,9 @@
     "trialDuration": "Deneme dersi yalnızca 30 dakika (0.5 kredi) olabilir",
     "cancelAfterStart": "Seans başladıktan sonra iptal edilemez — bloklanan kredi katılım onayıyla çözülecek",
     "insufficientCredits": "Kredi bakiyesi yetmiyor — Wallet sayfasından bakiyenizi artırın",
-    "googleAuthNotConfigured": "Google ile giriş henüz yapılandırılmamış. E-posta ile kaydolun — Google hesabını daha sonra bağlayabilirsiniz."
+    "googleAuthNotConfigured": "Google ile giriş henüz yapılandırılmamış. E-posta ile kaydolun — Google hesabını daha sonra bağlayabilirsiniz.",
+    "facebookAuth": "Facebook ile giriş şu anda kullanılamıyor. Lütfen e-posta ile devam edin.",
+    "facebookAuthNotConfigured": "Facebook girişi henüz yapılandırılmadı. Lütfen e-posta ile devam edin."
   },
   "liveLesson": {
     "accessDenied": "Erişim reddedildi",
@@ -1657,6 +1663,12 @@
   "auth": {
     "googleContinue": "Google ile devam et",
     "hidePassword": "Şifreyi gizle",
-    "showPassword": "Şifreyi göster"
+    "showPassword": "Şifreyi göster",
+    "facebookContinue": "Facebook ile devam et"
+  },
+  "footer": {
+    "followInstagram": "Instagram'da bizi takip edin",
+    "followTiktok": "TikTok'ta bizi takip edin",
+    "followFacebook": "Facebook'ta bizi takip edin"
   }
 }

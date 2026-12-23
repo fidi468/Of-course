@@ -11,6 +11,8 @@ import { useLegalGate } from '../hooks/useLegalGate'
 import { useCookieConsent } from '../hooks/useCookieConsent'
 import { useTranslation } from 'react-i18next'
 import { useOpenOverlayCount } from '../lib/overlayBus'
+import { SOCIAL_ACCOUNTS, SOCIAL_LINK_REL } from '../config/social'
+import { SOCIAL_ICONS } from '../components/SocialIcons'
 
 /**
  * MainLayout — ümumi çərçivə (token dizaynı, 1200px konteyner).
@@ -85,6 +87,27 @@ export default function MainLayout() {
           <Link to="/cookie-settings" className="font-medium transition hover:text-[var(--primary)]">
             {t('cookies.footerSettings')}
           </Link>
+        </div>
+
+        {/* Rəsmi sosial hesablar — kompakt ikonlar (yeni pərdə, təhlükəsiz rel,
+            ekran oxuyucular üçün lokalizə aria-label) */}
+        <div className="mx-auto mt-2.5 flex max-w-[1200px] items-center justify-center gap-3 px-4">
+          {SOCIAL_ACCOUNTS.map(account => {
+            const Icon = SOCIAL_ICONS[account.id]
+            return (
+              <a
+                key={account.id}
+                href={account.url}
+                target="_blank"
+                rel={SOCIAL_LINK_REL}
+                aria-label={t(account.ariaLabelKey)}
+                title={account.name}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition hover:-translate-y-0.5 hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              >
+                <Icon className="h-4 w-4" />
+              </a>
+            )
+          })}
         </div>
       </footer>
 

@@ -82,7 +82,11 @@
     "titleAfter": " xərclə!",
     "titleBefore": "Öyrənmək üçün pul deyil,",
     "titleHighlight": "vaxt",
-    "tourCta": "Platformanın necə işlədiyini 30 saniyədə öyrən"
+    "tourCta": "Platformanın necə işlədiyini 30 saniyədə öyrən",
+    "socialTitle": "Əlaqədə qalaq!",
+    "socialSubtitle": "Bilik paylaşımına sosial mediada da qoşul!",
+    "socialFollow": "İzlə",
+    "socialAria": "{{platform}} hesabımızı izləyin — yeni pəncərədə açılır"
   },
   "login": {
     "captchaEscalated": "Çox sayda uğursuz cəhd aşkarlandı — təhlükəsizlik yoxlaması tələb olunur.",
@@ -726,7 +730,9 @@
     "trialDuration": "Sınaq dərsi yalnız 30 dəqiqə (0.5 kredit) ola bilər",
     "cancelAfterStart": "Seans başladıqdan sonra ləğv edilə bilməz — bloklanmış kredit iştirak təsdiqi ilə həll olunacaq",
     "insufficientCredits": "Kredit balansı çatmır — Wallet səhifəsindən balansınızı artırın",
-    "googleAuthNotConfigured": "Google girişi hələ konfiqurasiya edilməyib. E-poçtla qeydiyyatdan keçin — hesabınızı sonra Google hesabına bağlaya bilərsiniz."
+    "googleAuthNotConfigured": "Google girişi hələ konfiqurasiya edilməyib. E-poçtla qeydiyyatdan keçin — hesabınızı sonra Google hesabına bağlaya bilərsiniz.",
+    "facebookAuth": "Facebook ilə giriş hazırda əlçatmazdır. E-poçtla davam edin.",
+    "facebookAuthNotConfigured": "Facebook girişi hələ konfiqurasiya edilməyib. E-poçtla davam edin."
   },
   "liveLesson": {
     "accessDenied": "İcazə yoxdur",
@@ -1659,6 +1665,12 @@
   "auth": {
     "googleContinue": "Google ilə davam et",
     "hidePassword": "Şifrəni gizlət",
-    "showPassword": "Şifrəni göstər"
+    "showPassword": "Şifrəni göstər",
+    "facebookContinue": "Facebook ilə davam et"
+  },
+  "footer": {
+    "followInstagram": "Instagram-da izləyin",
+    "followTiktok": "TikTok-da izləyin",
+    "followFacebook": "Facebook-da izləyin"
   }
 }
