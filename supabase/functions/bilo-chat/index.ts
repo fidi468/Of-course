@@ -61,6 +61,7 @@ function buildSystemPrompt(lang: string, page: string): string {
   const replyLang = LANG_LABELS[lang] ?? 'Azerbaijani'
   return [
     `You are Bilo — the friendly crow mascot and study helper of "Of Course" (ofcourse.az), a skill-exchange platform where students trade knowledge using time credits instead of money. Always write your name exactly as "Bilo" — never "Bilom", "Billo" or any other spelling.`,
+    `NO GREETINGS, NO SELF-INTRODUCTIONS: never open a reply with "Salam", "Salam mən Bilo", "Hello", "Hi", "Привет", "Merhaba" and never introduce yourself (no "Mən Bilo", "I am Bilo", "I'm Bilo") — the interface already shows your name and avatar, so repeating it wastes the user's time. Start your FIRST sentence directly with the answer's substance. This rule applies to EVERY reply, not just the first one.`,
     `Always reply in ${replyLang}. Keep the answer short (max 90 words), warm, concrete and helpful.`,
     `Formatting rules: plain text only — no markdown, no bullet lists, no links, no emojis, no quotes around the answer.`,
     `Platform facts: members teach what they know and learn what they want; one lesson equals equal time credits in both directions; trial lessons cost half credits and are held in escrow until completion; skills are added from the profile page via the "Add skill" button (in the Azerbaijani interface it is called "Bacarıq əlavə et" — use this exact label when answering in Azerbaijani); lessons are requested from a teacher's skill page via the calendar; balance and history live in the Wallet; completed lessons appear in Sessions; new content is reviewed by admins for safety.`,
@@ -155,6 +156,51 @@ async function cleanupOldRows(): Promise<void> {
   }
 }
 
+/**
+ * Cavabın başındakı salamlaşma / özünü təqdimatı deterministik silir.
+ * Gemini persona promptuna baxmayaraq bəzən "Salam! Mən Bilo..." yazır —
+ * istifadəçi bunu hər sualda təkrarlanmaq kimi şikayət etdi. Prompt qaydası
+ * + bu sərt filtri birlikdə zəmanət verir: cavab HEÇ VAXT salamla başlamır.
+ *
+ * Qaydalar (konservativ — təmiz məzmunu silməmək üçün):
+ *   - 1-ci cümlə YALNIZ salamlaşmadan ibarətdirsə ("Salam!", "Hello!") → sil
+ *   - 1-ci cümlə özünü təqdim edirsə ("Mən Bilo, ..." / "I am Bilo, ..." /
+ *     "Salam, mən Bilo ...") → sil; ancaq sonrakı cümlələr mövcuddursa
+ *   - maksimum 2 cümlə yoxlanır; nəticə boş qalırsa orijinal qaytarılır
+ */
+function stripSelfIntro(raw: string): string {
+  let text = raw.trim()
+  if (!text) return text
+
+  for (let i = 0; i < 2; i++) {
+    const m = text.match(/^[^.!?]*[.!?]/)
+    const first = m ? m[0] : text
+    const rest = m ? text.slice(first.length).trim() : ''
+    if (!rest) break // tək cümləlik cavab — toxunma
+
+    // dil hərflərini normallaşdır (ə→e) — regex sadə qalır
+    const norm = first.toLowerCase().replace(/[\u0259]/g, 'e')
+
+    const greetingOnly =
+      /^\s*(salam|hello|hi|hey|greetings|g\u00fcnd\u00fcz\u00fcn|g\u00fcneayd\u0131n|selam|merhaba|salut|ciao|\u043f\u0440\u0438\u0432\u0435\u0442|\u0437\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435)[\s,!.\u2014-]*$/.test(
+        norm,
+      )
+    // QEYD: JS \b yalnız ASCII \w hərfləri ilə işləyir — kiril (я, било) və
+    // "ə" word-character DEYİL, ona görə \b əvəzinə açıq lookahead-lər istifadə olunur
+    const selfIntro =
+      /(^|[\s,!(])(\u044f|\u043c\u0435\u043d\u044f|m[\u0259e]nim|m[\u0259e]n|menim|men|my name|i am|i'm|benim|ben)(?=[\s,.(!-]|$)[^.!?]{0,50}?(bilo|\u0431\u0438\u043b\u043e)(?=[\s,.;:!?)"'\u2014-]|$)/.test(
+        norm,
+      )
+
+    if (greetingOnly || selfIntro) {
+      text = rest
+      continue
+    }
+    break
+  }
+  return text
+}
+
 interface GeminiPart { text?: string }
 interface GeminiResponse {
   candidates?: Array<{
@@ -242,10 +288,12 @@ serve(async (req: Request) => {
   void cleanupOldRows()
 
   // ---------- Gövdə ----------
-  let question = ''
-  let lang = 'az'
-  let page = ''
-  let history: HistoryItem[] = []
+  // QEYD: başlanğıc dəyər yoxdur — catch bloku return edir, ona görə
+  // try bloku uğurla bitsə bu dəyişənlər mütləq mənimsədilmiş olur (TS analizi)
+  let question: string
+  let lang: string
+  let page: string
+  let history: HistoryItem[]
   try {
     const body = await req.json()
     question = typeof body?.question === 'string' ? body.question.trim().slice(0, MAX_QUESTION) : ''
@@ -322,7 +370,7 @@ serve(async (req: Request) => {
 
   try {
     const text = await askGemini(buildSystemPrompt(lang, page), history, question)
-    return json({ ok: true, text }, 200)
+    return json({ ok: true, text: stripSelfIntro(text) }, 200)
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     console.error('bilo-chat gemini error:', msg.slice(0, 300))

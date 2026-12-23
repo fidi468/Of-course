@@ -1,12 +1,13 @@
 
 
 import { Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 
 import MainLayout from './layouts/MainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import PublicRoute from './components/PublicRoute'
 import { installLocalizedFormValidation } from './lib/formValidation'
+import { consumeOAuthUrlError } from './lib/oauthErrorCapture'
 import Home from './pages/Home'
 
 /**
@@ -59,6 +60,21 @@ function PageFallback() {
   )
 }
 
+/**
+ * OAuth callback xətası istənilən səhifəyə düşərsə (/skills, / və s.) —
+ * /login-ə daşıyır ki, lokalizə edilmiş mesaj göstərilsin. Əvvəl: xəta
+ * yalnız /login-də oxunurdu — Supabase callback-i redirect_to üzərinə
+ * göndərdiyindən xəta səssizcə itirdi və istifadəçi "giriş işləmir" deyirdi.
+ */
+function OAuthErrorBridge() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    const err = consumeOAuthUrlError()
+    if (err) navigate('/login', { state: { oauthError: err }, replace: true })
+  }, [navigate])
+  return null
+}
+
 function App() {
   // Qlobal: native forma yoxlaması mesajları saytın dilinə uyğunlaşdırılır
   // (boş xana / qısa mətn / yanlış e-poçt — "Please fill out this field"
@@ -70,6 +86,8 @@ function App() {
       <Suspense fallback={null}>
         <RecoveryRedirect />
       </Suspense>
+
+      <OAuthErrorBridge />
 
       <Suspense fallback={<PageFallback />}>
         <Routes>

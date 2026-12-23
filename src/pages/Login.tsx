@@ -68,8 +68,15 @@ function Login() {
 
   // OAuth callback xətası — URL parametrləri SİNXRON oxunur. supabase-js
   // (?error=...) parametrlərini konsole-yə yazıb səssizcə silir — buradakı
-  // lazy initializer race-i udur və xəta istifadəçiyə lokalizə edilərək göstərilir
-  const [oauthError] = useState(() => consumeOAuthUrlError())
+  // lazy initializer race-i udur və xəta istifadəçiyə lokalizə edilərək göstərilir.
+  // URL-də xəta yoxdursa, App-dəki OAuthErrorBridge başqa səhifədən buraya
+  // state ilə daşımış ola bilər (OAuth xətası redirect_to üzərinə düşür).
+  const [oauthError] = useState(
+    () =>
+      consumeOAuthUrlError() ??
+      (location.state as { oauthError?: { error: string } } | null)?.oauthError ??
+      null,
+  )
 
   // OAuth callback — session yarandığı DƏRHAL qayıdış ünvanına yönləndir.
   // Əvvəl: PKCE dəyişimi uğurla bitirdikdən sonra istifadəçi /login-də
