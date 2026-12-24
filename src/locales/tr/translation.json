@@ -734,7 +734,9 @@
     "facebookAuth": "Facebook ile giriş şu anda kullanılamıyor. Lütfen e-posta ile devam edin.",
     "facebookAuthNotConfigured": "Facebook girişi henüz yapılandırılmadı. Lütfen e-posta ile devam edin.",
     "socialAccessDenied": "Sosyal giriş iptal edildi veya izin verilmedi. Tekrar dene ya da e-posta ile gir.",
-    "socialAuthFailed": "Sosyal giriş başarısız oldu. Tekrar dene ya da e-posta ile gir."
+    "socialAuthFailed": "Sosyal giriş başarısız oldu. Tekrar dene ya da e-posta ile gir.",
+    "socialSignupDb": "Sosyal giriş ile kayıt tamamlanamadı. Lütfen e-posta ile kaydol ya da biraz sonra tekrar dene.",
+    "socialEmailExists": "Bu e-posta adresiyle bir hesap zaten var. E-posta + şifre ile giriş yap."
   },
   "liveLesson": {
     "accessDenied": "Erişim reddedildi",

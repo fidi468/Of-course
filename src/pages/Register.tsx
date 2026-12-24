@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
-import { authErrorKey } from '../lib/authErrors'
+import { authErrorKey, socialCallbackErrorKey } from '../lib/authErrors'
 import { logEvent } from '../lib/analytics'
 import { verifyTurnstileToken } from '../lib/turnstile'
 import { signInWithGoogle, signInWithFacebook } from '../lib/socialAuth'
@@ -489,14 +489,10 @@ function Register() {
                 </p>
               )}
 
-              {/* OAuth callback xətası — səssizcə itmirdi, indi göstərilir */}
+              {/* OAuth callback xətası — səssizcə itmirdi, lokalizə edilərək göstərilir */}
               {!error && oauthError && (
                 <p role="alert" className="text-[var(--danger-text)] mt-4 text-sm">
-                  {t(
-                    oauthError.error === 'access_denied'
-                      ? 'errors.socialAccessDenied'
-                      : 'errors.socialAuthFailed'
-                  )}
+                  {t(socialCallbackErrorKey(oauthError))}
                 </p>
               )}
 

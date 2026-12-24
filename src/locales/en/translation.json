@@ -734,7 +734,9 @@
     "facebookAuth": "Facebook sign-in is currently unavailable. Please continue with email.",
     "facebookAuthNotConfigured": "Facebook sign-in is not configured yet. Please continue with email.",
     "socialAccessDenied": "Social sign-in was cancelled or denied. Please try again or sign in with email.",
-    "socialAuthFailed": "Social sign-in failed. Please try again or sign in with email."
+    "socialAuthFailed": "Social sign-in failed. Please try again or sign in with email.",
+    "socialSignupDb": "We couldn't finish creating your account via social sign-in. Please register with email or try again in a moment.",
+    "socialEmailExists": "An account with this email already exists. Please sign in with email + password."
   },
   "liveLesson": {
     "accessDenied": "Access denied",

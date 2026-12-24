@@ -734,7 +734,9 @@
     "facebookAuth": "Facebook ilə giriş hazırda əlçatmazdır. E-poçtla davam edin.",
     "facebookAuthNotConfigured": "Facebook girişi hələ konfiqurasiya edilməyib. E-poçtla davam edin.",
     "socialAccessDenied": "Sosial giriş ləğv edildi və ya icazə verilmədi. Yenidən cəhd et və ya e-poçt ilə daxil ol.",
-    "socialAuthFailed": "Sosial giriş uğursuz oldu. Yenidən cəhd et və ya e-poçt ilə daxil ol."
+    "socialAuthFailed": "Sosial giriş uğursuz oldu. Yenidən cəhd et və ya e-poçt ilə daxil ol.",
+    "socialSignupDb": "Sosial hesabla qeydiyyat tamamlana bilmədi. Zəhmət olmasa e-poçt ilə qeydiyyatdan keç və ya bir az sonra yenidən cəhd et.",
+    "socialEmailExists": "Bu e-poçt ünvanı ilə artıq hesab mövcuddur. E-poçt + şifrə ilə daxil ol."
   },
   "liveLesson": {
     "accessDenied": "İcazə yoxdur",

@@ -98,3 +98,43 @@ export function authErrorKey(error: ErrorLike): string {
 
   return 'errors.generic'
 }
+
+/**
+ * OAuth callback xətasını (URL `?error=...&error_code=...&error_description=...`
+ * parametrləri) lokalizə edilmiş `errors.*` açarına çevirir.
+ *
+ * Ən çox rast gəlinən hallar:
+ *  - access_denied — istifadəçi provayder pəncərəsində razılaşmanı rədd etdi
+ *  - server_error + "Database error saving new user" — auth trigger profil
+ *    yaza bilmədi (54 migrasiyası ilə ad sanitizasiyası bunu aradan
+ *    qaldırır; qalan nadir hallar üçün aydın mesaj)
+ *  - email_exists / "already ... registered" — həmin e-poçtla hesab var
+ */
+export function socialCallbackErrorKey(
+  err: { error?: string; code?: string; description?: string } | null | undefined
+): string {
+  if (!err) return 'errors.socialAuthFailed'
+
+  const e = (err.error ?? '').toLowerCase()
+  const code = (err.code ?? '').toLowerCase()
+  const desc = (err.description ?? '').toLowerCase()
+
+  if (e === 'access_denied') return 'errors.socialAccessDenied'
+
+  if (code === 'email_exists' || e === 'email_exists') {
+    return 'errors.socialEmailExists'
+  }
+  if (
+    desc.includes('already been registered') ||
+    desc.includes('already registered') ||
+    desc.includes('email exists')
+  ) {
+    return 'errors.socialEmailExists'
+  }
+
+  if (e === 'server_error' || desc.includes('database error saving new user')) {
+    return 'errors.socialSignupDb'
+  }
+
+  return 'errors.socialAuthFailed'
+}

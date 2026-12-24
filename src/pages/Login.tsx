@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
-import { authErrorKey } from '../lib/authErrors'
+import { authErrorKey, socialCallbackErrorKey } from '../lib/authErrors'
 import { verifyTurnstileToken } from '../lib/turnstile'
 import { signInWithGoogle, signInWithFacebook } from '../lib/socialAuth'
 import { consumeOAuthUrlError } from '../lib/oauthErrorCapture'
@@ -338,15 +338,11 @@ function Login() {
             </p>
           )}
 
-          {/* OAuth callback xətası (access_denied / server_error və s.) —
-              səssizcə itmirdi, indi aydın lokalizə mesajla göstərilir */}
+          {/* OAuth callback xətası (access_denied / server_error / email_exists
+              və s.) — səssizcə itmirdi, lokalizə edilərək göstərilir */}
           {!error && oauthError && (
             <p role="alert" className="text-[var(--danger-text)] mt-4 text-sm">
-              {t(
-                oauthError.error === 'access_denied'
-                  ? 'errors.socialAccessDenied'
-                  : 'errors.socialAuthFailed'
-              )}
+              {t(socialCallbackErrorKey(oauthError))}
             </p>
           )}
 
