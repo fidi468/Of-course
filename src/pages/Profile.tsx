@@ -26,6 +26,7 @@ import StartingCreditsBanner from '../components/StartingCreditsBanner'
 import ReferralCard from '../components/ReferralCard'
 import MentorBadgeCard from '../components/MentorBadgeCard'
 import AccountDeletion from '../components/AccountDeletion'
+import NotificationSettings from '../components/NotificationSettings'
 import { Skeleton, SkeletonRow, SkeletonStatCard } from '../components/Skeleton'
 import { emitDataChanged } from '../lib/dataEvents'
 
@@ -1556,7 +1557,10 @@ function Profile() {
         {/* 8. TƏLİM MƏQSƏDLƏRİ (İnkişaf Planı — Feature 2) */}
         <GoalsSection />
 
-        {/* 9. HESAB SİLMƏ (Faza 14.7) — təhlükə zonası, iki addımlı təsdiq */}
+        {/* 9. BİLDİRİŞ TƏNZİMLƏMƏLƏRİ (58 — Smart Email Notifications) */}
+        <NotificationSettings />
+
+        {/* 10. HESAB SİLMƏ (Faza 14.7) — təhlükə zonası, iki addımlı təsdiq */}
         <AccountDeletion />
 
         {/* EDIT PROFILE MODAL */}

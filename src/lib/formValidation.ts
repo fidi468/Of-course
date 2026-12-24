@@ -147,6 +147,47 @@ export function dbErrorText(
     return t('errors.insufficientCredits')
   }
 
+  /* Migrasiya 57 — qrup dərsləri xəta kodları */
+  if (message.includes('own_lesson')) {
+    return t('errors.groupOwnLesson')
+  }
+  if (message.includes('not_open')) {
+    return t('errors.groupNotOpen')
+  }
+  if (message.includes('deadline_passed')) {
+    return t('errors.groupDeadline')
+  }
+  if (message.includes('already_registered')) {
+    return t('errors.groupAlreadyRegistered')
+  }
+  if (message.includes('group_full')) {
+    return t('errors.groupFull')
+  }
+  if (message.includes('min_not_reached')) {
+    return t('errors.groupMinNotReached')
+  }
+  if (message.includes('completed_or_cancelled') || message.includes('reschedule_not_allowed')) {
+    return t('errors.groupClosed')
+  }
+  if (message.includes('no_proposal')) {
+    return t('errors.groupNoProposal')
+  }
+  if (message.includes('not_registered') || message.includes('qeydiyyat_tapilmadi')) {
+    return t('errors.groupNotRegistered')
+  }
+  if (message.includes('attendance_only_in_progress') || message.includes('only_in_progress')) {
+    return t('errors.groupOnlyInProgress')
+  }
+  if (message.includes('already_settled')) {
+    return t('errors.groupSettled')
+  }
+  if (message.includes('room_not_open')) {
+    return t('errors.roomNotOpen')
+  }
+  if (message.includes('room_access_denied')) {
+    return t('errors.roomDenied')
+  }
+
   if (message.includes('network') || message.includes('fetch')) {
     return t('errors.network')
   }

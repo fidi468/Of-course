@@ -32,6 +32,7 @@ export default function Navbar() {
 
   const navLinks = [
     { path: '/skills', label: t('nav.skills') },
+    { path: '/groups', label: t('nav.groups') },
     { path: '/lessons', label: t('nav.calendar') },
     { path: '/requests', label: t('nav.requests') },
     { path: '/sessions', label: t('nav.sessions') },

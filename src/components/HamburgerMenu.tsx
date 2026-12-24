@@ -57,6 +57,7 @@ export default function HamburgerMenu() {
 
   const guestLinks = [
     { to: '/skills', label: t('nav.skills') },
+    { to: '/groups', label: t('nav.groups') },
     { to: '/reviews', label: t('nav.reviews') },
     { to: '/about', label: t('nav.about') },
     { to: '/faq', label: t('nav.faq') },
@@ -65,6 +66,7 @@ export default function HamburgerMenu() {
 
   const userLinks = [
     { to: '/skills', label: t('nav.skills') },
+    { to: '/groups', label: t('nav.groups') },
     { to: '/lessons', label: t('nav.calendar') },
     { to: '/requests', label: t('nav.requests') },
     { to: '/sessions', label: t('nav.sessions') },

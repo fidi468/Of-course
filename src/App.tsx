@@ -30,6 +30,8 @@ const Notifications = lazy(() => import('./pages/Notifications'))
 const Profile = lazy(() => import('./pages/Profile'))
 const PublicProfile = lazy(() => import('./pages/PublicProfile'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const Groups = lazy(() => import('./pages/Groups'))
+const GroupDetail = lazy(() => import('./pages/GroupDetail'))
 const LessonRoom = lazy(() => import('./pages/LessonRoom'))
 const Admin = lazy(() => import('./pages/Admin'))
 const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics'))
@@ -128,6 +130,11 @@ function App() {
 
             {/* Açıq profil — hamı üçün (Faza 10: müəllim profilləri indekslənir) */}
             <Route path="/profile/:id" element={<PublicProfile />} />
+
+            {/* QRUP DƏRSLƏRİ (57-59) — kəşf hamı üçün açıq;
+                qeydiyyat/idarə RPC-ləri auth.uid() tələb edir */}
+            <Route path="/groups" element={<Groups />} />
+            <Route path="/groups/:id" element={<GroupDetail />} />
 
             {/* Yeni ictimai səhifələr (Faza 12): Haqqımızda · FAQ · Əlaqə */}
             <Route path="/about" element={<About />} />
