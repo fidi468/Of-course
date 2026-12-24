@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { logEvent } from '../lib/analytics'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
 import { SkeletonSkillGrid } from '../components/Skeleton'
-import { skillName, skillCategory, skillNameSearchVariants, slugifySkill } from '../lib/skillI18n'
+import { skillName, skillCategory, skillNameSearchVariants, slugifySkill, normalizeSearchText } from '../lib/skillI18n'
 import { dbErrorText } from '../lib/formValidation'
 import { cachedFetch, invalidate } from '../lib/queryCache'
 import { useDataChanged } from '../lib/dataEvents'
@@ -343,7 +343,9 @@ function Skills() {
 
   const filteredSkills = useMemo(() => {
     return skills.filter(skill => {
-      const query = search.toLowerCase()
+      // Diakritik-normalizə olunmuş sorğu: "sexsi" → "Şəxsi inkişaf",
+      // "proqramlasdirma" → "Proqramlaşdırma" kimi tapılır
+      const query = normalizeSearchText(search)
 
       // Axtarış həm orijinal, həm cari dildə tərcümə olunmuş adla tutuşur
       const nameVariants = skillNameSearchVariants(skill.name, t)
@@ -352,7 +354,7 @@ function Skills() {
       const matchesSearch =
         nameVariants.some(v => v.includes(query)) ||
         categoryVariants.some(v => v.includes(query)) ||
-        skill.teacher.full_name.toLowerCase().includes(query)
+        normalizeSearchText(skill.teacher.full_name).includes(query)
 
       const matchesCategory =
         category === ALL_CATEGORIES || skill.category === category
@@ -571,7 +573,7 @@ function Skills() {
           {/* Search */}
           <form
             onSubmit={e => e.preventDefault()}
-            className="mx-auto mt-5 flex h-11 max-w-[530px] items-center rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-1 shadow-sm focus-within:border-[var(--primary)]"
+            className="mx-auto mt-5 flex h-11 max-w-[530px] items-center rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-1 shadow-sm"
           >
             <span className="pl-3 text-[var(--text-secondary)]">⌕</span>
 
@@ -580,6 +582,7 @@ function Skills() {
               onChange={e => setSearch(e.target.value)}
               placeholder={t('skills.searchPlaceholder')}
               className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs outline-none"
+              aria-label={t('skills.searchPlaceholder')}
             />
 
             <button
