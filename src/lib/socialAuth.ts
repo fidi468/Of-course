@@ -56,9 +56,15 @@ export async function signInWithSocial(
   returnTo?: string
 ): Promise<SocialAuthResult> {
   try {
+    // Default: ROOT ünvanı ("/") — Render statik hosting-də SPA rewrite
+    // aktiv deyil, dərin keçidlər (/skills ...) 404.html handoff-una düşür.
+    // Root həmişə 200 qaytarır → OAuth callback birbaşa app-ə düşür,
+    // supabase-js URL-dəki ?code= ilə sessiya qurur (404 handoff və
+    // sessionStorage asılılığı YOXDUR — in-app brauzerlərdə də işləyir).
+    // Explicit returnTo verilirsə saxlanılır (spaHandoff restore-u ilə işləyir).
     const redirectTo = returnTo
       ? `${window.location.origin}${returnTo.startsWith('/') ? returnTo : `/${returnTo}`}`
-      : `${window.location.origin}/skills`
+      : `${window.location.origin}/`
 
     // 1) OAuth URL-i al — brauzer hələ yönləndirilmir (PKCE verifier
     //    bu çağırış daxilində localStorage-a yazılır)

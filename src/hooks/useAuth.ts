@@ -63,7 +63,10 @@ export function useAuth() {
 
   const resetPassword = (email: string) =>
     supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`
+      // ROOT ünvanı — /reset-password dərin keçidi Render-də 404 verir və
+      // bərpa kodu itirdi. Root-dan PASSWORD_RECOVERY hadisəsi gəlir,
+      // RecoveryRedirect avtomatik /reset-password formasına keçir.
+      redirectTo: `${window.location.origin}/`
     })
 
   const updatePassword = (password: string) =>
