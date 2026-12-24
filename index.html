@@ -4,6 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!--
+      SPA deep-link restore (KRİTİK — OAuth PKCE düzəlişi):
+      Render statik hosting-də SPA rewrite aktiv deyil → dərin keçidlər
+      (/skills?code=..., /reset-password?code=...) 404.html handoff-u ilə
+      "/"-ə yönləndirilir. Bu İNLINE script module-lardan ƏVVƏL icra olunur
+      (module script-lər deferred-dir) → URL burada restore olunur ki,
+      supabase-js initialize() URL-dəki ?code= parametrini GÖRSÜN və
+      OAuth/şifrə bərpası sessiyası qurulsun. ES modul import sırası
+      bunu zəmanətli etmir — rolldown chunk-ları statik importlarla
+      entry gövdəsindən ƏVVƏL dəyərləndirir.
+    -->
+    <script>
+      try {
+        var dest = sessionStorage.getItem('ofcourse-spa-dest')
+        if (dest && dest.startsWith('/') && !dest.startsWith('//')) {
+          sessionStorage.removeItem('ofcourse-spa-dest')
+          window.history.replaceState(null, '', dest)
+        }
+      } catch (e) {}
+    </script>
+
     <!-- SEO (Phase 11) — əsas teqlər; səhifə-yönlü başlıqlar Seo.tsx ilə dəyişir -->
     <title>Of Course — Share Knowledge. Earn Credits. Learn Together.</title>
     <meta
