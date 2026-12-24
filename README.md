@@ -106,6 +106,14 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **49** | **49_account_deletion.sql** | **Hesab silmə: request_account_deletion — şəxsi məzmun silinir, profil anonymize, auth.users silinir (YENİ)** |
 | **50** | **50_auth_hardening.sql** | **Aut təhlükəsizliyi: verify_turnstile anon grant + log_client_security_event + security_events tip superset (YENİ)** |
 | **51** | **51_escrow_trial.sql** | **Kredit qorunması (ESCROW): müəllim qəbul edəndə kredit bloklanır, bitəndə buraxılır, ləğvdə qayıdır; sınaq dərsi 0.5 kredit/30 dəq (limit: 2 sınaq, müəllim başına 1); credit_balance/amount/duration numeric; check_booking_conflict numeric uyğun (YENİ)** |
+| **52** | **52_qa_bugfixes_and_hardening.sql** | **QA: Turnstile Edge fallback, Contact validasiyası, i18n parite, SPA rewrite (frontend yanında)** |
+| **53** | **53_bilo_ai_usage.sql** | **Bilo AI istifadə jurnalı (Edge Function bilo-chat ilə)** |
+| **54** | **54_social_login_name_fix.sql** | **Sosial giriş: sanitize_signup_name + handle_new_user sanitizasiya + social_name_sanitized audit (YENİ)** |
+| **55** | **55_welcome_credits_at_signup.sql** | **BUG FIX: qeydiyyatda dərhal +3 başlanğıc krediti (48-in claim-gate-i çağırılmırdı); 54-ün sanitizasiyasını qoruyur; remedia (YENİ)** |
+| **56** | **56_subscription_bonus_balance_fix.sql** | **BUG FIX: set_user_plan abunəlik bonusunu balansa yazmırdı — atomik balans+tarixçə; balans≠Σtx remedia (YENİ)** |
+| **57** | **57_group_learning.sql** | **QRUP DƏRSLƏRİ: app_settings, group_lessons, group_participants, group_waitlist; status maşını (draft→open→confirmed→in_progress→completed/cancelled + waiting_for_participants); qeydiyyatda kredit KESİLMİR; iştirak əsaslı idempotent köçürmə (attended ödəyir, müəllim faktiki cəmi alır); waitlist promosiyası; təkrar-vaxt (təklif+cavablar); get_group_room server tərəfli icazə; cron: deadline/təsdiq/gözləmə-ləğv/xatırlatma 24h+1h/auto-complete (YENİ)** |
+| **58** | **58_email_notifications.sql** | **AĞILLI E-POÇT: notification_preferences (master+13 növ, RLS), notification_queue (idempotensiya, retry backoff), enqueue_notification_email (tercih qapısı), kredit-tx trigger (bütün kredit axınları e-poçt), group_notify/notify_request_change/send_lesson_reminders e-poçt inteqrasiyası; cron email-queue-processor (pg_net → Edge) (YENİ)** |
+| **59** | **59_group_public_view.sql** | **Qrup kəşfi üçün ictimai VIEW (group_lesson_cards): yalnız saylar + ictimai sahələr; room_name/e-poçt YOXDUR (YENİ)** |
 
 ## Deploy
 
