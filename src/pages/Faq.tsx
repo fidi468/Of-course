@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Seo from '../components/Seo'
+import { normalizeSearchText } from '../lib/skillI18n'
 
 type FaqItems = Record<string, string>
 
@@ -28,12 +29,12 @@ export default function Faq() {
   }, [items])
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
+    const needle = normalizeSearchText(query).trim()
     if (!needle) return pairs
     return pairs.filter(
       pair =>
-        pair.q.toLowerCase().includes(needle) ||
-        pair.a.toLowerCase().includes(needle)
+        normalizeSearchText(pair.q).includes(needle) ||
+        normalizeSearchText(pair.a).includes(needle)
     )
   }, [pairs, query])
 
@@ -59,7 +60,7 @@ export default function Faq() {
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder={t('faq.searchPlaceholder')}
-          className="of-input w-full h-[52px] px-5 text-base"
+          className="of-input of-search-input w-full h-[52px] px-5 text-base"
         />
       </div>
 

@@ -87,10 +87,21 @@ html.theme-switching *::after {
   transition: none !important;
 }
 
-/* Focus görünüşü — klaviaturada hər düymədə görünür */
-:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+/* Focus görünüşü — klaviaturada düymə/keçidlərdə görünür; axtarış/mətn
+   input-larında isə əlavə xarici haşiyə çərçivə (outline) çıxmır */
+:where(button, a, select, [tabindex]):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+input[type="search"],
+input[type="search"]:focus,
+input[type="search"]:focus-visible,
+.of-search-input,
+.of-search-input:focus,
+.of-search-input:focus-visible {
+  outline: none !important;
+  box-shadow: none;
 }
 
 /* Loqo ağ fona malikdir — qaranlıq rejimdə oxunaqlı qalsın deyə
@@ -246,7 +257,8 @@ html.theme-switching *::after {
   color: var(--text-secondary);
 }
 
-.of-input:focus {
+.of-input:focus,
+.of-input:focus-visible {
   outline: none;
   border-color: var(--primary);
 }

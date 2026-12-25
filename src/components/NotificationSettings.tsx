@@ -1,12 +1,12 @@
 /**
  * NotificationSettings — Profile → Tənzimləmələr → Bildirişlər (Part B).
  *
- * - Master switch: e-poçt bildirişləri AÇIQ/Bağlı
+ * - Master switch: e-poçt bildirişləri AÇIQ / BAĞLI
  * - Hər hadisə növü ayrıca konfiqurasiya (notification_preferences)
  * - E-poçt dili seçimi (profiles.preferred_language → e-poçt şablonu)
  * - RLS: istifadəçi YALNIZ öz sətirini görə/dəyişə bilər; sətir
  *   yoxdursa ensure_notification_prefs RPC ilə yaranır (standartlarla)
- * - 4 dil; tam responsiv; controlled React state
+ * - 4 dil (AZ / EN / RU / TR); tam responsiv; controlled React state
  */
 
 import { useCallback, useEffect, useState } from 'react'
@@ -25,6 +25,8 @@ type Prefs = {
   group_participant_notifications: boolean
   group_confirmation_notifications: boolean
   group_reminder_notifications: boolean
+  group_rescheduling_notifications: boolean
+  group_cancellation_notifications: boolean
   waitlist_notifications: boolean
   credit_notifications: boolean
   message_notifications: boolean
@@ -41,12 +43,13 @@ const DEFAULTS: Prefs = {
   group_participant_notifications: true,
   group_confirmation_notifications: true,
   group_reminder_notifications: true,
+  group_rescheduling_notifications: true,
+  group_cancellation_notifications: true,
   waitlist_notifications: true,
   credit_notifications: true,
   message_notifications: true,
 }
 
-// (açar, i18n etiketi) cütlükləri — qruplaşdırılmış
 const SECTIONS: { titleKey: string; items: { key: keyof Prefs; labelKey: string; hintKey: string }[] }[] = [
   {
     titleKey: 'notifSettings.section_lessons',
@@ -65,6 +68,8 @@ const SECTIONS: { titleKey: string; items: { key: keyof Prefs; labelKey: string;
       { key: 'group_participant_notifications', labelKey: 'notifSettings.pref_group_participant', hintKey: 'notifSettings.pref_group_participant_hint' },
       { key: 'group_confirmation_notifications', labelKey: 'notifSettings.pref_group_confirm', hintKey: 'notifSettings.pref_group_confirm_hint' },
       { key: 'group_reminder_notifications', labelKey: 'notifSettings.pref_group_reminder', hintKey: 'notifSettings.pref_group_reminder_hint' },
+      { key: 'group_rescheduling_notifications', labelKey: 'notifSettings.pref_group_resched', hintKey: 'notifSettings.pref_group_resched_hint' },
+      { key: 'group_cancellation_notifications', labelKey: 'notifSettings.pref_group_cancel', hintKey: 'notifSettings.pref_group_cancel_hint' },
       { key: 'waitlist_notifications', labelKey: 'notifSettings.pref_waitlist', hintKey: 'notifSettings.pref_waitlist_hint' },
     ],
   },
@@ -90,9 +95,9 @@ export default function NotificationSettings() {
 
   const load = useCallback(async () => {
     if (!user) return
+    await Promise.resolve()
     setLoading(true)
     try {
-      // sətir yoxdursa standartlarla yarat
       const { error: ensureErr } = await supabase.rpc('ensure_notification_prefs', {
         p_user_id: user.id,
       })
@@ -104,7 +109,15 @@ export default function NotificationSettings() {
         .eq('user_id', user.id)
         .single()
       if (err) throw err
-      if (data) setPrefs({ ...DEFAULTS, ...(data as Prefs) })
+      if (data) {
+        const next: Prefs = { ...DEFAULTS }
+        for (const k of Object.keys(DEFAULTS) as (keyof Prefs)[]) {
+          if (typeof (data as Record<string, unknown>)[k] === 'boolean') {
+            next[k] = Boolean((data as Record<string, unknown>)[k])
+          }
+        }
+        setPrefs(next)
+      }
 
       const { data: prof } = await supabase
         .from('profiles')
@@ -120,7 +133,15 @@ export default function NotificationSettings() {
   }, [t, user])
 
   useEffect(() => {
-    void load()
+    let ignore = false
+    async function run() {
+      await Promise.resolve()
+      if (!ignore) await load()
+    }
+    void run()
+    return () => {
+      ignore = true
+    }
   }, [load])
 
   async function save(next: Prefs, nextLang?: string) {
@@ -165,46 +186,51 @@ export default function NotificationSettings() {
   const masterOn = prefs.email_notifications_enabled
 
   return (
-    <section id="notifications" className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
-      <h2 className="text-sm font-bold text-[var(--text)]">✉️ {t('notifSettings.title')}</h2>
-      <p className="mt-1 text-[11px] text-[var(--text-secondary)]">{t('notifSettings.subtitle')}</p>
+    <section id="notifications" className="rounded-2xl border-2 border-[var(--border)] bg-[var(--bg-card)] p-5">
+      <h2 className="text-sm font-bold text-[var(--text-primary)]">✉️ {t('notifSettings.title')}</h2>
+      <p className="mt-1 text-xs text-[var(--text-secondary)]">{t('notifSettings.subtitle')}</p>
 
       {loading ? (
         <p className="mt-4 text-xs text-[var(--text-secondary)]">{t('common.loading')}</p>
       ) : (
         <>
           {/* Master switch */}
-          <div className="mt-4 flex items-center justify-between rounded-lg border-2 border-[var(--primary)] px-4 py-3">
-            <div>
-              <p className="text-xs font-semibold text-[var(--text)]">
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 border-[var(--primary)] bg-[var(--bg-soft)] px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
                 {t('notifSettings.master')}:{' '}
-                <span className={masterOn ? 'text-[#1d7a35]' : 'text-[#a11d1d]'}>
+                <span className={masterOn ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]'}>
                   {masterOn ? t('notifSettings.on') : t('notifSettings.off')}
                 </span>
               </p>
-              <p className="text-[10px] text-[var(--text-secondary)]">{t('notifSettings.master_hint')}</p>
+              <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{t('notifSettings.master_hint')}</p>
             </div>
             <button
+              type="button"
               role="switch"
               aria-checked={masterOn}
               aria-label={t('notifSettings.master')}
               onClick={toggleMaster}
               disabled={saving}
-              className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${
-                masterOn ? 'bg-[var(--primary)]' : 'bg-[var(--bg-muted)]'
+              className={`relative h-6 w-11 shrink-0 rounded-full border transition disabled:opacity-50 ${
+                masterOn
+                  ? 'border-[var(--primary)] bg-[var(--primary)]'
+                  : 'border-[var(--border)] bg-[var(--bg-card)]'
               }`}
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-                  masterOn ? 'left-[22px]' : 'left-0.5'
+                className={`absolute top-0.5 h-4.5 w-4.5 rounded-full shadow transition-all ${
+                  masterOn
+                    ? 'left-[22px] bg-white'
+                    : 'left-0.5 bg-[var(--text-secondary)]'
                 }`}
               />
             </button>
           </div>
 
           {/* E-poçt dili */}
-          <div className="mt-4 flex items-center justify-between">
-            <span className="text-xs text-[var(--text)]">{t('notifSettings.email_lang')}</span>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[var(--text-primary)]">{t('notifSettings.email_lang')}</span>
             <select
               value={lang}
               onChange={e => {
@@ -214,7 +240,7 @@ export default function NotificationSettings() {
               }}
               disabled={saving || !masterOn}
               aria-label={t('notifSettings.email_lang')}
-              className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-2 py-1 text-xs disabled:opacity-50"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[var(--text-primary)] disabled:opacity-50"
             >
               <option value="az">Azərbaycanca</option>
               <option value="en">English</option>
@@ -232,10 +258,17 @@ export default function NotificationSettings() {
                 </h3>
                 <ul className="mt-2 space-y-1">
                   {section.items.map(item => (
-                    <li key={item.key} className="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-[var(--bg-muted)]">
+                    <li
+                      key={item.key}
+                      className="flex items-center justify-between rounded-lg px-2.5 py-2 transition hover:bg-[var(--bg-soft)]"
+                    >
                       <label className="min-w-0 flex-1 cursor-pointer pr-3" htmlFor={`nf-${item.key}`}>
-                        <span className="block text-xs text-[var(--text)]">{t(item.labelKey)}</span>
-                        <span className="block text-[10px] text-[var(--text-secondary)]">{t(item.hintKey)}</span>
+                        <span className="block text-xs font-medium text-[var(--text-primary)]">
+                          {t(item.labelKey)}
+                        </span>
+                        <span className="block text-[11px] text-[var(--text-secondary)]">
+                          {t(item.hintKey)}
+                        </span>
                       </label>
                       <input
                         id={`nf-${item.key}`}
@@ -243,7 +276,7 @@ export default function NotificationSettings() {
                         checked={prefs[item.key]}
                         onChange={() => toggle(item.key)}
                         disabled={saving}
-                        className="h-4 w-4 shrink-0 accent-[var(--primary)]"
+                        className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--primary)]"
                       />
                     </li>
                   ))}
@@ -252,19 +285,21 @@ export default function NotificationSettings() {
             ))}
           </div>
 
-          <p className="mt-4 text-[10px] text-[var(--text-secondary)]">
+          <p className="mt-4 text-[11px] text-[var(--text-secondary)]">
             {t('notifSettings.security_note')}
           </p>
 
           {savedAt && !saving && (
-            <p className="mt-2 text-[10px] text-[#1d7a35]" role="status">
+            <p className="mt-2 text-xs font-medium text-[var(--success-text)]" role="status">
               ✓ {t('notifSettings.saved')} ({savedAt})
             </p>
           )}
           {error && (
-            <p className="mt-2 text-[10px] text-[#a11d1d]" role="alert">{error}</p>
+            <p className="mt-2 text-xs font-medium text-[var(--danger-text)]" role="alert">
+              {error}
+            </p>
           )}
-          {saving && <p className="mt-2 text-[10px] text-[var(--text-secondary)]">…</p>}
+          {saving && <p className="mt-2 text-xs text-[var(--text-secondary)]">…</p>}
         </>
       )}
     </section>

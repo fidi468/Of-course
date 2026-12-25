@@ -39,29 +39,36 @@ type SeoProps = {
   titleKey: string
   /** i18n açarı — meta description */
   descKey?: string
+  /** Dinamik səhifələr üçün (məs. qrup dərsi başlığı) birbaşa mətn */
+  rawTitle?: string
+  /** Dinamik səhifələr üçün birbaşa meta description */
+  rawDesc?: string
   /** canonical yolu (default: cari marşrut) */
   path?: string
 }
 
-export default function Seo({ titleKey, descKey, path }: SeoProps) {
+export default function Seo({ titleKey, descKey, rawTitle, rawDesc, path }: SeoProps) {
   const { t, i18n } = useTranslation()
 
   useEffect(() => {
-    document.title = t(titleKey)
+    const resolvedTitle = rawTitle ?? t(titleKey)
+    const resolvedDesc = rawDesc ?? (descKey ? t(descKey) : undefined)
+
+    document.title = resolvedTitle
     document.documentElement.lang = i18n.resolvedLanguage ?? 'az'
 
-    if (descKey) {
-      upsertMeta('name', 'description', t(descKey))
-      upsertMeta('property', 'og:description', t(descKey))
+    if (resolvedDesc) {
+      upsertMeta('name', 'description', resolvedDesc)
+      upsertMeta('property', 'og:description', resolvedDesc)
     }
 
     const canonicalPath = path ?? window.location.pathname
     upsertCanonical(`${CANONICAL_ORIGIN}${canonicalPath}`)
     upsertMeta('property', 'og:url', `${CANONICAL_ORIGIN}${canonicalPath}`)
-    upsertMeta('property', 'og:title', t(titleKey))
+    upsertMeta('property', 'og:title', resolvedTitle)
     // Google crawler-lar JS-i işlədir; sosial önizləmə üçün prerender lazımdır
     // (bax: README SEO bölməsi)
-  }, [titleKey, descKey, path, t, i18n.resolvedLanguage])
+  }, [titleKey, descKey, rawTitle, rawDesc, path, t, i18n.resolvedLanguage])
 
   return null
 }

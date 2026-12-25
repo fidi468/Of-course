@@ -52,7 +52,7 @@ export const TERMS_CONTENT: Record<string, LegalSection[]> = {
     {
       title: '6. Kredit sistemi',
       body: [
-        'Profilini tamamlamış hər yeni istifadəçi başlanğıc hədiyyə olaraq 3 saatlıq kredit alır. Dərs verdikdə kredit qazanırsınız, dərs aldığınızda xərcləyirsiniz.',
+        'Qeydiyyatdan keçən hər yeni istifadəçi başlanğıc hədiyyə olaraq dərhal 3 saatlıq kredit alır. Dərs verdikdə kredit qazanırsınız, dərs aldığınızda xərcləyirsiniz.',
         'Kredit balansı mənfiyə düşə bilməz. Dərs sorğusu yaratmaq üçün balansınız sorğunun müddətindən az olmamalıdır.',
         'Kredit köçürməsi dərsin avtomatik tamamlanmasından sonra və yalnız bir dəfə həyata keçirilir. Mübahisəli hallarda kredit köçürməsi müvəqqəti dayandırılır və admin qərarı gözləyir.',
       ],
@@ -153,7 +153,7 @@ export const TERMS_CONTENT: Record<string, LegalSection[]> = {
     {
       title: '6. Credit system',
       body: [
-        'Every new user who completes their profile receives 3 hours of credit as a starting gift. You earn credits by teaching and spend them when taking lessons.',
+        'Every newly registered user immediately receives 3 hours of credit as a starting gift. You earn credits by teaching and spend them when taking lessons.',
         'The credit balance cannot go negative. To create a lesson request your balance must be at least the duration of the request.',
         'The credit transfer happens after the lesson is auto-completed and only once. In disputed cases the transfer is paused until an administrative decision.',
       ],
@@ -254,7 +254,7 @@ export const TERMS_CONTENT: Record<string, LegalSection[]> = {
     {
       title: '6. Кредитная система',
       body: [
-        'Каждый новый пользователь, завершивший профиль, получает 3 часа кредита в качестве стартового подарка. Преподавая — зарабатываете кредиты, изучая — тратите.',
+        'Каждый новый зарегистрированный пользователь сразу получает 3 часа кредита в качестве стартового подарка. Преподавая — зарабатываете кредиты, изучая — тратите.',
         'Кредитный баланс не может быть отрицательным. Для создания запроса на урок баланс должен покрывать длительность запроса.',
         'Перевод кредита происходит после автозавершения урока и только один раз. В спорных случаях перевод приостанавливается до решения администрации.',
       ],
@@ -355,7 +355,7 @@ export const TERMS_CONTENT: Record<string, LegalSection[]> = {
     {
       title: '6. Kredi sistemi',
       body: [
-        'Profilini tamamlayan her yeni kullanıcı başlangıç hediyesi olarak 3 saatlik kredi alır. Ders verirken kredi kazanırsınız, ders alırken harcarsınız.',
+        'Kayıt olan her yeni kullanıcı başlangıç hediyesi olarak anında 3 saatlik kredi alır. Ders verirken kredi kazanırsınız, ders alırken harcarsınız.',
         'Kredi bakiyesi negatife düşemez. Ders talebi oluşturmak için bakiyeniz talebin süresinden az olmamalıdır.',
         'Kredi transferi ders otomatik tamamlandıktan sonra ve yalnızca bir kez yapılır. İhtilaflı durumlarda transfer yönetim kararı beklemek üzere duraklatılır.',
       ],

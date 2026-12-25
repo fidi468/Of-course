@@ -86,6 +86,18 @@ export function skillNameSearchVariants(
   return variants.map(normalizeSearchText)
 }
 
+/** Kateqoriya axtarışı üçün: orijinal + cari dildəki kateqoriya tərcüməsini
+ *  diakritiksiz normalizə edir ("sexsi" → "Şəxsi inkişaf" / "Personal development",
+ *  "proqramlasdirma" → "Proqramlaşdırma" / "Programming"). */
+export function skillCategorySearchVariants(
+  category: string,
+  t: TFunction<'translation', undefined>
+): string[] {
+  const localized = skillCategory(category, t)
+  const variants = localized === category ? [category] : [category, localized]
+  return variants.map(normalizeSearchText)
+}
+
 /** Axtarış uyğunluğu: orijinal və ya tərcümə variantında keçirsinmi? */
 export function skillMatchesQuery(
   text: string,
@@ -94,5 +106,8 @@ export function skillMatchesQuery(
 ): boolean {
   if (!query) return true
   const q = normalizeSearchText(query)
-  return skillNameSearchVariants(text, t).some(v => v.includes(q))
+  return (
+    skillNameSearchVariants(text, t).some(v => v.includes(q)) ||
+    skillCategorySearchVariants(text, t).some(v => v.includes(q))
+  )
 }

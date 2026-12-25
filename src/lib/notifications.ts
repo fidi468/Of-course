@@ -28,6 +28,22 @@ export type NotificationType =
   | 'goal_completed'
   | 'bilo_question_new'
   | 'bilo_question_answered'
+  | 'referral_bonus'
+  | 'starting_credits'
+  | 'group_participant_joined'
+  | 'group_participant_left'
+  | 'group_reached_min'
+  | 'group_confirmed'
+  | 'group_waiting'
+  | 'group_cancelled'
+  | 'group_reschedule_proposed'
+  | 'group_reschedule_applied'
+  | 'group_reminder_24h'
+  | 'group_reminder_1h'
+  | 'group_seat_available'
+  | 'group_interest_ready'
+  | 'group_completed'
+  | 'group_deadline_warning'
 
 export type AppNotification = {
   id: number
@@ -103,6 +119,9 @@ export function notificationLink(
   // (panel widget olduğundan ayrıca səhifəsi yoxdur — keçid yoxdur)
   if (type === 'bilo_question_new') return '/admin'
   if (type === 'bilo_question_answered') return null
+
+  if (type === 'starting_credits' || type === 'referral_bonus') return '/wallet'
+  if (type.startsWith('group_')) return '/groups'
 
   if (lessonRequestId === null) return null
 

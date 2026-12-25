@@ -20,9 +20,10 @@ const USER_ITEMS = [
   { path: '/wallet', labelKey: 'nav.wallet', icon: 'wallet' },
 ] as const
 
-/* Qaq üçün yalnız İCTİMAİ keçidlər (Phase 10 — kataloq açıqdır) */
+/* Qonaq üçün yalnız İCTİMAİ keçidlər (kataloq + qrup dərsləri + rəylər) */
 const GUEST_ITEMS = [
   { path: '/skills', labelKey: 'nav.skills', icon: 'skills' },
+  { path: '/groups', labelKey: 'nav.groups', icon: 'groups' },
   { path: '/reviews', labelKey: 'nav.reviews', icon: 'reviews' },
 ] as const
 
@@ -73,6 +74,15 @@ function ItemIcon({ icon }: { icon: string }) {
           <path d="M12 3l2.5 5.4 5.9.7-4.4 4 1.2 5.9L12 16l-5.2 3 1.2-5.9-4.4-4 5.9-.7L12 3z" />
         </svg>
       )
+    case 'groups':
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="8" r="3" />
+          <circle cx="16" cy="9" r="2.5" />
+          <path d="M4 19c0-2.8 2.2-5 5-5s5 2.2 5 5" />
+          <path d="M14.5 14.5c2.2 0 4 1.8 4 4.5" />
+        </svg>
+      )
     default: /* wallet */
       return (
         <svg {...common}>
@@ -102,7 +112,11 @@ export default function MobileNav() {
     >
       <div
         className={`mx-auto grid px-1 ${
-          items.length >= 4 ? 'max-w-lg grid-cols-6' : 'max-w-xs grid-cols-2'
+          items.length >= 4
+            ? 'max-w-lg grid-cols-6'
+            : items.length === 3
+              ? 'max-w-sm grid-cols-3'
+              : 'max-w-xs grid-cols-2'
         }`}
       >
         {items.map(item => {

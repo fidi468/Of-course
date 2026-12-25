@@ -88,6 +88,70 @@ export const ICONS: Record<NotificationType, IconStyle> = {
     path: 'M5 13l4 4L19 7m-8 13a9 9 0 110-18 9 9 0 010 18z',
     className: 'ntf-success',
   },
+  referral_bonus: {
+    path: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v-1m9-4a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-success',
+  },
+  starting_credits: {
+    path: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v-1m9-4a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-success',
+  },
+  group_participant_joined: {
+    path: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+    className: 'ntf-purple',
+  },
+  group_participant_left: {
+    path: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+    className: 'ntf-neutral',
+  },
+  group_reached_min: {
+    path: 'M5 13l4 4L19 7',
+    className: 'ntf-success',
+  },
+  group_confirmed: {
+    path: 'M5 13l4 4L19 7',
+    className: 'ntf-success',
+  },
+  group_waiting: {
+    path: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-warning',
+  },
+  group_cancelled: {
+    path: 'M6 18L18 6M6 6l12 12',
+    className: 'ntf-danger',
+  },
+  group_reschedule_proposed: {
+    path: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-warning',
+  },
+  group_reschedule_applied: {
+    path: 'M5 13l4 4L19 7',
+    className: 'ntf-purple',
+  },
+  group_reminder_24h: {
+    path: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-warning',
+  },
+  group_reminder_1h: {
+    path: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-warning',
+  },
+  group_seat_available: {
+    path: 'M12 6v6m0 0v6m0-6h6m-6 0H6m14 6a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-success',
+  },
+  group_interest_ready: {
+    path: 'M12 6v6m0 0v6m0-6h6m-6 0H6m14 6a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-success',
+  },
+  group_completed: {
+    path: 'M5 13l4 4L19 7',
+    className: 'ntf-success',
+  },
+  group_deadline_warning: {
+    path: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-warning',
+  },
 }
 
 /** Relative vaxt: <1 dəq "indi", sonra dəq/saat/gün əvvəl.

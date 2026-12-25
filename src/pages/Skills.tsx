@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { logEvent } from '../lib/analytics'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
 import { SkeletonSkillGrid } from '../components/Skeleton'
-import { skillName, skillCategory, skillNameSearchVariants, slugifySkill, normalizeSearchText } from '../lib/skillI18n'
+import { skillName, skillCategory, skillCategorySearchVariants, skillNameSearchVariants, slugifySkill, normalizeSearchText } from '../lib/skillI18n'
 import { dbErrorText } from '../lib/formValidation'
 import { cachedFetch, invalidate } from '../lib/queryCache'
 import { useDataChanged } from '../lib/dataEvents'
@@ -345,15 +345,17 @@ function Skills() {
     return skills.filter(skill => {
       // Diakritik-normalizə olunmuş sorğu: "sexsi" → "Şəxsi inkişaf",
       // "proqramlasdirma" → "Proqramlaşdırma" kimi tapılır
-      const query = normalizeSearchText(search)
+      const query = normalizeSearchText(search).trim()
 
-      // Axtarış həm orijinal, həm cari dildə tərcümə olunmuş adla tutuşur
+      // Axtarış həm orijinal, həm cari dildə tərcümə olunmuş ad/kateqoriya/təsvirlə tutuşur
       const nameVariants = skillNameSearchVariants(skill.name, t)
-      const categoryVariants = skillNameSearchVariants(skill.category, t)
+      const categoryVariants = skillCategorySearchVariants(skill.category, t)
 
       const matchesSearch =
+        !query ||
         nameVariants.some(v => v.includes(query)) ||
         categoryVariants.some(v => v.includes(query)) ||
+        normalizeSearchText(skill.description ?? '').includes(query) ||
         normalizeSearchText(skill.teacher.full_name).includes(query)
 
       const matchesCategory =
@@ -578,10 +580,11 @@ function Skills() {
             <span className="pl-3 text-[var(--text-secondary)]">⌕</span>
 
             <input
+              type="search"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={t('skills.searchPlaceholder')}
-              className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs outline-none"
+              className="of-search-input h-full min-w-0 flex-1 bg-transparent px-3 text-xs outline-none"
               aria-label={t('skills.searchPlaceholder')}
             />
 

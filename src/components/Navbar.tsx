@@ -105,7 +105,7 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* Qonaq — kataloqa baxmaq üçün Bacarıqlar düyməsi (giriş pəncərəsinə yönəlir) */}
+        {/* Qonaq — açıq kataloq keçidləri: Bacarıqlar + Qrup Dərsləri */}
         {!user && !loading && (
           <div className="hidden items-center gap-1 md:flex">
             <Link
@@ -118,6 +118,17 @@ export default function Navbar() {
               }`}
             >
               {t('nav.skills')}
+            </Link>
+            <Link
+              to="/groups"
+              aria-current={location.pathname.startsWith('/groups') ? 'page' : undefined}
+              className={`rounded-lg px-4 py-2 text-base transition-colors ${
+                location.pathname.startsWith('/groups')
+                  ? 'bg-[var(--nav-active-bg)] font-semibold text-[var(--primary)]'
+                  : 'font-medium text-[var(--text-primary)] hover:bg-[var(--bg-soft)]'
+              }`}
+            >
+              {t('nav.groups')}
             </Link>
           </div>
         )}

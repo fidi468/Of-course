@@ -24,6 +24,7 @@ import { useAuth } from '../hooks/useAuth'
 import { askBiloAI } from '../lib/biloAi'
 import type { BiloAiHistoryMessage } from '../lib/biloAi'
 import CrowAvatar from './CrowAvatar'
+import { normalizeSearchText } from '../lib/skillI18n'
 
 /* ---------------- localStorage helpers ---------------- */
 
@@ -160,16 +161,8 @@ type ChatMsg =
  *   - qısa sözlər (≤2 hərf) çıxılır
  */
 function normalizeWord(w: string): string {
-  return w
-    .toLowerCase()
+  return normalizeSearchText(w)
     .replace(/[.,!?;:()"'’]+/g, ' ')
-    .replace(/[ə]/g, 'e')
-    .replace(/[ıİ]/g, 'i')
-    .replace(/[üÜ]/g, 'u')
-    .replace(/[öÖ]/g, 'o')
-    .replace(/[şŞ]/g, 's')
-    .replace(/[çÇ]/g, 'c')
-    .replace(/[ğĞ]/g, 'g')
     .trim()
 }
 

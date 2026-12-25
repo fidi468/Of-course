@@ -96,6 +96,32 @@ type MyReview = {
   comment: string | null
 }
 
+type DashboardGroupRow = {
+  id: string
+  lesson_type: 'group'
+  teacher_id: string
+  teacher_name: string | null
+  teacher_avatar: string | null
+  title: string
+  category: string
+  skill_name: string
+  difficulty: string
+  language: string
+  duration_hours: number
+  scheduled_at: string
+  registration_deadline: string
+  min_participants: number
+  max_participants: number
+  credit_cost: number
+  status: 'draft' | 'open' | 'waiting_for_participants' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled'
+  participant_count: number
+  waitlist_count: number
+  myRelation: 'teacher' | 'participant' | 'waitlist'
+  myParticipantStatus?: string
+}
+
+type DashboardFilter = 'all' | 'individual' | 'group' | 'upcoming' | 'completed' | 'cancelled'
+
 const REPORT_REASONS = [
   'spam',
   'fake_account',
@@ -190,8 +216,10 @@ function Sessions() {
 
 
   const [view, setView] = useState<'sessions' | 'history'>('sessions')
+  const [dashFilter, setDashFilter] = useState<DashboardFilter>('all')
 
   const [sessions, setSessions] = useState<SessionRow[]>([])
+  const [myGroups, setMyGroups] = useState<DashboardGroupRow[]>([])
   const [myReviews, setMyReviews] = useState<Map<number, MyReview>>(new Map())
   const [loading, setLoading] = useState(true)
   const [pageError, setPageError] = useState('')
@@ -268,7 +296,23 @@ function Sessions() {
     const userId = user.id
 
     async function loadSessions() {
-      const { data, error } = await fetchSessions(userId)
+      const [{ data, error }, { data: pRows }, { data: wRows }, { data: allGroupCards }] = await Promise.all([
+        fetchSessions(userId),
+        supabase
+          .from('group_participants')
+          .select('group_lesson_id, status')
+          .eq('user_id', userId)
+          .neq('status', 'withdrawn'),
+        supabase
+          .from('group_waitlist')
+          .select('group_lesson_id')
+          .eq('user_id', userId),
+        supabase
+          .from('group_lesson_cards')
+          .select('*')
+          .order('scheduled_at', { ascending: true })
+          .limit(200),
+      ])
 
       if (ignore) return
 
@@ -280,6 +324,30 @@ function Sessions() {
 
       const rows = ((data ?? []) as unknown) as SessionRow[]
       setSessions(rows)
+
+      const partMap = new Map<string, string>()
+      for (const p of (pRows ?? []) as { group_lesson_id: string; status: string }[]) {
+        partMap.set(p.group_lesson_id, p.status)
+      }
+      const waitSet = new Set<string>(
+        ((wRows ?? []) as { group_lesson_id: string }[]).map(w => w.group_lesson_id)
+      )
+
+      const relatedGroups: DashboardGroupRow[] = []
+      for (const g of ((allGroupCards ?? []) as unknown) as Omit<DashboardGroupRow, 'myRelation'>[]) {
+        if (g.teacher_id === userId) {
+          relatedGroups.push({ ...g, myRelation: 'teacher' })
+        } else if (partMap.has(g.id)) {
+          relatedGroups.push({
+            ...g,
+            myRelation: 'participant',
+            myParticipantStatus: partMap.get(g.id),
+          })
+        } else if (waitSet.has(g.id)) {
+          relatedGroups.push({ ...g, myRelation: 'waitlist' })
+        }
+      }
+      setMyGroups(relatedGroups)
 
       // Öz yazdığım rəylər (tamamlanmış dərslər üçün "Qiymətləndir" düyməsinin vəziyyəti)
       const completedIds = rows
@@ -387,17 +455,54 @@ function Sessions() {
     return () => window.clearTimeout(timer)
   }, [copiedId])
 
-  const upcoming = sessions
-    .filter(session => (session.status === 'pending' || session.status === 'accepted') && matchesDateFilter(session))
-    .sort((a, b) => {
-      if (!a.scheduled_at) return 1
-      if (!b.scheduled_at) return -1
-      return a.scheduled_at.localeCompare(b.scheduled_at)
-    })
+  const showIndividual = dashFilter === 'all' || dashFilter === 'individual' || dashFilter === 'upcoming' || dashFilter === 'completed' || dashFilter === 'cancelled'
+  const showGroup = dashFilter === 'all' || dashFilter === 'group' || dashFilter === 'upcoming' || dashFilter === 'completed' || dashFilter === 'cancelled'
 
-  const past = sessions.filter(
-    session => session.status === 'completed' && matchesDateFilter(session)
-  )
+  const upcoming = showIndividual && dashFilter !== 'completed' && dashFilter !== 'cancelled'
+    ? sessions
+        .filter(session => (session.status === 'pending' || session.status === 'accepted') && matchesDateFilter(session))
+        .sort((a, b) => {
+          if (!a.scheduled_at) return 1
+          if (!b.scheduled_at) return -1
+          return a.scheduled_at.localeCompare(b.scheduled_at)
+        })
+    : []
+
+  const past = showIndividual && dashFilter !== 'upcoming' && dashFilter !== 'cancelled'
+    ? sessions.filter(session => session.status === 'completed' && matchesDateFilter(session))
+    : []
+
+  const cancelledIndividual = showIndividual && dashFilter === 'cancelled'
+    ? sessions.filter(session => session.status === 'cancelled' && matchesDateFilter(session))
+    : []
+
+  const activeGroups = showGroup
+    ? myGroups.filter(g => matchesDateFilter({ scheduled_at: g.scheduled_at, completed_at: null }))
+    : []
+
+  const upcomingGroups = dashFilter !== 'completed' && dashFilter !== 'cancelled'
+    ? activeGroups.filter(
+        g =>
+          g.myRelation !== 'waitlist' &&
+          (g.status === 'open' || g.status === 'confirmed' || g.status === 'in_progress' || g.status === 'draft')
+      )
+    : []
+
+  const waitingGroups = dashFilter !== 'completed' && dashFilter !== 'cancelled'
+    ? activeGroups.filter(g => g.myRelation !== 'waitlist' && g.status === 'waiting_for_participants')
+    : []
+
+  const waitlistGroups = dashFilter !== 'completed' && dashFilter !== 'cancelled'
+    ? activeGroups.filter(g => g.myRelation === 'waitlist' && g.status !== 'cancelled' && g.status !== 'completed')
+    : []
+
+  const completedGroups = dashFilter !== 'upcoming' && dashFilter !== 'cancelled'
+    ? activeGroups.filter(g => g.myRelation !== 'waitlist' && g.status === 'completed')
+    : []
+
+  const cancelledGroups = dashFilter === 'cancelled'
+    ? activeGroups.filter(g => g.status === 'cancelled')
+    : []
 
   // Növbəti seans — sidebar üçün
   const nextSession = useMemo(() => {
@@ -443,8 +548,21 @@ function Sessions() {
       if (s.requester_id === user?.id) learnedHours += s.duration_hours
     }
 
+    for (const g of myGroups) {
+      if (g.status !== 'completed' || g.myRelation === 'waitlist') continue
+      const d = new Date(g.scheduled_at)
+      if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) continue
+      if (g.myRelation === 'teacher') {
+        completedCount += 1
+        taughtHours += g.duration_hours
+      } else if (g.myParticipantStatus === 'attended') {
+        completedCount += 1
+        learnedHours += g.duration_hours
+      }
+    }
+
     return { completedCount, taughtHours, learnedHours }
-  }, [sessions, user])
+  }, [sessions, myGroups, user])
 
   // Tarixçə filtrləri: yalnız tamamlanan + ləğv edilmiş sətirlər göstərilir
   const filteredHistory = (historyRows ?? []).filter(row => {
@@ -800,6 +918,7 @@ function Sessions() {
         {/* Üst sətir: status + rol çipləri | kredit təsiri */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
+            <span className="of-chip of-chip-outline">{t('sessions.dashboard.badgeIndividual')}</span>
             <span className={statusChip}>{t(statusKey)}</span>
             <span className="of-chip of-chip-outline">{role}</span>
             {session.is_trial && (
@@ -1051,6 +1170,82 @@ function Sessions() {
     )
   }
 
+  function renderGroupDashboardCard(g: DashboardGroupRow) {
+    const isTeacher = g.myRelation === 'teacher'
+    const roleLabel =
+      g.myRelation === 'teacher'
+        ? t('sessions.roleTeacher')
+        : g.myRelation === 'waitlist'
+          ? t('groups.on_waitlist_short')
+          : t('sessions.roleStudent')
+
+    const statusChip =
+      g.status === 'confirmed' || g.status === 'completed'
+        ? 'of-chip of-chip-success'
+        : g.status === 'waiting_for_participants'
+          ? 'of-chip of-chip-warning'
+          : g.status === 'cancelled'
+            ? 'of-chip of-chip-danger'
+            : g.status === 'draft'
+              ? 'of-chip of-chip-outline'
+              : 'of-chip of-chip-info'
+
+    const start = new Date(g.scheduled_at)
+
+    return (
+      <article key={`grp-${g.id}`} className="of-card flex flex-col gap-3.5 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="of-chip of-chip-info">{t('groups.badge_group')}</span>
+            <span className={statusChip}>{t(`groups.status_${g.status}`)}</span>
+            <span className="of-chip of-chip-outline">{roleLabel}</span>
+          </div>
+          <span className="text-sm font-semibold text-[var(--primary)]">
+            {g.credit_cost} {t('groups.credits')}
+          </span>
+        </div>
+
+        <div>
+          <h3 className="break-words text-[20px] font-bold leading-tight text-[var(--text-primary)]">
+            <Link to={`/groups/${g.id}`} className="hover:text-[var(--primary)] hover:underline">
+              {g.title}
+            </Link>
+          </h3>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            {skillName(g.skill_name, t)} · {t(`groups.diff_${g.difficulty}`)} · {t(`groups.lang_${g.language}`)}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-[var(--text-secondary)]">
+          {!isTeacher && (
+            <span>
+              {t('sessions.roleTeacher')}:{' '}
+              <b className="text-[var(--text-primary)]">{g.teacher_name ?? '—'}</b>
+            </span>
+          )}
+          <span>{formatDMY(start)}</span>
+          <span>{formatTimeRange(start, g.duration_hours)}</span>
+          <span>
+            👥 <b className="text-[var(--text-primary)]">{g.participant_count}/{g.max_participants}</b> ({t('groups.min_short')}: {g.min_participants})
+          </span>
+        </div>
+
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-soft)]">
+          <div
+            className="h-full rounded-full bg-[var(--primary)]"
+            style={{ width: `${Math.min(100, (g.participant_count / g.max_participants) * 100)}%` }}
+          />
+        </div>
+
+        <div className="flex flex-wrap justify-end gap-2 pt-1">
+          <Link to={`/groups/${g.id}`} className="of-btn of-btn-primary h-10 px-5 text-sm">
+            {isTeacher ? t('groups.manage') : t('groups.open_detail')}
+          </Link>
+        </div>
+      </article>
+    )
+  }
+
   /* Tarixçə sətri — tamamlanan / ləğv edilmiş seanslar */
   function renderHistoryRow(row: HistoryRow) {
     const other = getOtherPerson(row)
@@ -1227,12 +1422,20 @@ function Sessions() {
             </p>
           </header>
 
-          <Link
-            to="/skills"
-            className="of-btn of-btn-outline-primary h-11 px-6 text-sm"
-          >
-            {t('sessions.findSkill')}
-          </Link>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to="/groups"
+              className="of-btn of-btn-primary h-11 px-5 text-sm"
+            >
+              🎓 {t('groups.title')}
+            </Link>
+            <Link
+              to="/skills"
+              className="of-btn of-btn-outline-primary h-11 px-6 text-sm"
+            >
+              {t('sessions.findSkill')}
+            </Link>
+          </div>
         </div>
 
         {/* Tab seçicisi: Seanslar / Tarixçə */}
@@ -1253,14 +1456,41 @@ function Sessions() {
           </button>
         </div>
 
-        {/* Tək tarix filtri (Feature 7) — hər iki tabda görünür */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <label htmlFor="single-date-filter" className="text-sm font-medium text-[var(--text-secondary)]">
-            {t('sessions.history.filterDate')}:
-          </label>
-          <div className="w-full max-w-[240px]">
-            <DatePicker value={dateFilter} onChange={setDateFilter} />
+        {/* Tək tarix filtri + Dərs formatı/status filtrləri (Spec #17) */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <label htmlFor="single-date-filter" className="text-sm font-medium text-[var(--text-secondary)]">
+              {t('sessions.history.filterDate')}:
+            </label>
+            <div className="w-full max-w-[240px]">
+              <DatePicker value={dateFilter} onChange={setDateFilter} />
+            </div>
           </div>
+
+          {view === 'sessions' && (
+            <div className="of-tabs flex-wrap" role="group" aria-label={t('sessions.dashboard.filterGroupLabel')}>
+              {(
+                [
+                  ['all', 'sessions.dashboard.filterAll'],
+                  ['individual', 'sessions.dashboard.filterIndividual'],
+                  ['group', 'sessions.dashboard.filterGroup'],
+                  ['upcoming', 'sessions.dashboard.filterUpcoming'],
+                  ['completed', 'sessions.dashboard.filterCompleted'],
+                  ['cancelled', 'sessions.dashboard.filterCancelled'],
+                ] as const
+              ).map(([key, labelKey]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setDashFilter(key)}
+                  aria-pressed={dashFilter === key}
+                  className={`of-tab of-tab-sm ${dashFilter === key ? 'of-tab-active' : ''}`}
+                >
+                  {t(labelKey)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {noticeMessage && (
@@ -1287,79 +1517,159 @@ function Sessions() {
             {/* İki sütun: 760px seanslar + 416px sidebar (1100px altında bir sütun) */}
             <div className="mt-8 grid grid-cols-1 gap-6 min-[1100px]:grid-cols-[760px_416px]">
 
-              {/* SOL — seans kartları */}
+              {/* SOL — seans kartları: Fərdi + Qrup bölmələri (Spec #17) */}
               <div className="flex flex-col gap-6">
-                {/* PLANLAŞDIRILAN */}
-                <section>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[24px] font-bold">
-                      {t('sessions.scheduledTitle')} ({upcoming.length})
-                    </h2>
-                    <Link
-                      to="/lessons"
-                      className="text-sm font-semibold text-[var(--primary)] transition hover:brightness-110"
-                    >
-                      {t('sessions.viewInCalendar')} →
-                    </Link>
-                  </div>
+                {/* 1) MƏNİM FƏRDİ SEANSLARIM — Planlaşdırılan */}
+                {showIndividual && dashFilter !== 'completed' && dashFilter !== 'cancelled' && (
+                  <section>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-[24px] font-bold">
+                        {t('sessions.dashboard.myIndividualUpcoming')} ({upcoming.length})
+                      </h2>
+                      <Link
+                        to="/lessons"
+                        className="text-sm font-semibold text-[var(--primary)] transition hover:brightness-110"
+                      >
+                        {t('sessions.viewInCalendar')} →
+                      </Link>
+                    </div>
 
-                  {upcoming.length === 0 ? (
-                    <div className="of-soft mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-10 text-center">
-                      {dateFilter ? (
-                        <p className="text-sm text-[var(--text-secondary)]">
-                          {t('sessions.noDateMatch', { date: formatFilterDate(dateFilter) })}
-                        </p>
-                      ) : (
-                        <>
+                    {upcoming.length === 0 ? (
+                      <div className="of-soft mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-10 text-center">
+                        {dateFilter ? (
                           <p className="text-sm text-[var(--text-secondary)]">
-                            {t('sessions.emptyScheduledPre')}{' '}
-                            <Link
-                              to="/skills"
-                              className="font-semibold text-[var(--primary)] underline"
-                            >
-                              {t('nav.skills')}
-                            </Link>{' '}
-                            {t('sessions.emptyScheduledPost')}
+                            {t('sessions.noDateMatch', { date: formatFilterDate(dateFilter) })}
                           </p>
-                          <Link to="/skills" className="of-btn of-btn-primary h-10 px-5 text-sm">
-                            {t('requests.emptyAction')}
-                          </Link>
-                        </>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="mt-4 flex flex-col gap-4">
-                      {upcoming.map(session => renderSessionCard(session))}
-                    </div>
-                  )}
-                </section>
+                        ) : (
+                          <>
+                            <p className="text-sm text-[var(--text-secondary)]">
+                              {t('sessions.emptyScheduledPre')}{' '}
+                              <Link
+                                to="/skills"
+                                className="font-semibold text-[var(--primary)] underline"
+                              >
+                                {t('nav.skills')}
+                              </Link>{' '}
+                              {t('sessions.emptyScheduledPost')}
+                            </p>
+                            <Link to="/skills" className="of-btn of-btn-primary h-10 px-5 text-sm">
+                              {t('requests.emptyAction')}
+                            </Link>
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="mt-4 flex flex-col gap-4">
+                        {upcoming.map(session => renderSessionCard(session))}
+                      </div>
+                    )}
+                  </section>
+                )}
 
-                {/* TAMAMLANAN */}
-                <section>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[24px] font-bold">
-                      {t('sessions.completedTitle')} ({past.length})
+                {/* 2) MƏNİM QRUP DƏRSLƏRİM — Planlaşdırılan */}
+                {showGroup && dashFilter !== 'completed' && dashFilter !== 'cancelled' && (
+                  <section>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-[24px] font-bold">
+                        {t('sessions.dashboard.myGroupLessons')} ({upcomingGroups.length})
+                      </h2>
+                      <Link
+                        to="/groups"
+                        className="text-sm font-semibold text-[var(--primary)] transition hover:brightness-110"
+                      >
+                        {t('sessions.dashboard.discoverGroups')} →
+                      </Link>
+                    </div>
+
+                    {upcomingGroups.length === 0 ? (
+                      <div className="of-soft mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-8 text-center">
+                        <p className="text-sm text-[var(--text-secondary)]">
+                          {t('sessions.dashboard.emptyGroups')}
+                        </p>
+                        <Link to="/groups" className="of-btn of-btn-outline-primary h-10 px-5 text-sm">
+                          {t('sessions.dashboard.discoverGroups')}
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="mt-4 flex flex-col gap-4">
+                        {upcomingGroups.map(g => renderGroupDashboardCard(g))}
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* 3) İŞTİRAKÇI GÖZLƏNİLƏN QRUPLAR (Waiting for Participants) */}
+                {showGroup && waitingGroups.length > 0 && (
+                  <section>
+                    <h2 className="text-[22px] font-bold">
+                      {t('sessions.dashboard.waitingParticipants')} ({waitingGroups.length})
                     </h2>
-                    <Link
-                      to="/lessons"
-                      className="text-sm font-semibold text-[var(--primary)] transition hover:brightness-110"
-                    >
-                      {t('sessions.viewInCalendar')} →
-                    </Link>
-                  </div>
-
-                  {past.length === 0 ? (
-                    <div className="of-soft mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-10 text-center">
-                      <p className="text-sm text-[var(--text-secondary)]">
-                        {t('sessions.emptyCompleted')}
-                      </p>
-                    </div>
-                  ) : (
                     <div className="mt-4 flex flex-col gap-4">
-                      {past.map(session => renderSessionCard(session))}
+                      {waitingGroups.map(g => renderGroupDashboardCard(g))}
                     </div>
-                  )}
-                </section>
+                  </section>
+                )}
+
+                {/* 4) GÖZLƏMƏ / MARAQ SİYAHISI (Waitlist) */}
+                {showGroup && waitlistGroups.length > 0 && (
+                  <section>
+                    <h2 className="text-[22px] font-bold">
+                      {t('sessions.dashboard.myWaitlist')} ({waitlistGroups.length})
+                    </h2>
+                    <div className="mt-4 flex flex-col gap-4">
+                      {waitlistGroups.map(g => renderGroupDashboardCard(g))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 5) TAMAMLANMIŞ SEANSLAR (Fərdi + Qrup) */}
+                {dashFilter !== 'upcoming' && dashFilter !== 'cancelled' && (
+                  <section>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-[24px] font-bold">
+                        {t('sessions.completedTitle')} ({past.length + completedGroups.length})
+                      </h2>
+                      <Link
+                        to="/lessons"
+                        className="text-sm font-semibold text-[var(--primary)] transition hover:brightness-110"
+                      >
+                        {t('sessions.viewInCalendar')} →
+                      </Link>
+                    </div>
+
+                    {past.length + completedGroups.length === 0 ? (
+                      <div className="of-soft mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border)] px-6 py-10 text-center">
+                        <p className="text-sm text-[var(--text-secondary)]">
+                          {t('sessions.emptyCompleted')}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="mt-4 flex flex-col gap-4">
+                        {past.map(session => renderSessionCard(session))}
+                        {completedGroups.map(g => renderGroupDashboardCard(g))}
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* 6) LƏĞV EDİLMİŞ SEANSLAR (Cancelled filtri seçiləndə) */}
+                {dashFilter === 'cancelled' && (
+                  <section>
+                    <h2 className="text-[24px] font-bold">
+                      {t('sessions.dashboard.cancelledTitle')} ({cancelledIndividual.length + cancelledGroups.length})
+                    </h2>
+                    {cancelledIndividual.length + cancelledGroups.length === 0 ? (
+                      <div className="of-soft mt-4 rounded-2xl border-2 border-[var(--border)] px-6 py-10 text-center text-sm text-[var(--text-secondary)]">
+                        {t('sessions.history.empty')}
+                      </div>
+                    ) : (
+                      <div className="mt-4 flex flex-col gap-4">
+                        {cancelledIndividual.map(session => renderSessionCard(session))}
+                        {cancelledGroups.map(g => renderGroupDashboardCard(g))}
+                      </div>
+                    )}
+                  </section>
+                )}
               </div>
 
               {/* SAĞ — sidebar */}

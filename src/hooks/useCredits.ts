@@ -2,6 +2,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from './useAuth'
+import { useDataChanged } from '../lib/dataEvents'
 
 type CreditTransaction = {
   id: number
@@ -35,10 +36,32 @@ export function useCredits() {
   const [balance, setBalance] = useState<number | null>(null)
   const [history, setHistory] = useState<CreditTransaction[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [loaded, setLoaded] = useState(false)
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
 
-  // react.dev tövsiyəsi: fetch funksiyası effect daxilində,
-  // bütün setState çağırışları await-dən SONRA olur
+  const reload = useCallback(async () => {
+    if (!user) return
+
+    const userId = user.id
+
+    try {
+      const [profileRes, historyRes] = await fetchCreditData(userId)
+
+      if (profileRes.error) throw profileRes.error
+      if (historyRes.error) throw historyRes.error
+
+      setBalance(profileRes.data.credit_balance)
+      setHistory(historyRes.data ?? [])
+      setError(null)
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : null
+      )
+    } finally {
+      setLoadedUserId(userId)
+    }
+  }, [user])
+
+  // İstifadəçi daxil olduqda və ya dəyişdikdə balansı dərhal yüklə
   useEffect(() => {
     if (!user) return
 
@@ -64,7 +87,7 @@ export function useCredits() {
           err instanceof Error ? err.message : null
         )
       } finally {
-        if (!ignore) setLoaded(true)
+        if (!ignore) setLoadedUserId(userId)
       }
     }
 
@@ -75,36 +98,16 @@ export function useCredits() {
     }
   }, [user])
 
-  // Xəta hallarında "yenidən cəhd et" düyməsi üçün səssiz yeniləmə
-  const reload = useCallback(async () => {
-    if (!user) return
-
-    const userId = user.id
-
-    try {
-      const [profileRes, historyRes] = await fetchCreditData(userId)
-
-      if (profileRes.error) throw profileRes.error
-      if (historyRes.error) throw historyRes.error
-
-      setBalance(profileRes.data.credit_balance)
-      setHistory(historyRes.data ?? [])
-      setError(null)
-    } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : null
-      )
-    } finally {
-      setLoaded(true)
-    }
-  }, [user])
+  // Qrup dərsi tamamlandıqda və ya kredit əməliyyatı olduqda bütün komponentlərdə (Navbar daxil) balansı yenilə
+  useDataChanged(['credits'], () => {
+    void reload()
+  })
 
   return {
-    balance,
-    history,
-    // Auth həll olunmayanadək və ya ilk yüklənmə bitməyənədək yüklənmə statusu
-    loading: authLoading || (!loaded && !!user),
-    error,
+    balance: user ? balance : null,
+    history: user ? history : [],
+    loading: authLoading || (!!user && loadedUserId !== user.id),
+    error: user ? error : null,
     reload,
   }
 }

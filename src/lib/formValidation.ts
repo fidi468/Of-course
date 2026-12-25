@@ -120,8 +120,8 @@ export function dbErrorText(
     return t('errors.permission')
   }
 
-  /* Migrasiya 51 — escrow + sınaq dərsi xəta kodları */
-  if (message.includes('booking_conflict')) {
+  /* Migrasiya 51 & 57/60 — toqquşma və balans xəta kodları */
+  if (message.includes('booking_conflict') || message.includes('schedule_conflict')) {
     return t('errors.bookingConflict')
   }
   if (message.includes('escrow_insufficient')) {
@@ -140,8 +140,8 @@ export function dbErrorText(
     return t('errors.cancelAfterStart')
   }
   if (
+    message.includes('insufficient_credits') ||
     message.includes('kifayət qədər kredit') ||
-    message.includes('krediti çatmır') ||
     message.includes('krediti çatmır')
   ) {
     return t('errors.insufficientCredits')
