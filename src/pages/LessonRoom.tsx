@@ -17,7 +17,7 @@
  * - complete_lesson vaxt yoxlaması edir (dərs müddəti tamamlanmalıdır)
  */
 
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useLessonRoom } from '../hooks/useLessonRoom'
@@ -341,21 +341,37 @@ export default function LessonRoom() {
   // Yalnız 'accepted' statuslu dərslər üçün otağa icazə veririk
   // (completed olanda artıq video dərs yoxdur)
   if (lessonRequest.status !== 'accepted') {
+    const isCompleted =
+      lessonRequest.status === 'completed' || lessonRequest.status === 'pending_review'
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#fbf9ff] p-6">
         <div className="max-w-md rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-sm">
           <h1 className="text-lg font-bold text-[#281078]">
-            {t('liveLesson.notAcceptedTitle')}
+            {isCompleted ? t('liveLesson.completed') : t('liveLesson.notAcceptedTitle')}
           </h1>
           <p className="mt-2 text-sm text-[#60477f]">
-            {t('liveLesson.notAcceptedMsg')}
+            {lessonRequest.status === 'completed'
+              ? t('liveLesson.completedMsg')
+              : lessonRequest.status === 'pending_review'
+                ? t('liveLesson.pendingReview')
+                : t('liveLesson.notAcceptedMsg')}
           </p>
-          <button
-            onClick={handleBackToSessions}
-            className="mt-6 rounded-full bg-[#7022bd] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5d1ba0]"
-          >
-            {t('liveLesson.backToSessions')}
-          </button>
+          <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            {isCompleted && (
+              <Link
+                to={`/messages?lesson=${lessonRequest.id}`}
+                className="rounded-full border border-[#7022bd] px-5 py-2.5 text-sm font-semibold text-[#7022bd] transition hover:bg-[#f4e8ff]"
+              >
+                {t('chat.lessonChatBtn')}
+              </Link>
+            )}
+            <button
+              onClick={handleBackToSessions}
+              className="rounded-full bg-[#7022bd] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5d1ba0]"
+            >
+              {t('liveLesson.backToSessions')}
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -422,6 +438,16 @@ export default function LessonRoom() {
               {otherConfirmed ? ` · ${t('liveLesson.otherConfirmed')}` : ''}
             </span>
           )}
+
+          {/* Dərs çatı keçidi */}
+          <Link
+            to={`/messages?lesson=${lessonRequest.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+          >
+            {t('chat.lessonChatBtn')}
+          </Link>
 
           {/* Materiallar düyməsi (Feature 1.3) */}
           <button

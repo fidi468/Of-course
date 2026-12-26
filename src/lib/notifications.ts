@@ -44,6 +44,12 @@ export type NotificationType =
   | 'group_interest_ready'
   | 'group_completed'
   | 'group_deadline_warning'
+  | 'lesson_rescheduled'
+  | 'message_request'
+  | 'message_request_new'
+  | 'message_request_accepted'
+  | 'message_new'
+  | 'lesson_message_new'
 
 export type AppNotification = {
   id: number
@@ -121,7 +127,15 @@ export function notificationLink(
   if (type === 'bilo_question_answered') return null
 
   if (type === 'starting_credits' || type === 'referral_bonus') return '/wallet'
-  if (type.startsWith('group_')) return '/groups'
+  if (type === 'message_request' || type === 'message_request_new') return '/messages?tab=requests'
+  if (
+    type === 'message_request_accepted' ||
+    type === 'message_new' ||
+    type === 'lesson_message_new'
+  ) {
+    return '/messages'
+  }
+  if (type.startsWith('group_')) return '/sessions'
 
   if (lessonRequestId === null) return null
 

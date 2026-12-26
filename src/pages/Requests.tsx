@@ -577,7 +577,16 @@ function Requests() {
                         </>
                       )}
 
-                      {activeTab === 'incoming' && isAccepted && (
+                      {(isAccepted || request.status === 'completed') && (
+                        <Link
+                          to={`/messages?lesson=${request.id}`}
+                          className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+                        >
+                          {t('chat.lessonChatBtn')}
+                        </Link>
+                      )}
+
+                      {isAccepted && (
                         <Link
                           to={`/lessons/${request.id}/room`}
                           className="of-btn of-btn-primary h-10 px-5 text-sm"

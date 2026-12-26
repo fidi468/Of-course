@@ -18,9 +18,15 @@ import { useAuth } from '../hooks/useAuth'
 import { useTranslation } from 'react-i18next'
 import AvailabilityCalendar from '../components/AvailabilityCalendar'
 import ReportModal from '../components/ReportModal'
+import MessageRequestModal from '../components/MessageRequestModal'
 import { Skeleton, SkeletonRow } from '../components/Skeleton'
 import { formatDMY } from '../lib/azDate'
 import { skillName, skillCategory } from '../lib/skillI18n'
+import {
+  fetchChatRelationshipStatus,
+  unblockChatUser,
+  type ChatRelationshipStatus,
+} from '../lib/chatService'
 
 type PublicProfileRow = {
   id: string
@@ -37,7 +43,21 @@ type PublicSkill = {
   type: 'teach' | 'learn'
   level: string | null
   description: string | null
+  is_active?: boolean | null
   skills: { id: number; name: string; category: string } | null
+}
+
+type PublicGroupSession = {
+  id: string
+  title: string
+  skill_name: string
+  category: string
+  scheduled_at: string
+  duration_hours: number
+  credit_cost: number
+  participant_count: number
+  max_participants: number
+  status: string
 }
 
 type PortfolioKind =
@@ -117,6 +137,10 @@ export default function PublicProfile() {
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([])
   const [reviews, setReviews] = useState<ReviewRow[]>([])
   const [stats, setStats] = useState<TeacherStats | null>(null)
+  const [groupSessions, setGroupSessions] = useState<PublicGroupSession[]>([])
+  const [chatRel, setChatRel] = useState<ChatRelationshipStatus | null>(null)
+  const [showMessageRequestModal, setShowMessageRequestModal] = useState(false)
+  const [chatBusy, setChatBusy] = useState(false)
   const [showReportModal, setShowReportModal] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -129,7 +153,7 @@ export default function PublicProfile() {
     let ignore = false
 
     async function loadAll() {
-      const [profileRes, skillsRes, portfolioRes, reviewsRes, statsRes] =
+      const [profileRes, skillsRes, portfolioRes, reviewsRes, statsRes, groupsRes] =
         await Promise.all([
           supabase
             .from('profiles')
@@ -140,7 +164,7 @@ export default function PublicProfile() {
             .single(),
           supabase
             .from('user_skills')
-            .select('id, type, level, description, skills(id, name, category)')
+            .select('id, type, level, description, is_active, skills(id, name, category)')
             .eq('user_id', id!)
             .order('created_at', { ascending: false }),
           supabase
@@ -171,6 +195,14 @@ export default function PublicProfile() {
             .order('created_at', { ascending: false })
             .limit(8),
           supabase.rpc('get_teacher_public_stats', { p_teacher_id: id! }),
+          supabase
+            .from('group_lesson_cards')
+            .select(
+              'id, title, skill_name, category, scheduled_at, duration_hours, credit_cost, participant_count, max_participants, status'
+            )
+            .eq('teacher_id', id!)
+            .in('status', ['open', 'waiting_for_participants', 'confirmed', 'in_progress'])
+            .order('scheduled_at', { ascending: true }),
         ])
 
       if (ignore) return
@@ -189,6 +221,18 @@ export default function PublicProfile() {
       )
       setPortfolio((portfolioRes.data ?? []) as unknown as PortfolioItem[])
       setReviews((reviewsRes.data ?? []) as unknown as ReviewRow[])
+      setGroupSessions((groupsRes.data ?? []) as unknown as PublicGroupSession[])
+
+      if (user) {
+        try {
+          const rel = await fetchChatRelationshipStatus(id!)
+          if (!ignore) setChatRel(rel)
+        } catch {
+          if (!ignore) setChatRel({ state: 'can_request' })
+        }
+      } else {
+        setChatRel(null)
+      }
 
       // SETOF funksiyası massiv qaytarır — birinci sətri götür
       const statsRaw = statsRes.data as unknown as
@@ -205,7 +249,7 @@ export default function PublicProfile() {
     return () => {
       ignore = true
     }
-  }, [id, authLoading, isSelf, t])
+  }, [id, authLoading, isSelf, t, user])
 
   if (authLoading) {
     return (
@@ -253,8 +297,8 @@ export default function PublicProfile() {
     )
   }
 
-  const teachSkills = skills.filter(s => s.type === 'teach')
-  const learnSkills = skills.filter(s => s.type === 'learn')
+  const teachSkills = skills.filter(s => s.type === 'teach' && s.is_active !== false)
+  const learnSkills = skills.filter(s => s.type === 'learn' && s.is_active !== false)
   const trustKeyVal = trustKey(profile.trust_level)
   // Dil-bitar xronoloji format (az/en/ru/tr ICU fərqlərindən asılı olmasın)
   const memberDate = new Date(profile.created_at)
@@ -353,9 +397,68 @@ export default function PublicProfile() {
             </p>
           )}
 
-          {/* Şikayət et — yalnız digər istifadəçinin profilində.
-              Qonaq: qayıdış ünvanı ilə /login-a yönlənir (Faza 6.2 pattern). */}
-          <div className="mt-4 text-right">
+          {/* Mesaj sorğusu (Request-to-Chat) + Şikayət et */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f3e6fb] pt-4 dark:border-[#3d2f66]">
+            <div className="flex flex-wrap items-center gap-2">
+              {!user ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('/login', { state: { from: `/profile/${id}` } })}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#8321D4] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6e1ab4] dark:bg-[#A855F7]"
+                >
+                  ✉ {t('chat.profile.sendRequest')}
+                </button>
+              ) : chatRel?.state === 'connected' && chatRel.conversation_id ? (
+                <Link
+                  to={`/messages?c=${chatRel.conversation_id}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#8321D4] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6e1ab4] dark:bg-[#A855F7]"
+                >
+                  ✉ {t('chat.profile.openChat')}
+                </Link>
+              ) : chatRel?.state === 'pending_incoming' ? (
+                <Link
+                  to="/messages?tab=requests"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#8321D4] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6e1ab4] dark:bg-[#A855F7]"
+                >
+                  ✉ {t('chat.profile.respondIncoming')}
+                </Link>
+              ) : chatRel?.state === 'pending_outgoing' ? (
+                <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#e0d5f5] bg-[#faf4fd] px-3.5 py-2 text-xs font-semibold text-[#8065a8] dark:border-[#3d2f66] dark:bg-[#342a57] dark:text-[#c4b5e4]">
+                  ⏳ {t('chat.profile.pendingOutgoing')}
+                </span>
+              ) : chatRel?.state === 'blocked_by_me' ? (
+                <button
+                  type="button"
+                  disabled={chatBusy}
+                  onClick={async () => {
+                    setChatBusy(true)
+                    try {
+                      await unblockChatUser(profile.id)
+                      const nextRel = await fetchChatRelationshipStatus(profile.id)
+                      setChatRel(nextRel)
+                    } finally {
+                      setChatBusy(false)
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e0d5f5] px-3.5 py-2 text-xs font-semibold text-[#8321D4] transition hover:bg-[#faf4fd] dark:border-[#3d2f66] dark:text-[#d3aefc]"
+                >
+                  {t('chat.actions.unblock')}
+                </button>
+              ) : chatRel?.state === 'closed' ? (
+                <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#e0d5f5] bg-[#faf4fd] px-3.5 py-2 text-xs font-medium text-[#8065a8] dark:border-[#3d2f66] dark:bg-[#342a57] dark:text-[#a795cd]">
+                  {t('chat.profile.closed')}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowMessageRequestModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#8321D4] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6e1ab4] dark:bg-[#A855F7]"
+                >
+                  ✉ {t('chat.profile.sendRequest')}
+                </button>
+              )}
+            </div>
+
             <button
               onClick={() => {
                 if (!user) {
@@ -370,6 +473,19 @@ export default function PublicProfile() {
             </button>
           </div>
         </section>
+
+        {/* Request-to-Chat modalı (yalnız 1 ilkin düz mətn mesajı) */}
+        {showMessageRequestModal && (
+          <MessageRequestModal
+            recipientId={profile.id}
+            recipientName={profile.full_name || t('skills.user')}
+            onClose={() => setShowMessageRequestModal(false)}
+            onSent={() => {
+              setChatRel({ state: 'pending_outgoing' })
+              setShowMessageRequestModal(false)
+            }}
+          />
+        )}
 
         {/* Şikayət modalı (submit_report RPC — rate limited) */}
         {showReportModal && (
@@ -447,6 +563,44 @@ export default function PublicProfile() {
                   </Link>
                 </article>
               ))}
+            </div>
+          )}
+
+          {/* Müəllimin aktiv qrup seansları — həm fərdi, həm qrup şəklində qoşulma */}
+          {groupSessions.length > 0 && (
+            <div className="mt-4">
+              <h3 className="mb-2.5 text-xs font-bold text-[#604c85] dark:text-[#c4b5e4]">
+                {t('groups.badge_group')} ({groupSessions.length})
+              </h3>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {groupSessions.map(g => (
+                  <article
+                    key={g.id}
+                    className="flex flex-col justify-between rounded-xl border border-[#eac8f5] bg-[#faf4fd] p-4 dark:border-[#3d2f66] dark:bg-[#2a2048]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#eef7ee] px-2.5 py-0.5 text-[9px] font-bold text-[#166534] dark:bg-[#1b3324] dark:text-[#9be3b2]">
+                          {t('groups.badge_group')} · {g.participant_count}/{g.max_participants}
+                        </span>
+                        <span className="text-[10px] font-bold text-[#8321D4] dark:text-[#d3aefc]">
+                          {g.credit_cost} {t('groups.credits')}
+                        </span>
+                      </div>
+                      <h4 className="mt-2 text-xs font-bold">{g.title}</h4>
+                      <p className="mt-0.5 text-[10px] text-[#8065a8] dark:text-[#a795cd]">
+                        {skillName(g.skill_name, t)} · {formatDMY(new Date(g.scheduled_at))}
+                      </p>
+                    </div>
+                    <Link
+                      to={`/groups/${g.id}`}
+                      className="mt-3 w-full rounded-lg bg-[#861bd2] py-2 text-center text-[10px] font-semibold text-white transition hover:bg-[#7015b5]"
+                    >
+                      {t('groups.open_detail')}
+                    </Link>
+                  </article>
+                ))}
+              </div>
             </div>
           )}
         </section>

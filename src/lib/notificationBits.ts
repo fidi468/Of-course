@@ -152,6 +152,30 @@ export const ICONS: Record<NotificationType, IconStyle> = {
     path: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
     className: 'ntf-warning',
   },
+  lesson_rescheduled: {
+    path: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    className: 'ntf-warning',
+  },
+  message_request: {
+    path: 'M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4-.8L3 21l1.9-3.8A7.32 7.32 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+    className: 'ntf-purple',
+  },
+  message_request_new: {
+    path: 'M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4-.8L3 21l1.9-3.8A7.32 7.32 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+    className: 'ntf-purple',
+  },
+  message_request_accepted: {
+    path: 'M5 13l4 4L19 7m-8 13a9 9 0 110-18 9 9 0 010 18z',
+    className: 'ntf-success',
+  },
+  message_new: {
+    path: 'M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4-.8L3 21l1.9-3.8A7.32 7.32 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+    className: 'ntf-purple',
+  },
+  lesson_message_new: {
+    path: 'M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4-.8L3 21l1.9-3.8A7.32 7.32 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+    className: 'ntf-purple',
+  },
 }
 
 /** Relative vaxt: <1 dəq "indi", sonra dəq/saat/gün əvvəl.

@@ -22,6 +22,11 @@ import { formatDMY } from '../lib/azDate'
 import { useTranslation } from 'react-i18next'
 import { nameModerationErrorText } from '../lib/moderationClient'
 import PlatformStatsSection from '../components/PlatformStatsSection'
+import {
+  adminListMessageReports,
+  adminResolveMessageReport,
+  type AdminMessageReport,
+} from '../lib/chatService'
 
 type ProfileRow = {
   id: string
@@ -205,6 +210,14 @@ export default function Admin() {
           {t('admin.biloQuestionsTitle')}
         </h2>
         <BiloQuestionsSection t={t} />
+      </section>
+
+      {/* Chat Moderation Reports (migration 61) */}
+      <section className="mt-8">
+        <h2 className="text-lg font-bold text-[#281078]">
+          {t('chat.admin.title')}
+        </h2>
+        <ChatReportsSection t={t} />
       </section>
 
       {/* Reports section — filtrlər + daxili qeydlər (migration 32) */}
@@ -2079,6 +2092,158 @@ function AdminAvatarModerationSection({ t }: { t: (key: string) => string }) {
                   </button>
                 </div>
               )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ChatReportsSection({ t }: { t: (key: string) => string }) {
+  const [statusFilter, setStatusFilter] = useState<string>('pending')
+  const [rows, setRows] = useState<AdminMessageReport[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [busyId, setBusyId] = useState<number | null>(null)
+
+  const loadReports = useCallback(async () => {
+    await Promise.resolve()
+    setLoading(true)
+    setError('')
+    try {
+      const list = await adminListMessageReports(statusFilter)
+      setRows(list)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Error')
+    } finally {
+      setLoading(false)
+    }
+  }, [statusFilter])
+
+  useEffect(() => {
+    let ignore = false
+    async function run() {
+      await Promise.resolve()
+      if (!ignore) await loadReports()
+    }
+    void run()
+    return () => {
+      ignore = true
+    }
+  }, [loadReports])
+
+  async function resolveReport(
+    reportId: number,
+    nextStatus: 'reviewed' | 'resolved' | 'dismissed'
+  ) {
+    const note = window.prompt(t('chat.admin.notePrompt')) ?? ''
+    setBusyId(reportId)
+    setError('')
+    try {
+      await adminResolveMessageReport(reportId, nextStatus, note)
+      await loadReports()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Error')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  return (
+    <div className="mt-3">
+      <div className="mb-3 flex flex-wrap gap-2">
+        {(['pending', 'reviewed', 'resolved', 'dismissed', 'all'] as const).map(st => (
+          <button
+            key={st}
+            type="button"
+            onClick={() => setStatusFilter(st)}
+            className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
+              statusFilter === st
+                ? 'bg-[#861bd2] text-white'
+                : 'border border-[#ead0f6] text-[#8065a8] hover:bg-[#faf4fd]'
+            }`}
+          >
+            {t(`chat.admin.status_${st}`)}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <p className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
+          {error}
+        </p>
+      )}
+
+      {loading ? (
+        <p className="text-sm text-[#8065a8]">{t('common.loading')}</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-[#8065a8]">{t('chat.admin.empty')}</p>
+      ) : (
+        <div className="space-y-3">
+          {rows.map(r => (
+            <div
+              key={r.id}
+              className="rounded-xl border border-[#ead0f6] bg-white p-4 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-semibold text-[#281078]">
+                  <span>{r.reporter_name || r.reporter_id.slice(0, 8)}</span>
+                  <span className="mx-1.5 text-[#a18bb8]">→</span>
+                  <span className="text-red-700">
+                    {r.reported_name || r.reported_user_id.slice(0, 8)}
+                  </span>
+                  <span className="ml-2 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] text-purple-700">
+                    {t(`chat.report.reason_${r.reason}`)}
+                  </span>
+                </div>
+                <span className="text-[10px] text-[#a18bb8]">
+                  {formatDMY(new Date(r.created_at))} · {t(`chat.admin.status_${r.status}`)}
+                </span>
+              </div>
+
+              {(r.message_content || r.request_content) && (
+                <p className="mt-2 rounded-lg bg-[#faf4fd] px-3 py-2 text-[11px] text-[#604c85]">
+                  “{r.message_content ?? r.request_content}”
+                </p>
+              )}
+
+              {r.description && (
+                <p className="mt-1.5 text-[11px] text-[#8065a8]">{r.description}</p>
+              )}
+
+              {r.admin_note && (
+                <p className="mt-1 text-[10px] italic text-[#8065a8]">
+                  {t('chat.admin.noteLabel')}: {r.admin_note}
+                </p>
+              )}
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busyId === r.id}
+                  onClick={() => void resolveReport(r.id, 'reviewed')}
+                  className="rounded-lg border border-[#ead0f6] px-3 py-1.5 text-[10px] font-semibold text-[#8065a8] hover:bg-[#faf4fd]"
+                >
+                  {t('chat.admin.markReviewed')}
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === r.id}
+                  onClick={() => void resolveReport(r.id, 'resolved')}
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-emerald-700"
+                >
+                  {t('chat.admin.markResolved')}
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === r.id}
+                  onClick={() => void resolveReport(r.id, 'dismissed')}
+                  className="rounded-lg border border-gray-200 px-3 py-1.5 text-[10px] font-semibold text-gray-600 hover:bg-gray-50"
+                >
+                  {t('chat.admin.markDismissed')}
+                </button>
+              </div>
             </div>
           ))}
         </div>

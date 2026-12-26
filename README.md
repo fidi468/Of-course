@@ -114,6 +114,8 @@ Miqrasiyalar `src/database/` qovluğundadır və **Supabase Dashboard → SQL Ed
 | **57** | **57_group_learning.sql** | **QRUP DƏRSLƏRİ: app_settings, group_lessons, group_participants, group_waitlist; status maşını (draft→open→confirmed→in_progress→completed/cancelled + waiting_for_participants); qeydiyyatda kredit KESİLMİR; iştirak əsaslı idempotent köçürmə (attended ödəyir, müəllim faktiki cəmi alır); waitlist promosiyası; təkrar-vaxt (təklif+cavablar); get_group_room server tərəfli icazə; cron: deadline/təsdiq/gözləmə-ləğv/xatırlatma 24h+1h/auto-complete (YENİ)** |
 | **58** | **58_email_notifications.sql** | **AĞILLI E-POÇT: notification_preferences (master+13 növ, RLS), notification_queue (idempotensiya, retry backoff), enqueue_notification_email (tercih qapısı), kredit-tx trigger (bütün kredit axınları e-poçt), group_notify/notify_request_change/send_lesson_reminders e-poçt inteqrasiyası; cron email-queue-processor (pg_net → Edge) (YENİ)** |
 | **59** | **59_group_public_view.sql** | **Qrup kəşfi üçün ictimai VIEW (group_lesson_cards): yalnız saylar + ictimai sahələr; room_name/e-poçt YOXDUR (YENİ)** |
+| **60** | **60_group_email_upgrade.sql** | **Qrup dərsləri və ağıllı e-poçt təkmilləşdirməsi: gözləmə siyahısı maraq bildirişi, qrup rəyləri, iştirak təsdiqi (YENİ)** |
+| **61** | **61_fixes_and_secure_chat.sql** | **OAuth (Facebook/Google) icazə düzəlişi (`email_is_confirmed`), dərs otağı giriş və toqquşma düzəlişləri + TƏHLÜKƏSİZ REAL-VAXT ÇAT SİSTEMİ: Request-to-Chat (1 ilkin düz mətn mesajı, link qadağası, 24s cooldown), 3 söhbət növü (`direct`, `individual_lesson`, `group_lesson`), bloklama (`user_blocks`), moderator şikayətləri (`message_reports`), məxfilik tənzimləmələri (`chat_preferences`), RLS + Realtime (YENİ)** |
 
 ## Deploy
 

@@ -13,6 +13,7 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
+import { useUnreadChat } from '../hooks/useUnreadChat'
 import { useTranslation } from 'react-i18next'
 import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
@@ -22,20 +23,24 @@ import HamburgerMenu from './HamburgerMenu'
 export default function Navbar() {
   const { user, loading } = useAuth()
   const { balance, loading: creditsLoading } = useCredits()
+  const { totalBadge: unreadChatCount } = useUnreadChat()
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useTranslation()
 
-  const userInitial = user?.email
-    ? user.email.charAt(0).toUpperCase()
-    : 'U'
+  const rawNameOrEmail =
+    (typeof user?.user_metadata?.full_name === 'string' && user.user_metadata.full_name.trim()) ||
+    (typeof user?.user_metadata?.name === 'string' && user.user_metadata.name.trim()) ||
+    user?.email ||
+    'U'
+  const userInitial = rawNameOrEmail.trim().charAt(0).toUpperCase() || 'U'
 
   const navLinks = [
     { path: '/skills', label: t('nav.skills') },
-    { path: '/groups', label: t('nav.groups') },
     { path: '/lessons', label: t('nav.calendar') },
     { path: '/requests', label: t('nav.requests') },
     { path: '/sessions', label: t('nav.sessions') },
+    { path: '/messages', label: t('nav.messages'), badge: unreadChatCount },
     { path: '/reviews', label: t('nav.reviews') },
     { path: '/wallet', label: t('nav.wallet') },
   ]
@@ -92,20 +97,25 @@ export default function Navbar() {
                   to={item.path}
                   id={tourId}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-lg px-2.5 py-2 text-sm transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm transition-colors ${
                     active
                       ? 'bg-[var(--nav-active-bg)] font-semibold text-[var(--primary)]'
                       : 'font-medium text-[var(--text-primary)] hover:bg-[var(--bg-soft)]'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {Boolean(item.badge && item.badge > 0) && (
+                    <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--primary)] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[var(--primary-contrast)]">
+                      {item.badge! > 99 ? '99+' : item.badge}
+                    </span>
+                  )}
                 </Link>
               )
             })}
           </div>
         )}
 
-        {/* Qonaq — açıq kataloq keçidləri: Bacarıqlar + Qrup Dərsləri */}
+        {/* Qonaq — açıq kataloq keçidi: Bacarıqlar (fərdi + qrup birgə) */}
         {!user && !loading && (
           <div className="hidden items-center gap-1 md:flex">
             <Link
@@ -118,17 +128,6 @@ export default function Navbar() {
               }`}
             >
               {t('nav.skills')}
-            </Link>
-            <Link
-              to="/groups"
-              aria-current={location.pathname.startsWith('/groups') ? 'page' : undefined}
-              className={`rounded-lg px-4 py-2 text-base transition-colors ${
-                location.pathname.startsWith('/groups')
-                  ? 'bg-[var(--nav-active-bg)] font-semibold text-[var(--primary)]'
-                  : 'font-medium text-[var(--text-primary)] hover:bg-[var(--bg-soft)]'
-              }`}
-            >
-              {t('nav.groups')}
             </Link>
           </div>
         )}

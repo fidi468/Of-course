@@ -27,6 +27,7 @@ import ReferralCard from '../components/ReferralCard'
 import MentorBadgeCard from '../components/MentorBadgeCard'
 import AccountDeletion from '../components/AccountDeletion'
 import NotificationSettings from '../components/NotificationSettings'
+import ChatPrivacySettings from '../components/ChatPrivacySettings'
 import { Skeleton, SkeletonRow, SkeletonStatCard } from '../components/Skeleton'
 import { emitDataChanged } from '../lib/dataEvents'
 
@@ -1151,12 +1152,19 @@ function Profile() {
                 {t('profile.editProfile')}
               </button>
               <div className="flex items-center gap-4 text-xs">
-                <button
-                  onClick={openPwdModal}
-                  className="text-[#89859A] underline transition hover:text-purple-600"
-                >
-                  {t('profile.changePassword')}
-                </button>
+                {Boolean(
+                  user?.email &&
+                    (user?.app_metadata?.provider === 'email' ||
+                      (Array.isArray(user?.app_metadata?.providers) &&
+                        (user.app_metadata.providers as string[]).includes('email')))
+                ) && (
+                  <button
+                    onClick={openPwdModal}
+                    className="text-[#89859A] underline transition hover:text-purple-600"
+                  >
+                    {t('profile.changePassword')}
+                  </button>
+                )}
                 <button
                   onClick={handleSignOut}
                   className="text-[#89859A] underline transition hover:text-red-500"
@@ -1556,6 +1564,9 @@ function Profile() {
 
         {/* 8. TƏLİM MƏQSƏDLƏRİ (İnkişaf Planı — Feature 2) */}
         <GoalsSection />
+
+        {/* 8.5. MƏXFİLİK → MESAJLAŞMA TƏNZİMLƏMƏLƏRİ (61 — Secure Chat System) */}
+        <ChatPrivacySettings />
 
         {/* 9. BİLDİRİŞ TƏNZİMLƏMƏLƏRİ (58 — Smart Email Notifications) */}
         <NotificationSettings />

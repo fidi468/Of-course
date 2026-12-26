@@ -10,20 +10,20 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
+import { useUnreadChat } from '../hooks/useUnreadChat'
 
 const USER_ITEMS = [
   { path: '/skills', labelKey: 'nav.skills', icon: 'skills' },
   { path: '/lessons', labelKey: 'nav.calendar', icon: 'calendar' },
   { path: '/requests', labelKey: 'nav.requests', icon: 'requests' },
   { path: '/sessions', labelKey: 'nav.sessions', icon: 'sessions' },
-  { path: '/reviews', labelKey: 'nav.reviews', icon: 'reviews' },
+  { path: '/messages', labelKey: 'nav.messages', icon: 'messages' },
   { path: '/wallet', labelKey: 'nav.wallet', icon: 'wallet' },
 ] as const
 
-/* Qonaq üçün yalnız İCTİMAİ keçidlər (kataloq + qrup dərsləri + rəylər) */
+/* Qonaq üçün yalnız İCTİMAİ keçidlər (vahid kataloq + rəylər) */
 const GUEST_ITEMS = [
   { path: '/skills', labelKey: 'nav.skills', icon: 'skills' },
-  { path: '/groups', labelKey: 'nav.groups', icon: 'groups' },
   { path: '/reviews', labelKey: 'nav.reviews', icon: 'reviews' },
 ] as const
 
@@ -68,6 +68,12 @@ function ItemIcon({ icon }: { icon: string }) {
           <path d="M15 10.5l6-3.5v10l-6-3.5" />
         </svg>
       )
+    case 'messages':
+      return (
+        <svg {...common}>
+          <path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-5.5A8 8 0 1 1 21 12z" />
+        </svg>
+      )
     case 'reviews':
       return (
         <svg {...common}>
@@ -98,6 +104,7 @@ export default function MobileNav() {
   const location = useLocation()
   const { t } = useTranslation()
   const { user, loading } = useAuth()
+  const { totalBadge: unreadChatCount } = useUnreadChat()
 
   // Qaq üçün yalnız ictimai səhifələr; istifadəçi üçün tam panel.
   // Qaqda “Qeydiyyat” düyməsi navbar-da, digər keçidlər hamburgerdədir (Phase 3).
@@ -114,9 +121,7 @@ export default function MobileNav() {
         className={`mx-auto grid px-1 ${
           items.length >= 4
             ? 'max-w-lg grid-cols-6'
-            : items.length === 3
-              ? 'max-w-sm grid-cols-3'
-              : 'max-w-xs grid-cols-2'
+            : 'max-w-xs grid-cols-2'
         }`}
       >
         {items.map(item => {
@@ -135,13 +140,18 @@ export default function MobileNav() {
               }`}
             >
               <span
-                className={`rounded-lg px-2.5 py-1 ${
+                className={`relative rounded-lg px-2.5 py-1 ${
                   active
                     ? 'bg-[var(--nav-active-bg)]'
                     : 'bg-transparent'
                 }`}
               >
                 <ItemIcon icon={item.icon} />
+                {item.path === '/messages' && unreadChatCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[9px] font-bold text-[var(--primary-contrast)]">
+                    {unreadChatCount > 99 ? '99+' : unreadChatCount}
+                  </span>
+                )}
               </span>
               <span className="w-full truncate text-center">{t(item.labelKey)}</span>
             </Link>

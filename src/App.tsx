@@ -46,6 +46,7 @@ const ReportingSafety = lazy(() => import('./pages/legal/ReportingSafety'))
 const Copyright = lazy(() => import('./pages/legal/Copyright'))
 const CookieSettings = lazy(() => import('./pages/CookieSettings'))
 const Reviews = lazy(() => import('./pages/Reviews'))
+const Messages = lazy(() => import('./pages/Messages'))
 const RecoveryRedirect = lazy(() => import('./components/RecoveryRedirect'))
 
 /** Chunk yüklənənədək skeleton — boş ağ səhifə yox (Bug #1 ruhu) */
@@ -151,6 +152,7 @@ function App() {
               <Route path="/credits" element={<Navigate to="/wallet" replace />} />
               <Route path="/requests" element={<Requests />} />
               <Route path="/sessions" element={<Sessions />} />
+              <Route path="/messages" element={<Messages />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/admin" element={<Admin />} />
               {/* Admin analitikası — yalnız admin (RPC də yoxlanılır) */}

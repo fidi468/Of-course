@@ -18,10 +18,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
+import { useUnreadChat } from '../hooks/useUnreadChat'
 
 export default function HamburgerMenu() {
   const { t } = useTranslation()
   const { user, loading } = useAuth()
+  const { totalBadge: unreadChatCount } = useUnreadChat()
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
@@ -55,21 +57,20 @@ export default function HamburgerMenu() {
     }
   }, [open])
 
-  const guestLinks = [
+  const guestLinks: Array<{ to: string; label: string; badge?: number }> = [
     { to: '/skills', label: t('nav.skills') },
-    { to: '/groups', label: t('nav.groups') },
     { to: '/reviews', label: t('nav.reviews') },
     { to: '/about', label: t('nav.about') },
     { to: '/faq', label: t('nav.faq') },
     { to: '/contact', label: t('nav.contact') },
   ]
 
-  const userLinks = [
+  const userLinks: Array<{ to: string; label: string; badge?: number }> = [
     { to: '/skills', label: t('nav.skills') },
-    { to: '/groups', label: t('nav.groups') },
     { to: '/lessons', label: t('nav.calendar') },
     { to: '/requests', label: t('nav.requests') },
     { to: '/sessions', label: t('nav.sessions') },
+    { to: '/messages', label: t('nav.messages'), badge: unreadChatCount },
     { to: '/reviews', label: t('nav.reviews') },
     { to: '/wallet', label: t('nav.wallet') },
     { to: '/profile', label: t('nav.profile') },
@@ -133,13 +134,18 @@ export default function HamburgerMenu() {
                   key={item.to}
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-xl px-4 py-3 text-base font-semibold transition ${
+                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold transition ${
                     active
                       ? 'bg-[var(--nav-active-bg)] text-[var(--primary)]'
                       : 'text-[var(--text-primary)] hover:bg-[var(--bg-soft)]'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {Boolean(item.badge && item.badge > 0) && (
+                    <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[var(--primary)] px-2 py-0.5 text-xs font-bold text-[var(--primary-contrast)]">
+                      {item.badge! > 99 ? '99+' : item.badge}
+                    </span>
+                  )}
                 </Link>
               )
             })}

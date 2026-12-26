@@ -115,7 +115,9 @@ export function dbErrorText(
   if (
     message.includes('row-level security') ||
     message.includes('permission denied') ||
-    message.includes('violates row-level')
+    message.includes('violates row-level') ||
+    message.includes('forbidden') ||
+    message.includes('e-poçt təsdiqlənməyib')
   ) {
     return t('errors.permission')
   }

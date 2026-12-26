@@ -12,7 +12,7 @@
 
 import { useEffect } from 'react'
 
-export type DataScope = 'profile' | 'skills' | 'credits'
+export type DataScope = 'profile' | 'skills' | 'credits' | 'chat' | 'groups'
 
 type Listener = (scope: DataScope) => void
 

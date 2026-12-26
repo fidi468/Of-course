@@ -903,9 +903,10 @@ function Sessions() {
         }
       : null
 
-    /* "Görüşə qoşul" — başlanmağa 10 dəqiqə qalmış aktivləşir */
+    /* "Görüşə qoşul" — təsdiqlənmiş (accepted) seansda həmişə aktivdir
+       (scheduled_at təyin edilmədikdə də iştirakçılar otağa girə bilməlidir) */
     const startMs = session.scheduled_at ? new Date(session.scheduled_at).getTime() : 0
-    const joinEnabled = Boolean(session.scheduled_at) && nowTs >= startMs - 10 * 60 * 1000
+    const joinEnabled = session.status === 'accepted'
 
     /* "Seansı tamamla" — seans bitmə vaxtı keçəndə aktivləşir */
     const endMs = session.scheduled_at
@@ -968,7 +969,7 @@ function Sessions() {
         </div>
 
         {/* Görüş linki sətri — yalnız təsdiqlənmiş seanslarda */}
-        {session.status === 'accepted' && session.scheduled_at && (
+        {session.status === 'accepted' && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-soft)] px-4 py-3">
             <span className="min-w-0 flex items-baseline gap-2">
               <span className="text-[13px] text-[var(--text-secondary)]">
@@ -1108,16 +1109,32 @@ function Sessions() {
                 {t('sessions.completeSession')}
               </button>
 
-              {/* Görüşə qoşul — başlamaya 10 dəqiqə qalmış aktiv */}
+              {/* Dərs çatı */}
+              <button
+                onClick={() => navigate(`/messages?lesson=${session.id}`)}
+                className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+              >
+                {t('chat.lessonChatBtn')}
+              </button>
+
+              {/* Görüşə qoşul */}
               <button
                 onClick={() => navigate(`/lessons/${session.id}/room`)}
                 disabled={!joinEnabled}
-                title={!joinEnabled ? t('sessions.joinWhenReady') : undefined}
                 className="of-btn of-btn-primary h-10 px-5 text-sm"
               >
                 {t('liveLesson.joinShort')}
               </button>
             </>
+          )}
+
+          {session.status === 'completed' && (
+            <button
+              onClick={() => navigate(`/messages?lesson=${session.id}`)}
+              className="of-btn of-btn-outline-primary h-10 px-5 text-sm"
+            >
+              {t('chat.lessonChatBtn')}
+            </button>
           )}
 
           {/* Materiallar (Feature 1.3) */}
@@ -1238,6 +1255,14 @@ function Sessions() {
         </div>
 
         <div className="flex flex-wrap justify-end gap-2 pt-1">
+          {g.myRelation !== 'waitlist' && g.status !== 'draft' && g.status !== 'cancelled' && (
+            <Link
+              to={`/messages?group=${g.id}`}
+              className="of-btn of-btn-outline-primary h-10 px-4 text-sm"
+            >
+              {t('chat.lessonChatBtn')}
+            </Link>
+          )}
           <Link to={`/groups/${g.id}`} className="of-btn of-btn-primary h-10 px-5 text-sm">
             {isTeacher ? t('groups.manage') : t('groups.open_detail')}
           </Link>
@@ -1424,14 +1449,8 @@ function Sessions() {
 
           <div className="flex flex-wrap gap-2.5">
             <Link
-              to="/groups"
-              className="of-btn of-btn-primary h-11 px-5 text-sm"
-            >
-              🎓 {t('groups.title')}
-            </Link>
-            <Link
               to="/skills"
-              className="of-btn of-btn-outline-primary h-11 px-6 text-sm"
+              className="of-btn of-btn-primary h-11 px-6 text-sm"
             >
               {t('sessions.findSkill')}
             </Link>
@@ -1574,7 +1593,7 @@ function Sessions() {
                         {t('sessions.dashboard.myGroupLessons')} ({upcomingGroups.length})
                       </h2>
                       <Link
-                        to="/groups"
+                        to="/skills?mode=group"
                         className="text-sm font-semibold text-[var(--primary)] transition hover:brightness-110"
                       >
                         {t('sessions.dashboard.discoverGroups')} →
@@ -1586,7 +1605,7 @@ function Sessions() {
                         <p className="text-sm text-[var(--text-secondary)]">
                           {t('sessions.dashboard.emptyGroups')}
                         </p>
-                        <Link to="/groups" className="of-btn of-btn-outline-primary h-10 px-5 text-sm">
+                        <Link to="/skills?mode=group" className="of-btn of-btn-outline-primary h-10 px-5 text-sm">
                           {t('sessions.dashboard.discoverGroups')}
                         </Link>
                       </div>

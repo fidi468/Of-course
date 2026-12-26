@@ -11,8 +11,42 @@ import { SkeletonSkillGrid } from '../components/Skeleton'
 import { skillName, skillCategory, skillCategorySearchVariants, skillNameSearchVariants, slugifySkill, normalizeSearchText } from '../lib/skillI18n'
 import { dbErrorText } from '../lib/formValidation'
 import { cachedFetch, invalidate } from '../lib/queryCache'
-import { useDataChanged } from '../lib/dataEvents'
+import { emitDataChanged, useDataChanged } from '../lib/dataEvents'
 import Seo from '../components/Seo'
+
+type GroupLessonSummary = {
+  id: string
+  teacher_id: string
+  teacher_name: string | null
+  teacher_avatar: string | null
+  title: string
+  description: string | null
+  category: string
+  skill_name: string
+  difficulty: 'beginner' | 'intermediate' | 'advanced'
+  language: 'az' | 'en' | 'ru' | 'tr'
+  duration_hours: number
+  scheduled_at: string
+  registration_deadline: string
+  min_participants: number
+  max_participants: number
+  credit_cost: number
+  status: string
+  participant_count: number
+  waitlist_count: number
+}
+
+type CatalogSkillOption = {
+  id: number
+  name: string
+  category: string
+}
+
+function localMinDateTimeFiveMinAgo(): string {
+  return new Date(Date.now() - 5 * 60_000 - new Date().getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16)
+}
 
 type Skill = {
   id: number
@@ -148,6 +182,20 @@ function Skills() {
 
   // Booking modal states
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null)
+  const [bookingJoinMode, setBookingJoinMode] = useState<'individual' | 'group'>('individual')
+  const [lessonMode, setLessonMode] = useState<'all' | 'individual' | 'group'>(() =>
+    searchParams.get('mode') === 'group'
+      ? 'group'
+      : searchParams.get('mode') === 'individual'
+        ? 'individual'
+        : 'all'
+  )
+  const [groupCards, setGroupCards] = useState<GroupLessonSummary[]>([])
+  const [myGroupMap, setMyGroupMap] = useState<Map<string, string>>(new Map())
+  const [myWaitlistIds, setMyWaitlistIds] = useState<Set<string>>(new Set())
+  const [groupActionBusyId, setGroupActionBusyId] = useState<string | null>(null)
+  const [showCreateGroupModal, setShowCreateGroupModal] = useState(false)
+  const [catalogSkills, setCatalogSkills] = useState<CatalogSkillOption[]>([])
   // İstifadəçinin mövcud dərs vaxtları — konflikt xəbərdarlığı (Feature 1.1)
   const [myLessonTimes, setMyLessonTimes] = useState<Array<{ scheduled_at: string; duration_hours: number }>>([])
   const [durationHours, setDurationHours] = useState(1)
@@ -239,10 +287,67 @@ function Skills() {
   // (Profile səhifəsindən emitDataChanged('skills') gəlir) və siyahı
   // yenidən oxunur — kəş köhnə məlumatı göstərmir. reloadTick effect-i
   // yenidən işə salır (cleanup `ignore` axını düzgün qalır).
-  useDataChanged(['skills'], () => {
+  useDataChanged(['skills', 'groups'], () => {
     invalidate('skills:')
     setReloadTick(x => x + 1)
   })
+
+  // Aktiv qrup seanslarını və istifadəçinin qrup üzvlüyünü vahid kataloq üçün yüklə
+  useEffect(() => {
+    let ignore = false
+
+    async function loadGroupsForCatalog() {
+      const [{ data: gRows }, { data: catRows }] = await Promise.all([
+        supabase
+          .from('group_lesson_cards')
+          .select('*')
+          .in('status', ['open', 'waiting_for_participants', 'confirmed', 'in_progress'])
+          .order('scheduled_at', { ascending: true })
+          .limit(200),
+        supabase
+          .from('skills')
+          .select('id, name, category')
+          .order('category', { ascending: true }),
+      ])
+
+      if (ignore) return
+      setGroupCards((gRows as GroupLessonSummary[] | null) ?? [])
+      setCatalogSkills((catRows as CatalogSkillOption[] | null) ?? [])
+
+      if (user) {
+        const [{ data: pData }, { data: wData }] = await Promise.all([
+          supabase
+            .from('group_participants')
+            .select('group_lesson_id, status')
+            .eq('user_id', user.id)
+            .neq('status', 'withdrawn'),
+          supabase
+            .from('group_waitlist')
+            .select('group_lesson_id')
+            .eq('user_id', user.id),
+        ])
+        if (ignore) return
+        const pMap = new Map<string, string>()
+        for (const row of (pData ?? []) as Array<{ group_lesson_id: string; status: string }>) {
+          pMap.set(row.group_lesson_id, row.status)
+        }
+        setMyGroupMap(pMap)
+        setMyWaitlistIds(
+          new Set(
+            ((wData ?? []) as Array<{ group_lesson_id: string }>).map(w => w.group_lesson_id)
+          )
+        )
+      } else {
+        setMyGroupMap(new Map())
+        setMyWaitlistIds(new Set())
+      }
+    }
+
+    void loadGroupsForCatalog()
+    return () => {
+      ignore = true
+    }
+  }, [user, reloadTick])
 
   // SMART MATCH hesablaması — yalnız giriş etmiş istifadəçi üçün.
   // Aysel İngilis dili öyrədir + UI/UX öyrənmək istəyir; Murad əksinə —
@@ -315,13 +420,10 @@ function Skills() {
       await Promise.resolve()
       if (!target) return
       setSelectedSkill(target)
+      setBookingJoinMode('individual')
       setRequestError('')
       setRequestSuccess('')
-      setMinScheduledAt(
-        new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-          .toISOString()
-          .slice(0, 16)
-      )
+      setMinScheduledAt(localMinDateTimeFiveMinAgo())
     }
 
     // Parametri təmizlə — səhifə yeniləndikdə yenə açılmasın
@@ -361,9 +463,84 @@ function Skills() {
       const matchesCategory =
         category === ALL_CATEGORIES || skill.category === category
 
-      return matchesSearch && matchesCategory
+      const hasTeacherGroups = groupCards.some(
+        g =>
+          g.teacher_id === skill.teacher.id &&
+          normalizeSearchText(g.skill_name) === normalizeSearchText(skill.name)
+      )
+      const matchesMode =
+        lessonMode !== 'group' || hasTeacherGroups
+
+      return matchesSearch && matchesCategory && matchesMode
     })
-  }, [skills, search, category, t])
+  }, [skills, search, category, t, lessonMode, groupCards])
+
+  // Hər bacarıq kartına uyğun qrup dərsləri xəritəsi + kartı olmayan müstəqil aktiv qrup dərsləri
+  const groupsBySkillCard = useMemo(() => {
+    const map = new Map<number, GroupLessonSummary[]>()
+    for (const s of skills) {
+      const list = groupCards.filter(
+        g =>
+          g.teacher_id === s.teacher.id &&
+          normalizeSearchText(g.skill_name) === normalizeSearchText(s.name)
+      )
+      if (list.length > 0) map.set(s.user_skill_id, list)
+    }
+    return map
+  }, [skills, groupCards])
+
+  const standaloneGroups = useMemo(() => {
+    if (lessonMode === 'individual') return []
+    const q = normalizeSearchText(search).trim()
+    return groupCards.filter(g => {
+      const coveredBySkillCard = skills.some(
+        s =>
+          s.teacher.id === g.teacher_id &&
+          normalizeSearchText(s.name) === normalizeSearchText(g.skill_name)
+      )
+      if (coveredBySkillCard) return false
+      if (category !== ALL_CATEGORIES && g.category !== category) return false
+      if (!q) return true
+      const nameMatch = skillNameSearchVariants(g.skill_name, t).some(v => v.includes(q))
+      const catMatch = skillCategorySearchVariants(g.category, t).some(v => v.includes(q))
+      const textMatch = normalizeSearchText(
+        `${g.title} ${g.description ?? ''} ${g.teacher_name ?? ''}`
+      ).includes(q)
+      return nameMatch || catMatch || textMatch
+    })
+  }, [groupCards, skills, lessonMode, category, search, t])
+
+  async function handleGroupAction(
+    action: 'join' | 'leave' | 'waitlist' | 'leave_waitlist',
+    groupId: string
+  ) {
+    if (!user) {
+      navigate('/login', { state: { from: '/skills' } })
+      return
+    }
+    setGroupActionBusyId(groupId)
+    setRequestError('')
+    try {
+      const rpcName =
+        action === 'join'
+          ? 'join_group_lesson'
+          : action === 'leave'
+            ? 'leave_group_lesson'
+            : action === 'waitlist'
+              ? 'join_group_waitlist'
+              : 'leave_group_waitlist'
+      const { error: rpcErr } = await supabase.rpc(rpcName, { p_group_id: groupId })
+      if (rpcErr) {
+        setRequestError(dbErrorText(rpcErr, t))
+        return
+      }
+      setRequestSuccess(t(`groups.action_${action}`))
+      emitDataChanged('groups')
+      setReloadTick(x => x + 1)
+    } finally {
+      setGroupActionBusyId(null)
+    }
+  }
 
   const teacherCount = useMemo(
     () => new Set(skills.map(s => s.teacher.id)).size,
@@ -657,12 +834,54 @@ function Skills() {
             </button>
           </div>
 
+          {/* Vahid qoşulma rejimi filtri (Fərdi 1:1 + Qrup şəklində) + Qrup yaratma düyməsi */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-soft)] p-3">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('skills.joinModeLabel')}>
+              {(
+                [
+                  ['all', 'skills.modeAll'],
+                  ['individual', 'skills.modeIndividual'],
+                  ['group', 'skills.modeGroup'],
+                ] as const
+              ).map(([modeKey, labelKey]) => (
+                <button
+                  key={modeKey}
+                  type="button"
+                  onClick={() => setLessonMode(modeKey)}
+                  aria-pressed={lessonMode === modeKey}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                    lessonMode === modeKey
+                      ? 'bg-[var(--primary)] text-white shadow-sm'
+                      : 'bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t(labelKey)}
+                  {modeKey === 'group' && groupCards.length > 0 && (
+                    <span className="ml-1.5 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]">
+                      {groupCards.length}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {user && (
+              <button
+                type="button"
+                onClick={() => setShowCreateGroupModal(true)}
+                className="of-btn of-btn-outline-primary h-9 px-3.5 text-xs"
+              >
+                + {t('skills.openGroupModalBtn')}
+              </button>
+            )}
+          </div>
+
           {/* Skills */}
           <div className="mt-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold">{t('skills.skillsTitle')}</h2>
               <span className="text-[10px] text-[var(--text-secondary)]">
-                {t('skills.resultsCount', { count: filteredSkills.length })}
+                {t('skills.resultsCount', { count: filteredSkills.length + standaloneGroups.length })}
               </span>
             </div>
 
@@ -674,7 +893,7 @@ function Skills() {
               </p>
             )}
 
-            {!loading && !error && filteredSkills.length === 0 && (
+            {!loading && !error && filteredSkills.length === 0 && standaloneGroups.length === 0 && (
               /* Boş vəziyyət (Bug #3) — izahat + aksiya: sadə "tapılmadı" yox */
               <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--bg-card)] px-6 py-12 text-center">
                 <span
@@ -694,11 +913,12 @@ function Skills() {
                     : t('skills.emptyHint')}
                 </p>
 
-                {(search || category !== ALL_CATEGORIES) && (
+                    {(search || category !== ALL_CATEGORIES || lessonMode !== 'all') && (
                   <button
                     type="button"
                     onClick={() => {
                       setSearch('')
+                      setLessonMode('all')
                       navigate('/skills')
                     }}
                     className="of-btn of-btn-outline-primary mt-1 px-5 py-2.5 text-xs"
@@ -709,10 +929,11 @@ function Skills() {
               </div>
             )}
 
-            {!loading && !error && filteredSkills.length > 0 && (
+            {!loading && !error && (filteredSkills.length > 0 || standaloneGroups.length > 0) && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredSkills.map(skill => {
                   const isOwnSkill = user?.id === skill.teacher.id
+                  const teacherGroups = groupsBySkillCard.get(skill.user_skill_id) ?? []
                   const level = skill.level
                     ? t('skills.levelOf', {
                         level:
@@ -741,9 +962,19 @@ function Skills() {
                         </span>
                       )}
 
-                      <span className="w-fit rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-[9px] font-semibold text-[var(--primary)]">
-                        {skillCategory(skill.category, t)}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="w-fit rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-[9px] font-semibold text-[var(--primary)]">
+                          {skillCategory(skill.category, t)}
+                        </span>
+                        <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[9px] font-semibold text-[var(--text-secondary)]">
+                          {t('skills.joinIndividualTab')}
+                        </span>
+                        {teacherGroups.length > 0 && (
+                          <span className="rounded-full bg-[var(--success-bg)] px-2 py-0.5 text-[9px] font-bold text-[var(--success-text)]">
+                            {t('skills.groupAvailableBadge', { count: teacherGroups.length })}
+                          </span>
+                        )}
+                      </div>
 
                       <h3 className="mt-3 break-words text-sm font-bold">
                         {skillName(skill.name, t)}
@@ -786,22 +1017,116 @@ function Skills() {
                         </p>
                       )}
 
-                      <button
-                        disabled={isOwnSkill}
-                        onClick={() => {
-                          setSelectedSkill(skill)
-                          setRequestError('')
-                          setRequestSuccess('')
-                          setMinScheduledAt(
-                            new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-                              .toISOString()
-                              .slice(0, 16)
-                          )
-                        }}
-                        className="mt-auto w-full rounded-lg bg-[var(--primary)] py-2.5 text-[10px] font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-300"
+                      <div className="mt-auto flex gap-2 pt-3">
+                        <button
+                          disabled={isOwnSkill}
+                          onClick={() => {
+                            setSelectedSkill(skill)
+                            setBookingJoinMode(
+                              lessonMode === 'group' && teacherGroups.length > 0
+                                ? 'group'
+                                : 'individual'
+                            )
+                            setRequestError('')
+                            setRequestSuccess('')
+                            setMinScheduledAt(localMinDateTimeFiveMinAgo())
+                          }}
+                          className="flex-1 rounded-lg bg-[var(--primary)] py-2.5 text-[10px] font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-gray-300"
+                        >
+                          {isOwnSkill ? t('skills.ownSkill') : t('skills.order')}
+                        </button>
+                        {!isOwnSkill && teacherGroups.length > 0 && lessonMode !== 'individual' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedSkill(skill)
+                              setBookingJoinMode('group')
+                              setRequestError('')
+                              setRequestSuccess('')
+                              setMinScheduledAt(localMinDateTimeFiveMinAgo())
+                            }}
+                            className="rounded-lg border border-[var(--primary)] px-3 py-2.5 text-[10px] font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
+                          >
+                            {t('skills.joinGroupTab')}
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  )
+                })}
+
+                {/* Müəllimin ayrıca user_skills kartı olmayan aktiv qrup dərsləri də eyni kataloqda göstərilir */}
+                {standaloneGroups.map(g => {
+                  const isOwn = user?.id === g.teacher_id
+                  const mySt = myGroupMap.get(g.id)
+                  const full = g.participant_count >= g.max_participants
+                  return (
+                    <article
+                      key={`standalone-grp-${g.id}`}
+                      className="relative flex min-h-[205px] flex-col rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4 transition hover:-translate-y-0.5 hover:shadow-md"
+                    >
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="w-fit rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-[9px] font-semibold text-[var(--primary)]">
+                          {skillCategory(g.category, t)}
+                        </span>
+                        <span className="rounded-full bg-[var(--success-bg)] px-2 py-0.5 text-[9px] font-bold text-[var(--success-text)]">
+                          {t('groups.badge_group')} · {g.participant_count}/{g.max_participants}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-3 break-words text-sm font-bold">
+                        <Link to={`/groups/${g.id}`} className="hover:text-[var(--primary)] hover:underline">
+                          {g.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-0.5 text-[10px] font-semibold text-[var(--primary)]">
+                        {skillName(g.skill_name, t)} · {g.credit_cost} {t('groups.credits')}
+                      </p>
+
+                      <Link
+                        to={`/profile/${g.teacher_id}`}
+                        className="mt-2.5 flex w-fit items-center gap-2 rounded-full px-1 py-0.5 transition hover:bg-[var(--bg-soft)]"
                       >
-                        {isOwnSkill ? t('skills.ownSkill') : t('skills.order')}
-                      </button>
+                        <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-soft)] text-xs font-bold text-[var(--primary)]">
+                          {g.teacher_avatar ? (
+                            <img src={g.teacher_avatar} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            (g.teacher_name || 'U').charAt(0).toUpperCase()
+                          )}
+                        </div>
+                        <span className="text-[10px] font-medium text-[var(--text-secondary)] hover:underline">
+                          {g.teacher_name || t('skills.user')}
+                        </span>
+                      </Link>
+
+                      <p className="mt-2 text-[10px] text-[var(--text-secondary)]">
+                        {new Date(g.scheduled_at).toLocaleString(dateLocale, {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}{' '}
+                        · {g.duration_hours} {t('groups.hour_short')}
+                      </p>
+
+                      <div className="mt-auto flex gap-2 pt-3">
+                        {!isOwn && !mySt && !full ? (
+                          <button
+                            type="button"
+                            disabled={groupActionBusyId === g.id}
+                            onClick={() => void handleGroupAction('join', g.id)}
+                            className="flex-1 rounded-lg bg-[var(--primary)] py-2.5 text-[10px] font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+                          >
+                            {groupActionBusyId === g.id ? '…' : `${t('groups.join')} (${g.credit_cost})`}
+                          </button>
+                        ) : null}
+                        <Link
+                          to={`/groups/${g.id}`}
+                          className="flex-1 rounded-lg border border-[var(--border)] py-2.5 text-center text-[10px] font-semibold text-[var(--primary)] transition hover:bg-[var(--bg-soft)]"
+                        >
+                          {isOwn ? t('groups.manage') : t('groups.open_detail')}
+                        </Link>
+                      </div>
                     </article>
                   )
                 })}
@@ -1053,6 +1378,202 @@ function Skills() {
               )}
             </div>
 
+            {/* Vahid Qoşulma Rejimi Seçicisi: Fərdi (1:1) və ya Qrup şəklində */}
+            <div className="mb-5">
+              <p className="mb-2 text-xs font-semibold text-[var(--text-primary)]">
+                {t('skills.joinModeLabel')}
+              </p>
+              <div className="grid grid-cols-2 gap-2 rounded-xl bg-[var(--bg-soft)] p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookingJoinMode('individual')
+                    setRequestError('')
+                  }}
+                  aria-pressed={bookingJoinMode === 'individual'}
+                  className={`rounded-lg py-2 text-xs font-semibold transition ${
+                    bookingJoinMode === 'individual'
+                      ? 'bg-[var(--primary)] text-white shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t('skills.joinIndividualTab')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookingJoinMode('group')
+                    setRequestError('')
+                  }}
+                  aria-pressed={bookingJoinMode === 'group'}
+                  className={`rounded-lg py-2 text-xs font-semibold transition ${
+                    bookingJoinMode === 'group'
+                      ? 'bg-[var(--primary)] text-white shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t('skills.joinGroupTab')}
+                  {(groupsBySkillCard.get(selectedSkill.user_skill_id)?.length ?? 0) > 0 && (
+                    <span className="ml-1.5 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]">
+                      {groupsBySkillCard.get(selectedSkill.user_skill_id)!.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {bookingJoinMode === 'group' ? (
+              <div className="space-y-3">
+                {(() => {
+                  const directGroups = groupsBySkillCard.get(selectedSkill.user_skill_id) ?? []
+                  const otherGroups = groupCards.filter(
+                    g =>
+                      g.teacher_id !== selectedSkill.teacher.id &&
+                      normalizeSearchText(g.skill_name) === normalizeSearchText(selectedSkill.name)
+                  )
+
+                  const renderGroupOption = (g: GroupLessonSummary) => {
+                    const mySt = myGroupMap.get(g.id)
+                    const onWl = myWaitlistIds.has(g.id)
+                    const full = g.participant_count >= g.max_participants
+                    const busy = groupActionBusyId === g.id
+                    return (
+                      <div
+                        key={g.id}
+                        className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <Link
+                              to={`/groups/${g.id}`}
+                              onClick={closeModal}
+                              className="text-xs font-bold text-[var(--text-primary)] hover:text-[var(--primary)] hover:underline"
+                            >
+                              {g.title}
+                            </Link>
+                            <p className="mt-0.5 text-[10px] text-[var(--text-secondary)]">
+                              {g.teacher_name || t('skills.user')} ·{' '}
+                              {new Date(g.scheduled_at).toLocaleString(dateLocale, {
+                                day: '2-digit',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}{' '}
+                              · {g.duration_hours} {t('groups.hour_short')}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--primary)]">
+                            {g.credit_cost} {t('groups.credits')}
+                          </span>
+                        </div>
+
+                        <div className="mt-2 flex items-center justify-between text-[10px] text-[var(--text-secondary)]">
+                          <span>
+                            {g.participant_count}/{g.max_participants} ({t('groups.min_short')}:{' '}
+                            {g.min_participants})
+                          </span>
+                          <span>{t(`groups.status_${g.status}`)}</span>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {mySt ? (
+                            <>
+                              <Link
+                                to={`/groups/${g.id}`}
+                                onClick={closeModal}
+                                className="flex-1 rounded-lg bg-[var(--primary)] py-2 text-center text-[11px] font-semibold text-white"
+                              >
+                                {t('groups.open_detail')}
+                              </Link>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleGroupAction('leave', g.id)}
+                                className="rounded-lg border border-[var(--border)] px-3 py-2 text-[11px] font-semibold text-[var(--text-secondary)]"
+                              >
+                                {t('groups.leave')}
+                              </button>
+                            </>
+                          ) : !full ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleGroupAction('join', g.id)}
+                                className="flex-1 rounded-lg bg-[var(--primary)] py-2 text-[11px] font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+                              >
+                                {busy ? '…' : `${t('groups.join')} — ${g.credit_cost} ${t('groups.credits')}`}
+                              </button>
+                              <Link
+                                to={`/groups/${g.id}`}
+                                onClick={closeModal}
+                                className="rounded-lg border border-[var(--border)] px-3 py-2 text-[11px] font-semibold text-[var(--primary)]"
+                              >
+                                {t('groups.open_detail')}
+                              </Link>
+                            </>
+                          ) : !onWl ? (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleGroupAction('waitlist', g.id)}
+                              className="w-full rounded-lg border border-[var(--primary)] py-2 text-[11px] font-semibold text-[var(--primary)]"
+                            >
+                              {t('groups.join_waitlist')}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleGroupAction('leave_waitlist', g.id)}
+                              className="w-full rounded-lg border border-[var(--border)] py-2 text-[11px] font-semibold text-[var(--danger-text)]"
+                            >
+                              {t('groups.leave_waitlist_btn')}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  }
+
+                  return (
+                    <>
+                      {directGroups.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg-soft)] p-4 text-center">
+                          <p className="text-xs text-[var(--text-secondary)]">
+                            {t('skills.noGroupSessionsForSkill')}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setBookingJoinMode('individual')}
+                            className="mt-2.5 text-xs font-semibold text-[var(--primary)] underline"
+                          >
+                            {t('skills.joinIndividualTab')} →
+                          </button>
+                        </div>
+                      ) : (
+                        directGroups.map(renderGroupOption)
+                      )}
+
+                      {otherGroups.length > 0 && (
+                        <div className="pt-2">
+                          <p className="mb-2 text-[11px] font-semibold text-[var(--text-secondary)]">
+                            {t('skills.otherSkillGroupsTitle')}
+                          </p>
+                          <div className="space-y-2.5">{otherGroups.map(renderGroupOption)}</div>
+                        </div>
+                      )}
+
+                      {requestError && (
+                        <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-600">
+                          {requestError}
+                        </div>
+                      )}
+                    </>
+                  )
+                })()}
+              </div>
+            ) : (
             <form onSubmit={handleCreateRequest} className="space-y-4">
 
               {/* Duration */}
@@ -1196,10 +1717,298 @@ function Skills() {
                 {t('skills.modalNote')}
               </p>
             </form>
+            )}
           </div>
         </div>
       )}
 
+      {/* QRUP SEANSI YARATMA MODALI — vahid kataloq daxilində */}
+      {showCreateGroupModal && user && (
+        <QuickCreateGroupModal
+          catalogSkills={catalogSkills}
+          onClose={() => setShowCreateGroupModal(false)}
+          onCreated={() => {
+            setShowCreateGroupModal(false)
+            setLessonMode('group')
+            setRequestSuccess(t('groups.published_done'))
+            emitDataChanged('groups')
+            setReloadTick(x => x + 1)
+          }}
+        />
+      )}
+
+    </div>
+  )
+}
+
+function QuickCreateGroupModal({
+  catalogSkills,
+  onClose,
+  onCreated,
+}: {
+  catalogSkills: CatalogSkillOption[]
+  onClose: () => void
+  onCreated: () => void
+}) {
+  const { t } = useTranslation()
+  const [title, setTitle] = useState('')
+  const [subject, setSubject] = useState('')
+  const [category, setCategory] = useState('')
+  const [description, setDescription] = useState('')
+  const [difficulty, setDifficulty] = useState('beginner')
+  const [language, setLanguage] = useState('az')
+  const [duration, setDuration] = useState('1')
+  const [lessonDate, setLessonDate] = useState('')
+  const [startTime, setStartTime] = useState('19:00')
+  const [minP, setMinP] = useState('3')
+  const [maxP, setMaxP] = useState('6')
+  const [cost, setCost] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+
+  const categories = useMemo(
+    () => Array.from(new Set(catalogSkills.map(s => s.category))).sort(),
+    [catalogSkills]
+  )
+
+  function handleSubjectChange(val: string) {
+    setSubject(val)
+    const match = catalogSkills.find(s => s.name.toLowerCase() === val.trim().toLowerCase())
+    if (match && !category) setCategory(match.category)
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setBusy(true)
+    setErr(null)
+    try {
+      const dt = new Date(`${lessonDate}T${startTime}`)
+      if (!lessonDate || !startTime || Number.isNaN(dt.getTime())) {
+        throw new Error('BAD_DATE')
+      }
+      const { error } = await supabase.rpc('create_group_lesson', {
+        p_title: title.trim(),
+        p_description: description.trim() || null,
+        p_category: category.trim(),
+        p_skill_name: subject.trim(),
+        p_difficulty: difficulty,
+        p_language: language,
+        p_duration_hours: Number(duration),
+        p_scheduled_at: dt.toISOString(),
+        p_min_participants: Number(minP),
+        p_max_participants: Number(maxP),
+        p_credit_cost: cost ? Number(cost) : null,
+        p_materials_url: null,
+        p_prerequisites: null,
+        p_publish: true,
+      })
+      if (error) throw error
+      onCreated()
+    } catch (ex) {
+      setErr(dbErrorText(ex, t))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const inputCls = 'of-input mt-1 h-10 w-full px-3 text-xs'
+
+  return (
+    <div
+      className="of-scroll-contain fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#24105c]/50 px-4 py-6 backdrop-blur-sm"
+      onClick={() => !busy && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={e => e.stopPropagation()}
+        className="relative my-auto w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-2xl"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">{t('groups.create_title')}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-soft)] text-lg text-[var(--text-secondary)]"
+            aria-label={t('common.close')}
+          >
+            ×
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <label className="block sm:col-span-2">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_title')} *</span>
+            <input
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              required
+              minLength={5}
+              maxLength={120}
+              className={inputCls}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_skill')} *</span>
+            <input
+              list="skills-group-subjects"
+              value={subject}
+              onChange={e => handleSubjectChange(e.target.value)}
+              required
+              className={inputCls}
+            />
+            <datalist id="skills-group-subjects">
+              {catalogSkills.map(s => (
+                <option key={s.id} value={s.name}>
+                  {skillName(s.name, t)}
+                </option>
+              ))}
+            </datalist>
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_category')} *</span>
+            <input
+              list="skills-group-categories"
+              value={category}
+              onChange={e => setCategory(e.target.value)}
+              required
+              className={inputCls}
+            />
+            <datalist id="skills-group-categories">
+              {categories.map(c => (
+                <option key={c} value={c}>
+                  {skillCategory(c, t)}
+                </option>
+              ))}
+            </datalist>
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_date')} *</span>
+            <input
+              type="date"
+              value={lessonDate}
+              onChange={e => setLessonDate(e.target.value)}
+              required
+              className={inputCls}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_start_time')} *</span>
+            <input
+              type="time"
+              value={startTime}
+              onChange={e => setStartTime(e.target.value)}
+              required
+              className={inputCls}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_duration')} *</span>
+            <input
+              type="number"
+              value={duration}
+              onChange={e => setDuration(e.target.value)}
+              min={0.5}
+              max={4}
+              step={0.5}
+              required
+              className={inputCls}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">
+              {t('groups.f_cost')} ({t('groups.credits')})
+            </span>
+            <input
+              type="number"
+              value={cost}
+              onChange={e => setCost(e.target.value)}
+              min={0.5}
+              step={0.5}
+              placeholder={duration}
+              className={inputCls}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_min')} *</span>
+            <input
+              type="number"
+              value={minP}
+              onChange={e => setMinP(e.target.value)}
+              min={2}
+              max={20}
+              required
+              className={inputCls}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_max')} *</span>
+            <input
+              type="number"
+              value={maxP}
+              onChange={e => setMaxP(e.target.value)}
+              min={2}
+              max={20}
+              required
+              className={inputCls}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_difficulty')}</span>
+            <select value={difficulty} onChange={e => setDifficulty(e.target.value)} className={inputCls}>
+              <option value="beginner">{t('groups.diff_beginner')}</option>
+              <option value="intermediate">{t('groups.diff_intermediate')}</option>
+              <option value="advanced">{t('groups.diff_advanced')}</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_language')}</span>
+            <select value={language} onChange={e => setLanguage(e.target.value)} className={inputCls}>
+              <option value="az">{t('groups.lang_az')}</option>
+              <option value="en">{t('groups.lang_en')}</option>
+              <option value="ru">{t('groups.lang_ru')}</option>
+              <option value="tr">{t('groups.lang_tr')}</option>
+            </select>
+          </label>
+
+          <label className="block sm:col-span-2">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{t('groups.f_description')}</span>
+            <textarea
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              rows={2}
+              maxLength={1000}
+              className="of-input mt-1 w-full px-3 py-2 text-xs"
+            />
+          </label>
+
+          {err && (
+            <p className="of-banner of-banner-danger text-xs sm:col-span-2" role="alert">
+              {err}
+            </p>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
+            <button type="button" onClick={onClose} className="of-btn of-btn-outline-primary px-4 py-2 text-xs">
+              {t('common.cancel')}
+            </button>
+            <button type="submit" disabled={busy} className="of-btn of-btn-primary px-5 py-2 text-xs">
+              {busy ? '…' : t('groups.create_submit')}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

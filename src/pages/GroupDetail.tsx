@@ -360,7 +360,7 @@ export default function GroupDetail() {
     return (
       <div className="py-16 text-center">
         <p className="text-sm text-[var(--text-secondary)]">{t('groups.not_found')}</p>
-        <Link to="/groups" className="mt-3 inline-block text-xs font-semibold text-[var(--primary)] hover:underline">
+        <Link to="/skills" className="mt-3 inline-block text-xs font-semibold text-[var(--primary)] hover:underline">
           ← {t('groups.back')}
         </Link>
       </div>
@@ -371,10 +371,11 @@ export default function GroupDetail() {
   const startPassed = now > 0 && new Date(card.scheduled_at).getTime() <= now
   const full = card.participant_count >= card.max_participants
   const availableSeats = Math.max(0, card.max_participants - card.participant_count)
-  const roomOpen =
-    now > 0 &&
-    ['confirmed', 'in_progress'].includes(card.status) &&
-    new Date(card.scheduled_at).getTime() - 15 * 60 * 1000 < now
+  const roomOpen = ['open', 'waiting_for_participants', 'confirmed', 'in_progress'].includes(card.status)
+  const canOpenGroupChat =
+    Boolean(user) &&
+    !['draft', 'cancelled'].includes(card.status) &&
+    (isTeacher || iAmRegistered || iAttended)
   const safeMaterials = safeExternalUrl(card.materials_url)
 
   return (
@@ -388,12 +389,22 @@ export default function GroupDetail() {
 
       <div className="mx-auto max-w-3xl px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link to="/groups" className="text-xs font-semibold text-[var(--primary)] hover:underline">
+          <Link to="/skills" className="text-xs font-semibold text-[var(--primary)] hover:underline">
             ← {t('groups.back')}
           </Link>
-          <Link to="/sessions" className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--primary)]">
-            {t('nav.sessions')} →
-          </Link>
+          <div className="flex items-center gap-3">
+            {canOpenGroupChat && (
+              <Link
+                to={`/messages?group=${card.id}`}
+                className="text-xs font-semibold text-[var(--primary)] hover:underline"
+              >
+                {t('chat.lessonChatBtn')} →
+              </Link>
+            )}
+            <Link to="/sessions" className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--primary)]">
+              {t('nav.sessions')} →
+            </Link>
+          </div>
         </div>
 
         {/* Əsas məlumat kartı */}
@@ -602,16 +613,28 @@ export default function GroupDetail() {
               </>
             )}
 
-            {/* Video Otaq (səlahiyyətli tələbə) */}
-            {roomOpen && (iAmRegistered || iAttended) && !roomName && (
-              <button
-                type="button"
-                onClick={() => void openRoom()}
-                disabled={busy}
-                className="of-btn of-btn-primary mt-3 w-full px-4 py-2.5 text-xs"
-              >
-                📹 {t('groups.join_room')}
-              </button>
+            {/* Video Otaq və Qrup Çatı (səlahiyyətli tələbə) */}
+            {((roomOpen && (iAmRegistered || iAttended) && !roomName) || canOpenGroupChat) && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {roomOpen && (iAmRegistered || iAttended) && !roomName && (
+                  <button
+                    type="button"
+                    onClick={() => void openRoom()}
+                    disabled={busy}
+                    className="of-btn of-btn-primary flex-1 px-4 py-2.5 text-xs"
+                  >
+                    📹 {t('groups.join_room')}
+                  </button>
+                )}
+                {canOpenGroupChat && (
+                  <Link
+                    to={`/messages?group=${card.id}`}
+                    className="of-btn of-btn-outline-primary flex-1 px-4 py-2.5 text-center text-xs"
+                  >
+                    {t('chat.lessonChatBtn')}
+                  </Link>
+                )}
+              </div>
             )}
 
             {/* Tələbə öz iştirakını təsdiqləyir (in_progress / completed) */}
@@ -774,6 +797,15 @@ export default function GroupDetail() {
                 >
                   📹 {t('groups.open_room')}
                 </button>
+              )}
+
+              {canOpenGroupChat && (
+                <Link
+                  to={`/messages?group=${card.id}`}
+                  className="of-btn of-btn-outline-primary px-4 py-2 text-xs"
+                >
+                  {t('chat.lessonChatBtn')}
+                </Link>
               )}
 
               {card.status === 'in_progress' && (
